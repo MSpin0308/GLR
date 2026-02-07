@@ -20,7 +20,8 @@ import {
   Shield,
   BookOpen,
   Calendar,
-  BarChart3
+  BarChart3,
+  Search
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -36,7 +37,7 @@ const navItems = [
   { path: '/models', icon: Cpu, label: 'Models' },
   { path: '/providers', icon: Key, label: 'API Providers' },
   { path: '/costs', icon: DollarSign, label: 'Cost Control' },
-  { path: '/research', icon: BarChart3, label: 'Research' },
+  { path: '/research', icon: Search, label: 'Research' },
   { path: '/insights', icon: BarChart3, label: 'BI Insights' },
   { path: '/monitoring', icon: Activity, label: 'Monitoring' },
   { path: '/security', icon: Shield, label: 'Security' },
