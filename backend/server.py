@@ -1155,6 +1155,9 @@ app.include_router(budget_router)
 app.include_router(voice_router)
 app.include_router(activity_router)
 app.include_router(docudigest_router)
+app.include_router(agenthub_router)
+app.include_router(cron_router)
+app.include_router(bi_router)
 
 app.add_middleware(
     CORSMiddleware,
