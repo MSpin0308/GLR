@@ -9,7 +9,6 @@ import {
   Settings,
   FileText,
   History,
-  ListTodo,
   LogOut,
   ChevronRight,
   ExternalLink,
@@ -35,18 +34,17 @@ export const Sidebar = () => {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    // Check auth on mount
-    const checkAuth = async () => {
+    // Fetch user info (auth already verified by ProtectedRoute)
+    const fetchUser = async () => {
       try {
         const response = await axios.get(`${API_URL}/api/auth/me`, { withCredentials: true });
         setUser(response.data);
       } catch (e) {
-        // Not authenticated, redirect to login
-        navigate('/login', { replace: true });
+        // Ignore - ProtectedRoute handles auth
       }
     };
-    checkAuth();
-  }, [navigate]);
+    fetchUser();
+  }, []);
 
   const handleOpenControlUI = async () => {
     try {
@@ -110,7 +108,7 @@ export const Sidebar = () => {
             <Link
               key={item.path}
               to={item.path}
-              data-testid={`nav-${item.label.toLowerCase().replace(/\\s+/g, '-')}`}
+              data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
               className={cn(
                 "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 group",
                 isActive
