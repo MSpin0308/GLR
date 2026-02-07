@@ -35,6 +35,8 @@ from docudigest_api import docudigest_router
 from agenthub_api import agenthub_router
 from cron_api import cron_router
 from bi_api import bi_router
+from monitoring_api import monitoring_router
+from security_api import security_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -1158,6 +1160,8 @@ app.include_router(docudigest_router)
 app.include_router(agenthub_router)
 app.include_router(cron_router)
 app.include_router(bi_router)
+app.include_router(monitoring_router)
+app.include_router(security_router)
 
 app.add_middleware(
     CORSMiddleware,
