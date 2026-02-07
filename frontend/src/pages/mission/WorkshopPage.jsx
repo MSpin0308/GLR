@@ -122,7 +122,7 @@ export default function WorkshopPage() {
     try {
       const res = await axios.post(`${API_URL}/api/mission/tasks`, newTask, { withCredentials: true });
       setTasks([...tasks, res.data.task]);
-      setNewTask({ title: '', description: '', priority: 'medium', estimatedMinutes: 30, tags: [] });
+      setNewTask({ title: '', description: '', priority: 'medium', estimatedMinutes: 30, tags: [], dri: '', done_criteria: '', next_action: '', risks: '' });
       setShowAddTask(false);
       toast.success('Task created');
     } catch (error) {
@@ -135,7 +135,7 @@ export default function WorkshopPage() {
         createdAt: new Date().toISOString()
       };
       setTasks([...tasks, localTask]);
-      setNewTask({ title: '', description: '', priority: 'medium', estimatedMinutes: 30, tags: [] });
+      setNewTask({ title: '', description: '', priority: 'medium', estimatedMinutes: 30, tags: [], dri: '', done_criteria: '', next_action: '', risks: '' });
       setShowAddTask(false);
       toast.success('Task created (local)');
     }
