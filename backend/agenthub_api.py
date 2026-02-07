@@ -358,43 +358,134 @@ async def delegate_to_agent(
 
 @agenthub_router.get("/capabilities")
 async def get_agent_capabilities():
-    """Get capabilities of each configured agent"""
+    """Get capabilities of each configured agent, including Weekly AI metadata"""
     config_file = os.path.expanduser("~/.clawdbot/clawdbot.json")
+    metadata_file = os.path.expanduser("~/.clawdbot/weekly_ai_metadata.json")
     
     capabilities = {
         "main": {
-            "name": "Wednesday (Main)",
-            "specializations": ["General tasks", "Complex reasoning", "Multi-step problems"],
-            "model": "claude-sonnet-4-5",
-            "recommended_for": ["Primary conversations", "Important decisions", "Creative tasks"]
+            "name": "Wednesday",
+            "role": "CEO / Primary Agent",
+            "model": "emergent-claude/claude-sonnet-4-5",
+            "reportsTo": None,
+            "department": "executive"
         },
         "research": {
-            "name": "Research Agent",
-            "specializations": ["Information gathering", "Web searches", "Data analysis"],
-            "model": "deepseek-chat",
-            "recommended_for": ["Research tasks", "Fact-checking", "Background information"]
+            "name": "Research",
+            "role": "Research Agent",
+            "model": "openrouter/deepseek/deepseek-chat",
+            "reportsTo": "main",
+            "department": "core"
         },
         "quick-tasks": {
-            "name": "Quick Tasks Agent",
-            "specializations": ["Simple queries", "Quick lookups", "Fast responses"],
-            "model": "gemini-flash",
-            "recommended_for": ["Simple questions", "Quick calculations", "Brief responses"]
+            "name": "Quick Tasks",
+            "role": "Quick Tasks Agent",
+            "model": "openrouter/google/gemini-flash-1.5",
+            "reportsTo": "main",
+            "department": "core"
         }
     }
     
-    # Try to read actual config
+    # Load Weekly AI metadata
+    try:
+        if os.path.exists(metadata_file):
+            with open(metadata_file, 'r') as f:
+                metadata = json.load(f)
+            for agent_id, meta in metadata.items():
+                capabilities[agent_id] = {
+                    "name": meta.get("name", agent_id.title()),
+                    "role": meta.get("role", ""),
+                    "model": meta.get("model", ""),
+                    "reportsTo": meta.get("reportsTo", ""),
+                    "department": _classify_department(agent_id, meta.get("reportsTo", ""))
+                }
+    except Exception as e:
+        logger.error(f"Failed to load Weekly AI metadata: {e}")
+    
+    return {"capabilities": capabilities}
+
+
+def _classify_department(agent_id: str, reports_to: str) -> str:
+    """Classify an agent into a department based on its reporting structure"""
+    executive = {"saturday", "sunday"}
+    control = {"pmo", "control", "sentinel", "reliability", "keeper", "watchtower", "academy", "bi"}
+    operations = {"monday", "tuesday", "thursday", "friday", "taxops"}
+    customer_people = {"success", "people", "legal"}
+    
+    if agent_id in executive:
+        return "executive"
+    if agent_id in control:
+        return "control"
+    if agent_id in operations:
+        return "operations"
+    if agent_id in customer_people:
+        return "customer_people"
+    return "core"
+
+
+@agenthub_router.post("/broadcast")
+async def broadcast_message(message: str, target_department: Optional[str] = None):
+    """Broadcast a message to all agents or a specific department"""
+    config_file = os.path.expanduser("~/.clawdbot/clawdbot.json")
+    metadata_file = os.path.expanduser("~/.clawdbot/weekly_ai_metadata.json")
+    
+    # Get all agent IDs
+    agent_ids = []
     try:
         if os.path.exists(config_file):
             with open(config_file, 'r') as f:
                 config = json.load(f)
-            
-            agents_config = config.get("agents", {})
-            for agent_id, agent_data in agents_config.items():
-                if agent_id != "defaults" and agent_id in capabilities:
-                    model = agent_data.get("model", {}).get("primary", "")
-                    if model:
-                        capabilities[agent_id]["model"] = model
+            agents_list = config.get("agents", {}).get("list", [])
+            agent_ids = [a["id"] for a in agents_list]
     except Exception as e:
-        logger.error(f"Failed to read agent config: {e}")
+        logger.error(f"Failed to load config: {e}")
+        raise HTTPException(status_code=500, detail="Failed to load agent config")
     
-    return {"capabilities": capabilities}
+    # Filter by department if specified
+    if target_department:
+        metadata = {}
+        try:
+            if os.path.exists(metadata_file):
+                with open(metadata_file, 'r') as f:
+                    metadata = json.load(f)
+        except:
+            pass
+        
+        filtered = []
+        for aid in agent_ids:
+            reports_to = metadata.get(aid, {}).get("reportsTo", "")
+            dept = _classify_department(aid, reports_to)
+            if dept == target_department:
+                filtered.append(aid)
+        agent_ids = filtered
+    
+    # Record the broadcast
+    data = load_hub_data()
+    broadcast_entry = {
+        "id": f"broadcast_{int(datetime.now().timestamp() * 1000)}",
+        "message": message,
+        "target_department": target_department,
+        "target_agents": agent_ids,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "status": "sent"
+    }
+    
+    if "broadcasts" not in data:
+        data["broadcasts"] = []
+    data["broadcasts"].append(broadcast_entry)
+    save_hub_data(data)
+    
+    return {
+        "ok": True,
+        "broadcast": broadcast_entry,
+        "agents_count": len(agent_ids)
+    }
+
+
+@agenthub_router.get("/broadcasts")
+async def get_broadcasts(limit: int = 20):
+    """Get recent broadcasts"""
+    data = load_hub_data()
+    broadcasts = data.get("broadcasts", [])
+    broadcasts.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
+    return {"broadcasts": broadcasts[:limit], "total": len(broadcasts)}
