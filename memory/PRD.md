@@ -43,14 +43,21 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 - POST /api/mission/actions/clear-session - Clear session history
 - POST /api/mission/actions/emergency-stop - Emergency stop
 
+**Providers API (/app/backend/providers_api.py):**
+- GET /api/mission/providers - List all configured providers with API key status
+- POST /api/mission/providers/add - Add new provider (OpenRouter, Anthropic, OpenAI, Google)
+- POST /api/mission/providers/{id}/key - Update API key for provider
+- DELETE /api/mission/providers/{id} - Remove provider
+
 **Frontend Pages:**
-- /mission - Dashboard with status cards, quick actions, agents list
-- /mission/agents - Agent management with clear session
-- /mission/models - Model switcher with pricing info
-- /mission/costs - Cost tracking and optimization tips
-- /mission/logs - Real-time log viewer with filters
-- /mission/history - ChatGPT conversation browser with search
-- /mission/config - Configuration viewer
+- / (Dashboard) - Status cards, quick actions, agents list
+- /agents - Agent management with clear session
+- /models - Model switcher with pricing info
+- /providers - **NEW** API key and provider management
+- /costs - Cost tracking and optimization tips
+- /logs - Real-time log viewer with filters
+- /history - ChatGPT conversation browser with search
+- /config - Configuration viewer
 
 **UI/UX:**
 - Apple Liquid Glass aesthetic (dark mode)
@@ -58,6 +65,8 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 - Glassmorphism effects with backdrop-blur
 - Responsive design with sidebar navigation
 - Space Grotesk headings, Inter body, JetBrains Mono code
+- User profile in sidebar with logout
+- OpenClaw Control UI access button
 
 ## Architecture
 ```
