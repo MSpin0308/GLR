@@ -17,7 +17,8 @@ import {
   ListTodo,
   Mic,
   Activity,
-  Shield
+  Shield,
+  BookOpen
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -27,6 +28,7 @@ const navItems = [
   { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
   { path: '/voice', icon: Mic, label: 'Voice Chat' },
   { path: '/workshop', icon: ListTodo, label: 'Workshop' },
+  { path: '/docs', icon: BookOpen, label: 'DocuDigest' },
   { path: '/agents', icon: Bot, label: 'Agent Hub' },
   { path: '/models', icon: Cpu, label: 'Models' },
   { path: '/providers', icon: Key, label: 'API Providers' },
