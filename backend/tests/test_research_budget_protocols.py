@@ -418,13 +418,28 @@ class TestBudgetApprovalWorkflow:
         approval_id = self.__class__.created_approval_ids[0]
         response = requests.put(
             f"{BASE_URL}/api/mission/budget/approvals/{approval_id}",
-            params={"action": "approve", "by": "wednesday", "comment": "Proposal prepared"}
+            params={"action": "approve", "by": "executive_team", "comment": "Strategically aligned"}
         )
         assert response.status_code == 200
         data = response.json()
         approval = data["approval"]
         assert approval["current_step"] == 5
-        print(f"✅ Advanced to step 5 (Wednesday approved)")
+        print(f"✅ Advanced to step 5 (Executive Team approved)")
+    
+    def test_advance_approval_step6(self):
+        """PUT /api/mission/budget/approvals/{id}?action=approve - advance to step 6"""
+        if not self.__class__.created_approval_ids:
+            pytest.skip("No approval created")
+        approval_id = self.__class__.created_approval_ids[0]
+        response = requests.put(
+            f"{BASE_URL}/api/mission/budget/approvals/{approval_id}",
+            params={"action": "approve", "by": "wednesday", "comment": "Proposal prepared"}
+        )
+        assert response.status_code == 200
+        data = response.json()
+        approval = data["approval"]
+        assert approval["current_step"] == 6
+        print(f"✅ Advanced to step 6 (Wednesday prepared proposal)")
     
     def test_advance_approval_final(self):
         """PUT /api/mission/budget/approvals/{id}?action=approve - final approval by Matt"""
