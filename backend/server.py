@@ -37,6 +37,7 @@ from cron_api import cron_router
 from bi_api import bi_router
 from monitoring_api import monitoring_router
 from security_api import security_router
+from research_api import research_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -1162,6 +1163,7 @@ app.include_router(cron_router)
 app.include_router(bi_router)
 app.include_router(monitoring_router)
 app.include_router(security_router)
+app.include_router(research_router)
 
 app.add_middleware(
     CORSMiddleware,
