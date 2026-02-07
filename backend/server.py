@@ -1206,6 +1206,9 @@ async def startup_event():
 
     logger.info("Server starting up...")
 
+    # Initialize users API with database
+    init_users_db(db)
+
     # Reload supervisor config to pick up any changes
     SupervisorClient.reload_config()
 
