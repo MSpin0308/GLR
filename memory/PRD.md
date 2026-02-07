@@ -112,59 +112,84 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 - Workspace: ~/clawd
 - ChatGPT History: ~/clawd/chatgpt-history/
 
-### Agents
-1. **main** (Primary) - emergent-claude/claude-sonnet-4-5
+### Agents (21 Total - Weekly AI Corporate Structure)
+
+**Core:**
+1. **main / Wednesday** (Primary, CEO) - emergent-claude/claude-sonnet-4-5
 2. **research** (Standby) - openrouter/deepseek/deepseek-chat
 3. **quick-tasks** (Standby) - openrouter/google/gemini-flash-1.5
 
-### Fallback Chain
-1. openrouter/anthropic/claude-3.5-sonnet
-2. openrouter/deepseek/deepseek-chat
-3. openrouter/google/gemini-flash-1.5
+**Executive Core:**
+4. **saturday** (CSO) - emergent-claude/claude-sonnet-4-5
+5. **sunday** (CRO) - emergent-claude/claude-sonnet-4-5
+
+**Control Tower:**
+6. **pmo** (Chief of Staff) - emergent-claude/claude-sonnet-4-5
+7. **control** (MC Architect) - emergent-claude/claude-sonnet-4-5
+8. **sentinel** (Security) - emergent-claude/claude-opus-4-5
+9. **reliability** (QA) - emergent-claude/claude-sonnet-4-5
+10. **keeper** (DevOps) - openrouter/deepseek/deepseek-chat
+11. **watchtower** (Updates) - openrouter/deepseek/deepseek-chat
+12. **academy** (Knowledge) - openrouter/deepseek/deepseek-chat
+13. **bi** (Business Intel) - emergent-claude/claude-sonnet-4-5
+
+**Operations:**
+14. **monday** (CRO) - emergent-claude/claude-sonnet-4-5
+15. **tuesday** (CMO) - openrouter/deepseek/deepseek-chat
+16. **thursday** (CTO) - openrouter/deepseek/deepseek-chat
+17. **friday** (CFO) - emergent-claude/claude-sonnet-4-5
+18. **taxops** (Tax Ops) - emergent-claude/claude-sonnet-4-5
+
+**Customer & People:**
+19. **success** (Customer Success) - openrouter/deepseek/deepseek-chat
+20. **people** (HR) - emergent-claude/claude-sonnet-4-5
+21. **legal** (Contracts & Risk) - emergent-claude/claude-opus-4-5
+
+### Agent Metadata Storage
+- Clawdbot config: ~/.clawdbot/clawdbot.json
+- Weekly AI metadata: ~/.clawdbot/weekly_ai_metadata.json
+- Agent hub data: ~/.clawdbot/agent_hub.json
+- Agent workspaces: /root/weekly-ai/{agent_id}/
+
+## Completed Work
+
+### P0 - All Critical Features Complete
+- ✅ Mission Control Dashboard
+- ✅ Model switching, Cost tracking, Log viewer
+- ✅ Voice Chat with real Clawdbot agent
+- ✅ Real-time Activity Stream (WebSocket)
+- ✅ Workshop/Kanban with drag-and-drop
+- ✅ DocuDigest document management
+- ✅ Agent Hub with handoffs, delegation, coordination
+- ✅ Cron Scheduler, BI Hub, Editable Config
+
+### Date: Feb 7, 2026 - Weekly AI Multi-Agent System
+- ✅ Created 18 new agents with proper Clawdbot schema
+- ✅ Fixed clawdbot-gateway schema validation errors
+- ✅ Agent metadata system (roles, reporting structure, departments)
+- ✅ Updated /api/mission/agents to include metadata
+- ✅ Updated /api/mission/hub/capabilities for all 21 agents with department classification
+- ✅ Broadcast endpoint (POST /api/mission/hub/broadcast)
+- ✅ Redesigned AgentsPage with department-organized org chart view
+- ✅ Dynamic agent selectors (all 21 agents in dropdowns)
+- ✅ Search/filter agents by name, role, or ID
+- ✅ 18/18 backend tests passed
 
 ## Prioritized Backlog
 
-### P0 (Critical) - COMPLETED
-- ✅ Mission Control Dashboard
-- ✅ Model switching
-- ✅ Cost tracking
-- ✅ Log viewer (fixed crash bug)
-- ✅ Error boundaries for stability
-- ✅ Voice TTS/STT API
-- ✅ Voice Chat connected to real Clawdbot agent
-- ✅ Editable Config page
-- ✅ Voice Chat microphone recording (browser compatible)
-- ✅ Real-time Activity Stream (WebSocket + HTTP fallback)
-- ✅ Workshop/Kanban with drag-and-drop
-- ✅ Per-task cost estimation
-- ✅ DocuDigest document management system
+### P1 (In Progress)
+- [ ] Agent system prompts configuration (user will handle)
+- [ ] Advanced Agent Hub coordination protocols
 
-### P1 (High Priority) - COMPLETED
-All P1 items completed!
-
-### P2 (Medium Priority) - COMPLETED
-- ✅ Agent Hub: Agent-to-agent coordination with handoffs
-- ✅ Cron Scheduler: Schedule recurring tasks with presets
-- ✅ Business Intelligence Hub: Analytics and insights
-
-### All Features Complete! 🎉
-
-### P2 (Medium Priority)
-- [ ] DocuDigest document processing
-- [ ] Agent Hub: Agent-to-agent chat coordination
-- [ ] Cron job scheduler UI
-- [ ] Advanced analytics dashboard
-- [ ] Real-time activity stream
-
-### P3 (Nice to Have)
+### P2 (Future)
+- [ ] Security Page implementation
+- [ ] Monitoring Page implementation
 - [ ] Use Case Research System (Twitter scanning)
-- [ ] Business Intelligence Hub
 - [ ] Multi-user support
 - [ ] Mobile responsive optimization
-- [ ] Export/import configuration
 
 ## Known Mocked Features
-- None - All features are now connected to real services
+- None - All features are connected to real services
 
 ## Tutorial Reference
 https://emergent.sh/tutorial/moltbot-on-emergent
