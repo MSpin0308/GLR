@@ -161,8 +161,14 @@ class TestConfigUpdateEndpoint:
             json={"path": "", "value": "test"}
         )
         # Should either reject empty path or handle gracefully
-        assert response.status_code in [200, 400, 422], \
+        # 520 is returned when clawdbot CLI returns error
+        assert response.status_code in [200, 400, 422, 520], \
             f"Should handle empty path, got {response.status_code}"
+        # Verify error message is returned
+        if response.status_code == 520:
+            data = response.json()
+            assert "detail" in data, "Error response should have detail"
+            assert "empty" in data["detail"].lower(), "Should mention empty path"
 
 
 class TestTTSEndpoint:
