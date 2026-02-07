@@ -154,7 +154,7 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 - [ ] Export/import configuration
 
 ## Known Mocked Features
-- **Voice Chat Bot Response**: VoiceChatPage.jsx returns simulated response instead of calling actual Clawdbot AI (line 126-128)
+- None - All features are now connected to real services
 
 ## Tutorial Reference
 https://emergent.sh/tutorial/moltbot-on-emergent
