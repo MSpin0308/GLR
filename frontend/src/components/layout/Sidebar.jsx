@@ -21,7 +21,9 @@ import {
   BookOpen,
   Calendar,
   BarChart3,
-  Search
+  Search,
+  Menu,
+  X
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -33,11 +35,11 @@ const navItems = [
   { path: '/workshop', icon: ListTodo, label: 'Workshop' },
   { path: '/docs', icon: BookOpen, label: 'DocuDigest' },
   { path: '/agents', icon: Bot, label: 'Agent Hub' },
+  { path: '/research', icon: Search, label: 'Research' },
   { path: '/scheduler', icon: Calendar, label: 'Scheduler' },
   { path: '/models', icon: Cpu, label: 'Models' },
   { path: '/providers', icon: Key, label: 'API Providers' },
   { path: '/costs', icon: DollarSign, label: 'Cost Control' },
-  { path: '/research', icon: Search, label: 'Research' },
   { path: '/insights', icon: BarChart3, label: 'BI Insights' },
   { path: '/monitoring', icon: Activity, label: 'Monitoring' },
   { path: '/security', icon: Shield, label: 'Security' },
@@ -50,19 +52,22 @@ export const Sidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    // Fetch user info (auth already verified by ProtectedRoute)
     const fetchUser = async () => {
       try {
         const response = await axios.get(`${API_URL}/api/auth/me`, { withCredentials: true });
         setUser(response.data);
-      } catch (e) {
-        // Ignore - ProtectedRoute handles auth
-      }
+      } catch (e) {}
     };
     fetchUser();
   }, []);
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
 
   const handleOpenControlUI = async () => {
     try {
@@ -82,42 +87,50 @@ export const Sidebar = () => {
     navigate('/login', { replace: true });
   };
 
-  return (
-    <aside className="fixed left-0 top-0 h-full w-64 backdrop-blur-xl bg-black/40 border-r border-white/10 z-50 hidden md:flex flex-col">
+  const sidebarContent = (
+    <>
       {/* Logo */}
-      <div className="p-6 border-b border-white/5">
+      <div className="p-5 border-b border-white/5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
-            <Bot className="w-6 h-6 text-white" />
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
+            <Bot className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="font-heading text-lg font-semibold text-white tracking-tight">Mission Control</h1>
-            <p className="text-xs text-white/50">Wednesday AI</p>
+            <h1 className="font-heading text-base font-semibold text-white tracking-tight">Mission Control</h1>
+            <p className="text-[10px] text-white/50">Weekly AI</p>
           </div>
+          {/* Mobile close button */}
+          <button
+            onClick={() => setMobileOpen(false)}
+            className="ml-auto md:hidden text-white/40 hover:text-white"
+            data-testid="close-mobile-nav"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
       </div>
 
       {/* User Info */}
       {user && (
-        <div className="px-4 py-3 border-b border-white/5">
-          <div className="flex items-center gap-3">
+        <div className="px-4 py-2.5 border-b border-white/5">
+          <div className="flex items-center gap-2.5">
             {user.picture ? (
-              <img src={user.picture} alt={user.name} className="w-8 h-8 rounded-full" />
+              <img src={user.picture} alt={user.name} className="w-7 h-7 rounded-full" />
             ) : (
-              <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
-                <span className="text-xs text-white/60">{user.name?.[0]?.toUpperCase()}</span>
+              <div className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center">
+                <span className="text-[10px] text-white/60">{user.name?.[0]?.toUpperCase()}</span>
               </div>
             )}
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-white truncate">{user.name}</p>
-              <p className="text-xs text-white/40 truncate">{user.email}</p>
+              <p className="text-xs font-medium text-white truncate">{user.name}</p>
+              <p className="text-[10px] text-white/40 truncate">{user.email}</p>
             </div>
           </div>
         </div>
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+      <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path || 
             (item.path !== '/' && location.pathname.startsWith(item.path));
@@ -128,19 +141,19 @@ export const Sidebar = () => {
               to={item.path}
               data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
               className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 group",
+                "flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 group",
                 isActive
-                  ? "bg-blue-500/20 text-blue-400 border border-blue-500/30 shadow-lg shadow-blue-500/10"
+                  ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
                   : "text-white/60 hover:text-white hover:bg-white/5 border border-transparent"
               )}
             >
               <item.icon className={cn(
-                "w-5 h-5 transition-colors",
+                "w-4 h-4 transition-colors shrink-0",
                 isActive ? "text-blue-400" : "text-white/40 group-hover:text-white/70"
               )} />
-              <span>{item.label}</span>
+              <span className="truncate">{item.label}</span>
               {isActive && (
-                <ChevronRight className="w-4 h-4 ml-auto text-blue-400" />
+                <ChevronRight className="w-3.5 h-3.5 ml-auto text-blue-400 shrink-0" />
               )}
             </Link>
           );
@@ -148,27 +161,63 @@ export const Sidebar = () => {
       </nav>
 
       {/* Footer Actions */}
-      <div className="p-4 border-t border-white/5 space-y-2">
+      <div className="p-3 border-t border-white/5 space-y-1.5">
         <button
           onClick={handleOpenControlUI}
           data-testid="nav-control-ui"
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 transition-all"
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 transition-all"
         >
-          <Terminal className="w-5 h-5" />
+          <Terminal className="w-4 h-4" />
           <span>OpenClaw Control UI</span>
-          <ExternalLink className="w-4 h-4 ml-auto" />
+          <ExternalLink className="w-3.5 h-3.5 ml-auto" />
         </button>
         
         <button
           onClick={handleLogout}
           data-testid="nav-logout"
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-white/40 hover:text-white hover:bg-white/5 transition-all"
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-white/40 hover:text-white hover:bg-white/5 transition-all"
         >
-          <LogOut className="w-5 h-5" />
+          <LogOut className="w-4 h-4" />
           <span>Logout</span>
         </button>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Mobile hamburger button */}
+      <button
+        onClick={() => setMobileOpen(true)}
+        className="fixed top-4 left-4 z-50 md:hidden w-10 h-10 rounded-xl bg-black/60 backdrop-blur-sm border border-white/10 flex items-center justify-center text-white/70 hover:text-white"
+        data-testid="mobile-nav-toggle"
+      >
+        <Menu className="w-5 h-5" />
+      </button>
+
+      {/* Mobile overlay */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 bg-black/60 z-40 md:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      {/* Mobile sidebar */}
+      <aside
+        className={cn(
+          "fixed left-0 top-0 h-full w-64 backdrop-blur-xl bg-[#0a0a0c]/95 border-r border-white/10 z-50 flex flex-col transition-transform duration-200 md:hidden",
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        )}
+      >
+        {sidebarContent}
+      </aside>
+
+      {/* Desktop sidebar */}
+      <aside className="fixed left-0 top-0 h-full w-64 backdrop-blur-xl bg-black/40 border-r border-white/10 z-50 hidden md:flex flex-col">
+        {sidebarContent}
+      </aside>
+    </>
   );
 };
 
