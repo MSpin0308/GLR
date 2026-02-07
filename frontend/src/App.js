@@ -15,6 +15,7 @@ import HistoryPage from "@/pages/mission/HistoryPage";
 import ConfigPage from "@/pages/mission/ConfigPage";
 import AgentsPage from "@/pages/mission/AgentsPage";
 import CostsPage from "@/pages/mission/CostsPage";
+import ProvidersPage from "@/pages/mission/ProvidersPage";
 
 // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
 
