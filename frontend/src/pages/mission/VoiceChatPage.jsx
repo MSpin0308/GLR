@@ -496,8 +496,29 @@ export default function VoiceChatPage() {
                           : 'bg-white/5 border border-white/10 text-white/90'
                     }`}
                   >
-                  <div className="prose prose-invert prose-sm max-w-none break-words overflow-hidden">
-                    <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                  <div className="text-sm leading-relaxed max-w-full overflow-x-auto overflow-y-hidden">
+                    {msg.content.split('\n').map((line, i) => {
+                      // Handle code blocks
+                      if (line.startsWith('```')) return <div key={i} className="text-[10px] text-white/20 font-mono">{line}</div>;
+                      if (line.startsWith('# ')) return <div key={i} className="text-base font-semibold text-white mt-2 mb-1">{line.slice(2)}</div>;
+                      if (line.startsWith('## ')) return <div key={i} className="text-sm font-semibold text-white mt-2 mb-1">{line.slice(3)}</div>;
+                      if (line.startsWith('### ')) return <div key={i} className="text-xs font-semibold text-white/80 mt-1">{line.slice(4)}</div>;
+                      if (line.startsWith('- ') || line.startsWith('* ')) return <div key={i} className="pl-3 text-white/80 before:content-['·'] before:mr-2 before:text-white/30">{line.slice(2)}</div>;
+                      if (line.startsWith('|')) return <div key={i} className="text-[11px] font-mono text-white/60 overflow-x-auto">{line}</div>;
+                      if (line.trim() === '---') return <hr key={i} className="border-white/10 my-2" />;
+                      if (line.trim() === '') return <div key={i} className="h-2" />;
+                      // Bold text
+                      const parts = line.split(/(\*\*[^*]+\*\*)/g);
+                      return (
+                        <div key={i} className="text-white/80 break-words">
+                          {parts.map((part, j) =>
+                            part.startsWith('**') && part.endsWith('**')
+                              ? <strong key={j} className="text-white font-medium">{part.slice(2, -2)}</strong>
+                              : <span key={j}>{part}</span>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                     <div className="flex items-center justify-between mt-2">
                       <p className="text-xs text-white/30">
