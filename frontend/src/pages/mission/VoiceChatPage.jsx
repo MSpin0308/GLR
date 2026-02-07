@@ -152,6 +152,11 @@ export default function VoiceChatPage() {
       console.log('Stopping recording...');
       mediaRecorderRef.current.stop();
       setIsRecording(false);
+      if (recordingTimerRef.current) {
+        clearInterval(recordingTimerRef.current);
+        recordingTimerRef.current = null;
+      }
+      setRecordingTime(0);
       toast.info('Processing audio...');
     }
   };
