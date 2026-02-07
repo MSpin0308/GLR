@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import { MissionLayout } from '@/components/layout/MissionLayout';
 import { GlassCard } from '@/components/mission/GlassCard';
+import { OrgChart } from '@/components/mission/OrgChart';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -28,7 +29,9 @@ import {
   Briefcase,
   Heart,
   Crown,
-  Network
+  Network,
+  LayoutGrid,
+  GitFork
 } from 'lucide-react';
 import { toast } from 'sonner';
 
