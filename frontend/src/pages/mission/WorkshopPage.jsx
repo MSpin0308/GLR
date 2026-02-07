@@ -542,6 +542,62 @@ export default function WorkshopPage() {
                 </div>
               </div>
 
+              {/* DRI / Done Criteria / Next Action / Risks */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs text-white/50 block mb-1">DRI (Owner Agent)</label>
+                  <select
+                    value={newTask.dri}
+                    onChange={(e) => setNewTask({ ...newTask, dri: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg bg-black/20 border border-white/10 text-white text-sm"
+                    data-testid="task-dri-select"
+                  >
+                    <option value="">Unassigned</option>
+                    <option value="wednesday">Wednesday (CEO)</option>
+                    <option value="saturday">Saturday (CSO)</option>
+                    <option value="sunday">Sunday (R&D)</option>
+                    <option value="pmo">PMO (Chief of Staff)</option>
+                    <option value="monday">Monday (Revenue)</option>
+                    <option value="tuesday">Tuesday (Marketing)</option>
+                    <option value="thursday">Thursday (CTO)</option>
+                    <option value="friday">Friday (CFO)</option>
+                    <option value="sentinel">Sentinel (Security)</option>
+                    <option value="reliability">Reliability (QA)</option>
+                    <option value="keeper">Keeper (DevOps)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs text-white/50 block mb-1">Done Criteria</label>
+                  <Input
+                    value={newTask.done_criteria}
+                    onChange={(e) => setNewTask({ ...newTask, done_criteria: e.target.value })}
+                    placeholder="How do we know it's done?"
+                    className="bg-black/20 border-white/10 text-white"
+                    data-testid="task-done-criteria-input"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs text-white/50 block mb-1">Next Action</label>
+                  <Input
+                    value={newTask.next_action}
+                    onChange={(e) => setNewTask({ ...newTask, next_action: e.target.value })}
+                    placeholder="Concrete next step"
+                    className="bg-black/20 border-white/10 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-white/50 block mb-1">Risks</label>
+                  <Input
+                    value={newTask.risks}
+                    onChange={(e) => setNewTask({ ...newTask, risks: e.target.value })}
+                    placeholder="Known risks (if any)"
+                    className="bg-black/20 border-white/10 text-white"
+                  />
+                </div>
+              </div>
+
               <div className="flex gap-3 pt-2">
                 <Button onClick={addTask} className="bg-emerald-600 hover:bg-emerald-500">
                   Create Task
