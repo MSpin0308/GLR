@@ -188,7 +188,13 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 - ✅ API key masking and provider detection
 - ✅ 32/32 backend tests passed
 
-### Date: Feb 7, 2026 - Prompt Completion (5 Features)
+### Date: Feb 7, 2026 - Agent System Prompts
+- ✅ Generated comprehensive system prompts for all 18 agents (72 workspace files)
+- ✅ Each agent has: IDENTITY.md (role/ownership), SOUL.md (personality/rules), AGENTS.md (sub-agents), HEARTBEAT.md (recurring tasks)
+- ✅ All prompts embed: Global Non-Negotiable Rules, Standard Handoff Format, Execution Modes, Cost Optimization
+- ✅ Updated subagent access control (allowAgents) per reporting structure
+- ✅ Fixed Opus model unavailability (sentinel, legal → sonnet-4-5)
+- ✅ Verified agents respond in character (Saturday, Sentinel, Friday, PMO all tested live)
 - ✅ Use Case Research System: Full CRUD API + ResearchPage frontend (categories: opportunity, competitive, market, technology, trend)
 - ✅ Enhanced Task Board: Added DRI (agent assignment), Done Criteria, Next Action, Risks fields
 - ✅ Standard Handoff Format: Handoffs now include Goal, Deliverable, Expected Output, Next Action, Risks
