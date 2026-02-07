@@ -15,7 +15,9 @@ import {
   Terminal,
   Key,
   ListTodo,
-  Mic
+  Mic,
+  Activity,
+  Shield
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -25,10 +27,12 @@ const navItems = [
   { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
   { path: '/voice', icon: Mic, label: 'Voice Chat' },
   { path: '/workshop', icon: ListTodo, label: 'Workshop' },
-  { path: '/agents', icon: Bot, label: 'Agents' },
+  { path: '/agents', icon: Bot, label: 'Agent Hub' },
   { path: '/models', icon: Cpu, label: 'Models' },
   { path: '/providers', icon: Key, label: 'API Providers' },
-  { path: '/costs', icon: DollarSign, label: 'Costs' },
+  { path: '/costs', icon: DollarSign, label: 'Cost Control' },
+  { path: '/monitoring', icon: Activity, label: 'Monitoring' },
+  { path: '/security', icon: Shield, label: 'Security' },
   { path: '/logs', icon: FileText, label: 'Logs' },
   { path: '/history', icon: History, label: 'ChatGPT History' },
   { path: '/config', icon: Settings, label: 'Config' },
