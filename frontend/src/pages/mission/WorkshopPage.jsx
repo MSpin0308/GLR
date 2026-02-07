@@ -320,6 +320,30 @@ export default function WorkshopPage() {
           <p className="text-sm text-white/50 mb-2 line-clamp-2">{task.description}</p>
         )}
         
+        {/* DRI / Done Criteria / Risks */}
+        {(task.dri || task.done_criteria || task.risks) && (
+          <div className="space-y-1 mb-2">
+            {task.dri && (
+              <div className="flex items-center gap-1.5 text-xs">
+                <span className="text-white/30">DRI:</span>
+                <span className="text-blue-400/80 font-medium">{task.dri}</span>
+              </div>
+            )}
+            {task.done_criteria && (
+              <div className="flex items-start gap-1.5 text-xs">
+                <span className="text-white/30 shrink-0">Done:</span>
+                <span className="text-white/50 line-clamp-1">{task.done_criteria}</span>
+              </div>
+            )}
+            {task.risks && (
+              <div className="flex items-start gap-1.5 text-xs">
+                <span className="text-red-400/50 shrink-0">Risk:</span>
+                <span className="text-red-400/40 line-clamp-1">{task.risks}</span>
+              </div>
+            )}
+          </div>
+        )}
+        
         {/* Tags */}
         {task.tags && task.tags.length > 0 && (
           <div className="flex flex-wrap gap-1 mb-2">
