@@ -554,23 +554,34 @@ export default function AgentsPage() {
           </GlassCard>
         )}
 
-        {/* Search */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search agents by name, role, or ID..."
-            className="pl-10 bg-white/[0.03] border-white/10 text-white"
-            data-testid="agent-search-input"
-          />
-        </div>
+        {/* Search (grid view only) */}
+        {viewMode === 'grid' && (
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search agents by name, role, or ID..."
+              className="pl-10 bg-white/[0.03] border-white/10 text-white"
+              data-testid="agent-search-input"
+            />
+          </div>
+        )}
 
-        {/* Agent Grid by Department */}
+        {/* Agent Views */}
         {loading ? (
           <div className="flex justify-center py-12">
             <RefreshCw className="w-6 h-6 animate-spin text-white/30" />
           </div>
+        ) : viewMode === 'org' ? (
+          <GlassCard title="Organization Hierarchy" subtitle="Click any node to interact" icon={GitFork}>
+            <OrgChart
+              agents={agents}
+              capabilities={capabilities}
+              onDelegate={handleDelegate}
+              onClearSession={handleClearSession}
+            />
+          </GlassCard>
         ) : (
           <div className="space-y-6">
             {Object.entries(groupedAgents).map(([dept, deptAgents]) => (
