@@ -188,20 +188,40 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 - ✅ API key masking and provider detection
 - ✅ 32/32 backend tests passed
 
+### Date: Feb 7, 2026 - Prompt Completion (5 Features)
+- ✅ Use Case Research System: Full CRUD API + ResearchPage frontend (categories: opportunity, competitive, market, technology, trend)
+- ✅ Enhanced Task Board: Added DRI (agent assignment), Done Criteria, Next Action, Risks fields
+- ✅ Standard Handoff Format: Handoffs now include Goal, Deliverable, Expected Output, Next Action, Risks
+- ✅ Budget Approval Workflow: 6-step chain (Requester → Dept Head → PMO → Executive → Wednesday → Matt)
+- ✅ Communication Protocols: Daily Standup (weekdays 9AM), Weekly Strategy (Mon 8AM), Weekly Security Review (Fri 2PM)
+- ✅ 38/38 backend tests passed
+
 ## Prioritized Backlog
 
-### P1 - Complete
-- ✅ Agent system prompts infrastructure ready (user-driven config)
-- ✅ Monitoring Page with real system metrics
-- ✅ Security Page with real posture checks
+### All P0/P1 Complete
 
-### P2 (Future)
-- [ ] Use Case Research System (Twitter scanning)
-- [ ] Multi-user support
+### P2 (Remaining)
 - [ ] Mobile responsive optimization
+- [ ] Multi-user support
+- [ ] Sub-agent spawning UI (runtime bot creation per department)
+
+## Prompt Compliance Checklist
+- ✅ 18 agents with correct models and reporting structure
+- ✅ Sub-agent config (allowAgents: ["*"] for all agents)
+- ✅ Reporting structure matches prompt spec exactly
+- ✅ Task Board: DRI, Done Criteria, Status, Next Action, Risks
+- ✅ Budget Approval Workflow: 6-step chain
+- ✅ Standard Handoff Format: Goal, Deliverable, Output, Next Action, Risks
+- ✅ Communication Protocols: Daily Standup, Weekly Strategy, Security Review
+- ✅ Use Case Research System
+- ✅ System Integrity: Monitoring, Security, BI, Cost tracking
+- ✅ Wednesday NOT modified (all agents built around her)
+- Note: Agent system prompts are user-configured (not UI responsibility)
+- Note: Execution modes (QUICK ANSWER, RESEARCH, BUILD, TASK MANAGER) are prompt-level behaviors
+- Note: Agent Mastery Model is knowledge-base level (Academy agent handles)
 
 ## Known Mocked Features
-- None - All features are connected to real services
+- None - All features connected to real services/data
 
 ## Tutorial Reference
 https://emergent.sh/tutorial/moltbot-on-emergent
