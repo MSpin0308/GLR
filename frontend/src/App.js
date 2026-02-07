@@ -52,6 +52,7 @@ function AppRouter() {
       <Route path="/logs" element={<ProtectedRoute><LogsPage /></ProtectedRoute>} />
       <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
       <Route path="/config" element={<ProtectedRoute><ConfigPage /></ProtectedRoute>} />
+      <Route path="/docs" element={<ProtectedRoute><DocuDigestPage /></ProtectedRoute>} />
       
       {/* Legacy routes redirect */}
       <Route path="/mission" element={<Navigate to="/" replace />} />
