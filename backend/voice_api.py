@@ -246,11 +246,17 @@ async def run_clawdbot_agent(message: str, session_id: Optional[str] = None, age
             if json_start >= 0 and json_end > json_start:
                 result = json.loads(stdout_text[json_start:json_end])
                 
-                # Extract the actual text from nested structure
                 response_text = None
                 
-                # Check for result.payloads[].text structure
-                if result.get("result") and isinstance(result["result"], dict):
+                # Check for top-level payloads[].text (clawdbot --json format)
+                payloads = result.get("payloads", [])
+                if payloads and isinstance(payloads, list):
+                    texts = [p.get("text", "") for p in payloads if p.get("text")]
+                    if texts:
+                        response_text = "\n".join(texts)
+                
+                # Check for result.payloads[].text (nested format)
+                if not response_text and result.get("result") and isinstance(result["result"], dict):
                     payloads = result["result"].get("payloads", [])
                     if payloads and isinstance(payloads, list):
                         texts = [p.get("text", "") for p in payloads if p.get("text")]
@@ -263,18 +269,24 @@ async def run_clawdbot_agent(message: str, session_id: Optional[str] = None, age
                         result.get("response") or 
                         result.get("message") or 
                         result.get("content") or 
-                        result.get("text")
+                        result.get("text") or
+                        result.get("output") or
+                        result.get("answer")
                     )
                 
-                # Final fallback - try to extract any useful text from JSON
                 if not response_text:
-                    # Don't return raw JSON - extract what we can
-                    response_text = result.get("output") or result.get("answer") or "I received your message but couldn't format the response properly."
+                    response_text = "Agent responded but no text content was found."
+                
+                # Extract session ID from meta
+                session_id = None
+                meta = result.get("meta", {})
+                agent_meta = meta.get("agentMeta", {})
+                session_id = agent_meta.get("sessionId") or result.get("sessionId") or result.get("runId")
                 
                 return {
                     "success": True,
                     "response": response_text,
-                    "session_id": result.get("sessionId") or result.get("session_id") or result.get("runId"),
+                    "session_id": session_id,
                     "raw": result
                 }
         except json.JSONDecodeError:
