@@ -184,6 +184,14 @@ async def update_task(task_id: str, request: UpdateTaskRequest):
         task['estimatedMinutes'] = request.estimatedMinutes
     if request.tags is not None:
         task['tags'] = request.tags
+    if request.dri is not None:
+        task['dri'] = request.dri
+    if request.done_criteria is not None:
+        task['done_criteria'] = request.done_criteria
+    if request.next_action is not None:
+        task['next_action'] = request.next_action
+    if request.risks is not None:
+        task['risks'] = request.risks
     
     # Recalculate momentum
     task['momentum'] = calculate_momentum(task)
