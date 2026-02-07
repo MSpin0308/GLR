@@ -179,6 +179,15 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 - ✅ Dual-reporting agent indicators (purple badge)
 - ✅ 18/18 backend tests passed, frontend build verified
 
+### Date: Feb 7, 2026 - Monitoring & Security APIs
+- ✅ Real Monitoring API: CPU/memory/disk from /proc, supervisor service statuses
+- ✅ Real Security API: 8 checks (auth, instance lock, gateway auth, API keys, CORS, sessions, input validation, config)
+- ✅ Updated MonitoringPage with live system metrics (no more hardcoded values)
+- ✅ Updated SecurityPage with real security posture (detects 3 providers, gateway auth token, CORS warning)
+- ✅ Audit log system for security events
+- ✅ API key masking and provider detection
+- ✅ 32/32 backend tests passed
+
 ## Prioritized Backlog
 
 ### P1 - Complete
