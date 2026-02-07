@@ -25,6 +25,8 @@ import DocuDigestPage from "@/pages/mission/DocuDigestPage";
 import CronSchedulerPage from "@/pages/mission/CronSchedulerPage";
 import BusinessIntelligencePage from "@/pages/mission/BusinessIntelligencePage";
 import ResearchPage from "@/pages/mission/ResearchPage";
+import UsersPage from "@/pages/mission/UsersPage";
+import SubagentsPage from "@/pages/mission/SubagentsPage";
 
 // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
 
@@ -59,6 +61,8 @@ function AppRouter() {
       <Route path="/scheduler" element={<ProtectedRoute><CronSchedulerPage /></ProtectedRoute>} />
       <Route path="/insights" element={<ProtectedRoute><BusinessIntelligencePage /></ProtectedRoute>} />
       <Route path="/research" element={<ProtectedRoute><ResearchPage /></ProtectedRoute>} />
+      <Route path="/team" element={<ProtectedRoute><UsersPage /></ProtectedRoute>} />
+      <Route path="/subagents" element={<ProtectedRoute><SubagentsPage /></ProtectedRoute>} />
       
       {/* Legacy routes redirect */}
       <Route path="/mission" element={<Navigate to="/" replace />} />
