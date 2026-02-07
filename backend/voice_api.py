@@ -129,7 +129,10 @@ async def speech_to_text(
 ):
     """Convert speech to text using OpenAI Whisper"""
     # Validate file type
+    valid_types = ["audio/wav", "audio/mpeg", "audio/mp3", "audio/mp4", "audio/ogg", 
                    "audio/webm", "audio/m4a", "audio/x-m4a"]
+    if audio.content_type and audio.content_type not in valid_types:
+        logger.warning(f"Invalid audio type: {audio.content_type}")
     
     # Read file content
     content = await audio.read()
