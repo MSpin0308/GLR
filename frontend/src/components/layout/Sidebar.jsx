@@ -13,7 +13,8 @@ import {
   ChevronRight,
   ExternalLink,
   Terminal,
-  Key
+  Key,
+  ListTodo
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -21,6 +22,7 @@ const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 const navItems = [
   { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
+  { path: '/workshop', icon: ListTodo, label: 'Workshop' },
   { path: '/agents', icon: Bot, label: 'Agents' },
   { path: '/models', icon: Cpu, label: 'Models' },
   { path: '/providers', icon: Key, label: 'API Providers' },
