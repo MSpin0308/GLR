@@ -78,7 +78,11 @@ export default function WorkshopPage() {
     description: '',
     priority: 'medium',
     estimatedMinutes: 30,
-    tags: []
+    tags: [],
+    dri: '',
+    done_criteria: '',
+    next_action: '',
+    risks: ''
   });
   const [newTag, setNewTag] = useState('');
 
