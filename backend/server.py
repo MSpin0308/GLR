@@ -159,9 +159,14 @@ async def check_instance_access(user: User) -> bool:
     """Check if user is allowed to access this instance. Returns True if allowed."""
     owner = await get_instance_owner()
     if not owner:
-        # Instance not locked yet - anyone can access
         return True
-    return owner.get("user_id") == user.user_id
+    if owner.get("user_id") == user.user_id:
+        return True
+    # Check ACL for invited users
+    acl_entry = await db.user_acl.find_one({"email": user.email})
+    if acl_entry:
+        return True
+    return False
 
 
 async def get_current_user(request: Request) -> Optional[User]:
