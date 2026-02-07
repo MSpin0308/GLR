@@ -1151,6 +1151,7 @@ app.include_router(tasks_router)
 app.include_router(budget_router)
 app.include_router(voice_router)
 app.include_router(activity_router)
+app.include_router(docudigest_router)
 
 app.add_middleware(
     CORSMiddleware,
