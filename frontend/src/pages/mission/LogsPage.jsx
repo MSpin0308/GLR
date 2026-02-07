@@ -154,7 +154,9 @@ export default function LogsPage() {
                       {log.level || 'INFO'}
                     </span>
                     <span className="text-white/80 break-all">
-                      {log.message}
+                      {typeof log.message === 'object' 
+                        ? JSON.stringify(log.message) 
+                        : log.message}
                     </span>
                   </div>
                 ))}
