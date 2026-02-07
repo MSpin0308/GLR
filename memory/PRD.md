@@ -181,13 +181,12 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 
 ## Prioritized Backlog
 
-### P1 (In Progress)
-- [ ] Agent system prompts configuration (user will handle)
-- [ ] Advanced Agent Hub coordination protocols
+### P1 - Complete
+- ✅ Agent system prompts infrastructure ready (user-driven config)
+- ✅ Monitoring Page with real system metrics
+- ✅ Security Page with real posture checks
 
 ### P2 (Future)
-- [ ] Security Page implementation
-- [ ] Monitoring Page implementation
 - [ ] Use Case Research System (Twitter scanning)
 - [ ] Multi-user support
 - [ ] Mobile responsive optimization
