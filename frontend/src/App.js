@@ -18,6 +18,8 @@ import CostsPage from "@/pages/mission/CostsPage";
 import ProvidersPage from "@/pages/mission/ProvidersPage";
 import WorkshopPage from "@/pages/mission/WorkshopPage";
 import VoiceChatPage from "@/pages/mission/VoiceChatPage";
+import MonitoringPage from "@/pages/mission/MonitoringPage";
+import SecurityPage from "@/pages/mission/SecurityPage";
 
 // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
 
