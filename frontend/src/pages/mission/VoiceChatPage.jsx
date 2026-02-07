@@ -36,11 +36,13 @@ export default function VoiceChatPage() {
   const [sessionId, setSessionId] = useState(null);
   const [selectedAgent, setSelectedAgent] = useState('main');
   const [agents, setAgents] = useState([]);
+  const [recordingTime, setRecordingTime] = useState(0);
   
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const audioRef = useRef(null);
   const messagesEndRef = useRef(null);
+  const recordingTimerRef = useRef(null);
 
   useEffect(() => {
     // Fetch available voices and agents
