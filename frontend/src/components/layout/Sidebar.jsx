@@ -14,7 +14,8 @@ import {
   ExternalLink,
   Terminal,
   Key,
-  ListTodo
+  ListTodo,
+  Mic
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -22,6 +23,7 @@ const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 const navItems = [
   { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
+  { path: '/voice', icon: Mic, label: 'Voice Chat' },
   { path: '/workshop', icon: ListTodo, label: 'Workshop' },
   { path: '/agents', icon: Bot, label: 'Agents' },
   { path: '/models', icon: Cpu, label: 'Models' },
