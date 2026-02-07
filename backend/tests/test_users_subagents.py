@@ -407,7 +407,8 @@ class TestPreviousEndpointsStillWorking:
         assert response.status_code == 200
         data = response.json()
         assert "status" in data
-        assert "cpu_percent" in data
+        assert "metrics" in data
+        assert "cpu_percent" in data.get("metrics", {})
         print(f"✓ Monitoring health: status={data.get('status')}")
     
     def test_security_status(self):
