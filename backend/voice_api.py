@@ -23,9 +23,9 @@ def get_tts():
     if _tts is None:
         try:
             from emergentintegrations.llm.openai import OpenAITextToSpeech
-            api_key = os.getenv("EMERGENT_LLM_KEY")
+            api_key = os.getenv("EMERGENT_LLM_KEY") or os.getenv("EMERGENT_API_KEY")
             if not api_key:
-                raise ValueError("EMERGENT_LLM_KEY not configured")
+                raise ValueError("EMERGENT_LLM_KEY or EMERGENT_API_KEY not configured")
             _tts = OpenAITextToSpeech(api_key=api_key)
         except ImportError:
             raise HTTPException(status_code=500, detail="TTS library not installed")
@@ -36,9 +36,9 @@ def get_stt():
     if _stt is None:
         try:
             from emergentintegrations.llm.openai import OpenAISpeechToText
-            api_key = os.getenv("EMERGENT_LLM_KEY")
+            api_key = os.getenv("EMERGENT_LLM_KEY") or os.getenv("EMERGENT_API_KEY")
             if not api_key:
-                raise ValueError("EMERGENT_LLM_KEY not configured")
+                raise ValueError("EMERGENT_LLM_KEY or EMERGENT_API_KEY not configured")
             _stt = OpenAISpeechToText(api_key=api_key)
         except ImportError:
             raise HTTPException(status_code=500, detail="STT library not installed")
