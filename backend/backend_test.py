@@ -461,6 +461,9 @@ def main():
     print("\n--- Ownership & Access Control Tests ---")
     tester.test_ownership_access_control(owner_token, other_token)
     
+    print("\n--- Mission Control API Tests ---")
+    tester.test_mission_control_endpoints(owner_token)
+    
     print("\n--- Logout Test ---")
     tester.test_logout(owner_token)
     
