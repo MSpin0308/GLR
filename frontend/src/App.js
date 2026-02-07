@@ -22,6 +22,8 @@ import VoiceChatPage from "@/pages/mission/VoiceChatPage";
 import MonitoringPage from "@/pages/mission/MonitoringPage";
 import SecurityPage from "@/pages/mission/SecurityPage";
 import DocuDigestPage from "@/pages/mission/DocuDigestPage";
+import CronSchedulerPage from "@/pages/mission/CronSchedulerPage";
+import BusinessIntelligencePage from "@/pages/mission/BusinessIntelligencePage";
 
 // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
 
