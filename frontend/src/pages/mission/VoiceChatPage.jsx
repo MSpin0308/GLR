@@ -33,6 +33,9 @@ export default function VoiceChatPage() {
   const [selectedVoice, setSelectedVoice] = useState('nova');
   const [voices, setVoices] = useState([]);
   const [showSettings, setShowSettings] = useState(false);
+  const [sessionId, setSessionId] = useState(null);
+  const [selectedAgent, setSelectedAgent] = useState('main');
+  const [agents, setAgents] = useState([]);
   
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
@@ -40,16 +43,20 @@ export default function VoiceChatPage() {
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
-    // Fetch available voices
-    const fetchVoices = async () => {
+    // Fetch available voices and agents
+    const fetchData = async () => {
       try {
-        const res = await axios.get(`${API_URL}/api/mission/voice/voices`, { withCredentials: true });
-        setVoices(res.data.voices || []);
+        const [voicesRes, agentsRes] = await Promise.all([
+          axios.get(`${API_URL}/api/mission/voice/voices`, { withCredentials: true }),
+          axios.get(`${API_URL}/api/mission/voice/agents`, { withCredentials: true })
+        ]);
+        setVoices(voicesRes.data.voices || []);
+        setAgents(agentsRes.data.agents || []);
       } catch (error) {
-        console.error('Failed to fetch voices:', error);
+        console.error('Failed to fetch voices/agents:', error);
       }
     };
-    fetchVoices();
+    fetchData();
   }, []);
 
   useEffect(() => {
