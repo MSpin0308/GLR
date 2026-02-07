@@ -315,6 +315,96 @@ class MoltbotAPITester:
             
         return success1 and success2
 
+    def test_mission_control_endpoints(self, token):
+        """Test Mission Control API endpoints"""
+        print("\n--- Testing Mission Control Endpoints ---")
+        
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {token}'
+        }
+        
+        # Test GET /mission/providers
+        success1, response1 = self.run_test(
+            "GET /mission/providers",
+            "GET",
+            "mission/providers",
+            200,
+            headers=headers
+        )
+        
+        if success1:
+            data = response1.json()
+            if 'providers' in data:
+                print(f"   ✓ Providers data returned: {len(data['providers'])} providers")
+            else:
+                print("   ⚠ No providers key in response")
+        
+        # Test GET /mission/dashboard
+        success2, _ = self.run_test(
+            "GET /mission/dashboard",
+            "GET",
+            "mission/dashboard",
+            200,
+            headers=headers
+        )
+        
+        # Test GET /mission/models
+        success3, _ = self.run_test(
+            "GET /mission/models",
+            "GET",
+            "mission/models",
+            200,
+            headers=headers
+        )
+        
+        # Test GET /mission/agents
+        success4, _ = self.run_test(
+            "GET /mission/agents",
+            "GET",
+            "mission/agents",
+            200,
+            headers=headers
+        )
+        
+        # Test GET /mission/costs
+        success5, _ = self.run_test(
+            "GET /mission/costs",
+            "GET",
+            "mission/costs",
+            200,
+            headers=headers
+        )
+        
+        # Test GET /mission/logs
+        success6, _ = self.run_test(
+            "GET /mission/logs",
+            "GET",
+            "mission/logs",
+            200,
+            headers=headers
+        )
+        
+        # Test GET /mission/history
+        success7, _ = self.run_test(
+            "GET /mission/history",
+            "GET",
+            "mission/history",
+            200,
+            headers=headers
+        )
+        
+        # Test GET /mission/config
+        success8, _ = self.run_test(
+            "GET /mission/config",
+            "GET",
+            "mission/config",
+            200,
+            headers=headers
+        )
+        
+        return success1 and success2 and success3 and success4 and success5 and success6 and success7 and success8
+
     def print_summary(self):
         """Print test summary"""
         print("\n" + "="*60)
