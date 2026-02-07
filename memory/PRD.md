@@ -206,18 +206,24 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 
 ### All P0/P1 Complete
 
-### P2 (Remaining)
+### P2 - All Complete
 - ✅ Mobile responsive sidebar (hamburger menu for mobile)
 - ✅ WorkshopPage enhanced with DRI/Done Criteria/Risks in task creation and display
-- [ ] Multi-user support (currently single-owner instance)
-- [ ] Sub-agent spawning UI (runtime bot creation per department)
+- ✅ Multi-user support: Role-based ACL (owner/admin/operator/viewer), invite by email, role management, revoke access
+- ✅ Sub-agent spawning UI: 46 templates across 18 departments, spawn/terminate lifecycle, stats dashboard
 
-### Date: Feb 7, 2026 - Final Verification
+### Date: Feb 7, 2026 - Final Verification & Backlog Completion
 - ✅ Comprehensive end-to-end test: 23/23 tests passed
 - ✅ Live agent delegation verified (Saturday responds as CSO in character)
 - ✅ All 21 agents, all endpoints, all features operational
 - ✅ Mobile responsive sidebar with hamburger menu
 - ✅ WorkshopPage task cards show DRI/Done Criteria/Risks fields
+- ✅ Multi-user access management: 4 roles (owner/admin/operator/viewer), invite/role/revoke, ACL-based login
+- ✅ Sub-agent spawning: 46 templates across 18 departments matching prompt spec exactly
+- ✅ UsersPage and SubagentsPage frontend pages with navigation
+- ✅ 24/24 tests passed including 7 regression tests
+
+## BACKLOG STATUS: ALL ITEMS COMPLETE
 
 ## Prompt Compliance Checklist
 - ✅ 18 agents with correct models and reporting structure
