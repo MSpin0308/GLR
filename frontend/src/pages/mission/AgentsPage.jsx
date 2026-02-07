@@ -334,6 +334,23 @@ export default function AgentsPage() {
             <p className="text-white/50 mt-1 text-sm">Weekly AI Corporate Structure &middot; {agents.length} agents</p>
           </div>
           <div className="flex items-center gap-2">
+            {/* View Toggle */}
+            <div className="flex items-center rounded-lg border border-white/10 overflow-hidden" data-testid="view-toggle">
+              <button
+                onClick={() => setViewMode('org')}
+                className={`px-3 py-1.5 text-xs flex items-center gap-1.5 transition-colors ${viewMode === 'org' ? 'bg-white/10 text-white' : 'text-white/40 hover:text-white/60'}`}
+                data-testid="view-org-btn"
+              >
+                <GitFork className="w-3.5 h-3.5" /> Org Chart
+              </button>
+              <button
+                onClick={() => setViewMode('grid')}
+                className={`px-3 py-1.5 text-xs flex items-center gap-1.5 transition-colors ${viewMode === 'grid' ? 'bg-white/10 text-white' : 'text-white/40 hover:text-white/60'}`}
+                data-testid="view-grid-btn"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" /> Grid
+              </button>
+            </div>
             <Button variant="outline" size="sm" onClick={() => { fetchAgents(); fetchHubData(); }} className="bg-white/5 border-white/10 text-white" data-testid="refresh-agents-btn">
               <RefreshCw className="w-4 h-4" />
             </Button>
