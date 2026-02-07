@@ -130,6 +130,10 @@ export default function VoiceChatPage() {
       // Request data every second for longer recordings
       mediaRecorderRef.current.start(1000);
       setIsRecording(true);
+      setRecordingTime(0);
+      recordingTimerRef.current = setInterval(() => {
+        setRecordingTime(t => t + 1);
+      }, 1000);
       toast.success('Recording... Speak now!');
     } catch (error) {
       console.error('Recording error:', error);
