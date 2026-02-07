@@ -66,134 +66,213 @@ export default function VoiceChatPage() {
   }, [messages]);
 
   const getSupportedMimeType = () => {
+    // Check which audio formats the browser supports
     const types = [
       'audio/webm;codecs=opus',
       'audio/webm',
       'audio/ogg;codecs=opus',
+      'audio/ogg',
       'audio/mp4',
-      'audio/wav'
+      'audio/mpeg',
+      ''  // Empty string = browser default
     ];
+    
     for (const type of types) {
-      if (MediaRecorder.isTypeSupported(type)) {
-        return type;
+      try {
+        if (type === '' || MediaRecorder.isTypeSupported(type)) {
+          console.log('Selected mimeType:', type || 'browser default');
+          return type;
+        }
+      } catch (e) {
+        console.log('mimeType not supported:', type);
       }
     }
-    return 'audio/webm'; // fallback
+    return ''; // Use browser default
   };
 
   const startRecording = async () => {
+    // Check if MediaRecorder is available
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast.error('Your browser does not support audio recording. Please use Chrome, Firefox, or Edge.');
+      return;
+    }
+
+    if (!window.MediaRecorder) {
+      toast.error('MediaRecorder not supported in this browser.');
+      return;
+    }
+
     try {
+      console.log('Requesting microphone access...');
+      
       const stream = await navigator.mediaDevices.getUserMedia({ 
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
-          sampleRate: 16000
+          autoGainControl: true
         } 
       });
       
+      console.log('Microphone access granted');
+      
       const mimeType = getSupportedMimeType();
-      console.log('Using mimeType:', mimeType);
+      const options = mimeType ? { mimeType } : {};
       
-      const options = MediaRecorder.isTypeSupported(mimeType) 
-        ? { mimeType } 
-        : {};
+      console.log('Creating MediaRecorder with options:', options);
       
-      mediaRecorderRef.current = new MediaRecorder(stream, options);
+      try {
+        mediaRecorderRef.current = new MediaRecorder(stream, options);
+      } catch (e) {
+        console.log('Failed with options, trying without:', e);
+        mediaRecorderRef.current = new MediaRecorder(stream);
+      }
+      
       audioChunksRef.current = [];
+      
+      console.log('MediaRecorder created, mimeType:', mediaRecorderRef.current.mimeType);
 
       mediaRecorderRef.current.ondataavailable = (event) => {
-        console.log('Audio chunk received:', event.data.size, 'bytes');
-        if (event.data.size > 0) {
+        console.log('ondataavailable fired, data size:', event.data?.size || 0);
+        if (event.data && event.data.size > 0) {
           audioChunksRef.current.push(event.data);
         }
       };
 
       mediaRecorderRef.current.onstop = async () => {
-        console.log('Recording stopped, chunks:', audioChunksRef.current.length);
-        const actualMimeType = mediaRecorderRef.current.mimeType || mimeType;
+        console.log('onstop fired, total chunks:', audioChunksRef.current.length);
+        
+        if (audioChunksRef.current.length === 0) {
+          toast.error('No audio data captured. Please try again.');
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+        
+        const actualMimeType = mediaRecorderRef.current.mimeType || 'audio/webm';
         const audioBlob = new Blob(audioChunksRef.current, { type: actualMimeType });
-        console.log('Audio blob size:', audioBlob.size, 'type:', audioBlob.type);
+        console.log('Created audio blob:', audioBlob.size, 'bytes, type:', audioBlob.type);
         
         if (audioBlob.size > 0) {
           await transcribeAudio(audioBlob, actualMimeType);
         } else {
-          toast.error('No audio recorded');
+          toast.error('Recording was empty. Please speak louder or check microphone.');
         }
+        
         stream.getTracks().forEach(track => track.stop());
       };
 
       mediaRecorderRef.current.onerror = (event) => {
-        console.error('MediaRecorder error:', event.error);
-        toast.error('Recording error: ' + (event.error?.message || 'Unknown'));
+        console.error('MediaRecorder error:', event);
+        toast.error('Recording error occurred');
+        stream.getTracks().forEach(track => track.stop());
       };
 
-      // Request data every second for longer recordings
-      mediaRecorderRef.current.start(1000);
+      // Start recording - request data every 500ms for more responsive chunks
+      mediaRecorderRef.current.start(500);
       setIsRecording(true);
       setRecordingTime(0);
       recordingTimerRef.current = setInterval(() => {
         setRecordingTime(t => t + 1);
       }, 1000);
-      toast.success('Recording... Speak now!');
+      
+      toast.success('🎤 Recording started - speak now!');
+      console.log('Recording started successfully');
+      
     } catch (error) {
-      console.error('Recording error:', error);
-      if (error.name === 'NotAllowedError') {
-        toast.error('Microphone permission denied. Please allow access in your browser.');
-      } else if (error.name === 'NotFoundError') {
-        toast.error('No microphone found. Please connect a microphone.');
+      console.error('startRecording error:', error);
+      
+      if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+        toast.error('Microphone access denied. Please click the lock icon in your browser address bar and allow microphone access.');
+      } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
+        toast.error('No microphone found. Please connect a microphone and try again.');
+      } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+        toast.error('Microphone is in use by another application. Please close other apps using the mic.');
+      } else if (error.name === 'OverconstrainedError') {
+        toast.error('Microphone constraints not satisfied. Trying with default settings...');
+        // Retry with simpler constraints
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorderRef.current = new MediaRecorder(stream);
+          audioChunksRef.current = [];
+          mediaRecorderRef.current.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunksRef.current.push(e.data);
+          };
+          mediaRecorderRef.current.onstop = async () => {
+            const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+            if (blob.size > 0) await transcribeAudio(blob, 'audio/webm');
+            stream.getTracks().forEach(t => t.stop());
+          };
+          mediaRecorderRef.current.start(500);
+          setIsRecording(true);
+          setRecordingTime(0);
+          recordingTimerRef.current = setInterval(() => setRecordingTime(t => t + 1), 1000);
+          toast.success('🎤 Recording started with default settings');
+        } catch (retryError) {
+          toast.error('Failed to start recording: ' + retryError.message);
+        }
       } else {
-        toast.error('Could not access microphone: ' + error.message);
+        toast.error('Could not start recording: ' + (error.message || 'Unknown error'));
       }
     }
   };
 
   const stopRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
-      console.log('Stopping recording...');
-      mediaRecorderRef.current.stop();
-      setIsRecording(false);
-      if (recordingTimerRef.current) {
-        clearInterval(recordingTimerRef.current);
-        recordingTimerRef.current = null;
-      }
-      setRecordingTime(0);
-      toast.info('Processing audio...');
+    console.log('stopRecording called, isRecording:', isRecording, 'mediaRecorder:', !!mediaRecorderRef.current);
+    
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+      recordingTimerRef.current = null;
     }
+    
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      console.log('Stopping MediaRecorder, state:', mediaRecorderRef.current.state);
+      try {
+        mediaRecorderRef.current.stop();
+      } catch (e) {
+        console.error('Error stopping MediaRecorder:', e);
+      }
+    }
+    
+    setIsRecording(false);
+    setRecordingTime(0);
+    toast.info('Processing your speech...');
   };
 
   const transcribeAudio = async (audioBlob, mimeType) => {
     setIsProcessing(true);
+    console.log('transcribeAudio called, blob size:', audioBlob.size, 'mimeType:', mimeType);
+    
     try {
       // Determine file extension from mime type
-      const ext = mimeType.includes('webm') ? 'webm' 
-        : mimeType.includes('ogg') ? 'ogg'
-        : mimeType.includes('mp4') ? 'mp4'
-        : 'wav';
+      let ext = 'webm';
+      if (mimeType.includes('ogg')) ext = 'ogg';
+      else if (mimeType.includes('mp4')) ext = 'mp4';
+      else if (mimeType.includes('mpeg') || mimeType.includes('mp3')) ext = 'mp3';
+      else if (mimeType.includes('wav')) ext = 'wav';
       
       const formData = new FormData();
       formData.append('audio', audioBlob, `recording.${ext}`);
       formData.append('language', 'en');
 
-      console.log('Sending audio to STT:', audioBlob.size, 'bytes, type:', mimeType);
+      console.log('Sending to STT API, file:', `recording.${ext}`, 'size:', audioBlob.size);
       
       const res = await axios.post(`${API_URL}/api/mission/voice/stt`, formData, {
         withCredentials: true,
         headers: { 'Content-Type': 'multipart/form-data' },
-        timeout: 30000
+        timeout: 60000 // 60 second timeout
       });
 
       console.log('STT response:', res.data);
       
-      if (res.data.text) {
+      if (res.data.text && res.data.text.trim()) {
         setInputText(res.data.text);
-        toast.success('Transcribed: ' + res.data.text.substring(0, 50) + (res.data.text.length > 50 ? '...' : ''));
+        toast.success('✓ Transcribed: "' + res.data.text.substring(0, 40) + (res.data.text.length > 40 ? '..."' : '"'));
       } else {
-        toast.warning('No speech detected');
+        toast.warning('No speech detected. Please speak clearly and try again.');
       }
     } catch (error) {
       console.error('STT error:', error);
-      const errMsg = error.response?.data?.detail || error.message || 'Unknown error';
-      toast.error('Transcription failed: ' + errMsg);
+      const errMsg = error.response?.data?.detail || error.message || 'Transcription failed';
+      toast.error('Transcription error: ' + errMsg);
     } finally {
       setIsProcessing(false);
     }
