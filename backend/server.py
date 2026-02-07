@@ -26,6 +26,7 @@ from gateway_config import write_gateway_env, clear_gateway_env
 from supervisor_client import SupervisorClient
 # Mission Control API
 from mission_control import mission_router
+from providers_api import providers_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
