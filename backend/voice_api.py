@@ -354,34 +354,45 @@ async def chat_with_agent(request: ChatRequest):
 @voice_router.get("/agents")
 async def get_chat_agents():
     """Get list of available agents for voice chat"""
-    # Read from clawdbot config
     config_file = os.path.expanduser("~/.clawdbot/clawdbot.json")
+    metadata_file = os.path.expanduser("~/.clawdbot/weekly_ai_metadata.json")
     agents = []
+    
+    # Load metadata for names
+    metadata = {}
+    try:
+        if os.path.exists(metadata_file):
+            with open(metadata_file, 'r') as f:
+                metadata = json.load(f)
+    except:
+        pass
     
     try:
         if os.path.exists(config_file):
             with open(config_file, 'r') as f:
                 config = json.load(f)
             
-            # Get agents from config
-            agents_config = config.get("agents", {})
-            for agent_id, agent_data in agents_config.items():
-                if agent_id != "defaults":
-                    agents.append({
-                        "id": agent_id,
-                        "name": agent_data.get("name", agent_id.title()),
-                        "model": agent_data.get("model", {}).get("primary", "unknown"),
-                        "is_default": agent_data.get("isDefault", agent_id == "main")
-                    })
+            agents_list = config.get("agents", {}).get("list", [])
+            for agent in agents_list:
+                agent_id = agent.get("id", "")
+                meta = metadata.get(agent_id, {})
+                name = meta.get("name") or agent_id.replace("-", " ").title()
+                if agent_id == "main":
+                    name = "Wednesday"
+                model_short = (agent.get("model", "unknown") or "").split("/")[-1]
+                agents.append({
+                    "id": agent_id,
+                    "name": name,
+                    "model": model_short,
+                    "role": meta.get("role", ""),
+                    "is_default": agent.get("default", False)
+                })
     except Exception as e:
         logger.error(f"Failed to read agents config: {e}")
     
-    # Default agents if none found
     if not agents:
         agents = [
-            {"id": "main", "name": "Wednesday", "model": "claude-sonnet-4-5", "is_default": True},
-            {"id": "research", "name": "Research", "model": "deepseek-chat", "is_default": False},
-            {"id": "quick-tasks", "name": "Quick Tasks", "model": "gemini-flash", "is_default": False}
+            {"id": "main", "name": "Wednesday", "model": "claude-sonnet-4-5", "role": "CEO", "is_default": True}
         ]
     
     return {"agents": agents}
