@@ -266,9 +266,10 @@ async def run_clawdbot_agent(message: str, session_id: Optional[str] = None, age
                         result.get("text")
                     )
                 
-                # Final fallback to raw JSON string
+                # Final fallback - try to extract any useful text from JSON
                 if not response_text:
-                    response_text = stdout_text
+                    # Don't return raw JSON - extract what we can
+                    response_text = result.get("output") or result.get("answer") or "I received your message but couldn't format the response properly."
                 
                 return {
                     "success": True,
@@ -279,10 +280,26 @@ async def run_clawdbot_agent(message: str, session_id: Optional[str] = None, age
         except json.JSONDecodeError:
             pass
         
-        # Fallback: return raw output as response
+        # Fallback: clean up raw output - strip JSON wrapper if present
+        clean_text = stdout_text
+        # If it looks like JSON, don't return it raw
+        if clean_text.startswith('{') and clean_text.endswith('}'):
+            try:
+                parsed = json.loads(clean_text)
+                # Try to find text in common locations
+                if isinstance(parsed, dict):
+                    for key in ["text", "response", "message", "content", "output"]:
+                        if key in parsed and isinstance(parsed[key], str):
+                            clean_text = parsed[key]
+                            break
+                    else:
+                        clean_text = "Response received but couldn't extract text content."
+            except:
+                pass
+        
         return {
             "success": True,
-            "response": stdout_text,
+            "response": clean_text,
             "session_id": None
         }
         
