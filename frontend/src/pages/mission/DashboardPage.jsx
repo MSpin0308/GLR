@@ -348,6 +348,9 @@ export default function DashboardPage() {
             </div>
           </GlassCard>
         </div>
+
+        {/* Activity Stream */}
+        <ActivityStream maxItems={10} collapsed={false} />
       </div>
     </MissionLayout>
   );
