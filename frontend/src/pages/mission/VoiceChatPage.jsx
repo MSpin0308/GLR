@@ -425,27 +425,34 @@ export default function VoiceChatPage() {
         </GlassCard>
 
         {/* Input Area */}
-        <div className="mt-4 flex gap-3">
+        <div className="mt-4 flex gap-3 items-center">
           {/* Recording Button */}
-          <Button
-            onClick={isRecording ? stopRecording : startRecording}
-            disabled={isProcessing}
-            className={`shrink-0 ${
-              isRecording
-                ? 'bg-red-500 hover:bg-red-600 animate-pulse'
-                : 'bg-white/10 hover:bg-white/20'
-            }`}
-            size="lg"
-            data-testid="voice-record-btn"
-          >
-            {isRecording ? (
-              <Square className="w-5 h-5" />
-            ) : isProcessing ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <Mic className="w-5 h-5" />
+          <div className="relative">
+            <Button
+              onClick={isRecording ? stopRecording : startRecording}
+              disabled={isProcessing}
+              className={`shrink-0 ${
+                isRecording
+                  ? 'bg-red-500 hover:bg-red-600 animate-pulse'
+                  : 'bg-white/10 hover:bg-white/20'
+              }`}
+              size="lg"
+              data-testid="voice-record-btn"
+            >
+              {isRecording ? (
+                <Square className="w-5 h-5" />
+              ) : isProcessing ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <Mic className="w-5 h-5" />
+              )}
+            </Button>
+            {isRecording && (
+              <span className="absolute -top-2 -right-2 px-2 py-0.5 text-xs font-mono bg-red-500 text-white rounded-full">
+                {Math.floor(recordingTime / 60)}:{(recordingTime % 60).toString().padStart(2, '0')}
+              </span>
             )}
-          </Button>
+          </div>
 
           {/* Text Input */}
           <Input
