@@ -148,6 +148,7 @@ export default function AgentsPage() {
   const [hubStatus, setHubStatus] = useState(null);
   const [handoffs, setHandoffs] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState('org'); // 'grid' or 'org'
 
   // Delegate form
   const [delegateAgent, setDelegateAgent] = useState('');
