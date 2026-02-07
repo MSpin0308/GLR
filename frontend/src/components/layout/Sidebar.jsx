@@ -18,7 +18,9 @@ import {
   Mic,
   Activity,
   Shield,
-  BookOpen
+  BookOpen,
+  Calendar,
+  BarChart3
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -30,9 +32,11 @@ const navItems = [
   { path: '/workshop', icon: ListTodo, label: 'Workshop' },
   { path: '/docs', icon: BookOpen, label: 'DocuDigest' },
   { path: '/agents', icon: Bot, label: 'Agent Hub' },
+  { path: '/scheduler', icon: Calendar, label: 'Scheduler' },
   { path: '/models', icon: Cpu, label: 'Models' },
   { path: '/providers', icon: Key, label: 'API Providers' },
   { path: '/costs', icon: DollarSign, label: 'Cost Control' },
+  { path: '/insights', icon: BarChart3, label: 'BI Insights' },
   { path: '/monitoring', icon: Activity, label: 'Monitoring' },
   { path: '/security', icon: Shield, label: 'Security' },
   { path: '/logs', icon: FileText, label: 'Logs' },
