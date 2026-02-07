@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard,
@@ -11,8 +11,13 @@ import {
   History,
   ListTodo,
   LogOut,
-  ChevronRight
+  ChevronRight,
+  ExternalLink,
+  Terminal
 } from 'lucide-react';
+import axios from 'axios';
+
+const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 const navItems = [
   { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
@@ -26,6 +31,40 @@ const navItems = [
 
 export const Sidebar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    // Check auth on mount
+    const checkAuth = async () => {
+      try {
+        const response = await axios.get(`${API_URL}/api/auth/me`, { withCredentials: true });
+        setUser(response.data);
+      } catch (e) {
+        // Not authenticated, redirect to login
+        navigate('/login', { replace: true });
+      }
+    };
+    checkAuth();
+  }, [navigate]);
+
+  const handleOpenControlUI = async () => {
+    try {
+      const res = await axios.get(`${API_URL}/api/openclaw/token`, { withCredentials: true });
+      const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const gatewayWsUrl = `${wsProtocol}//${window.location.host}/api/openclaw/ws`;
+      window.location.href = `${API_URL}/api/openclaw/ui/?gatewayUrl=${encodeURIComponent(gatewayWsUrl)}&token=${encodeURIComponent(res.data.token)}`;
+    } catch (e) {
+      console.error('Failed to get token');
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await axios.post(`${API_URL}/api/auth/logout`, {}, { withCredentials: true });
+    } catch (e) {}
+    navigate('/login', { replace: true });
+  };
 
   return (
     <aside className="fixed left-0 top-0 h-full w-64 backdrop-blur-xl bg-black/40 border-r border-white/10 z-50 hidden md:flex flex-col">
@@ -37,22 +76,41 @@ export const Sidebar = () => {
           </div>
           <div>
             <h1 className="font-heading text-lg font-semibold text-white tracking-tight">Mission Control</h1>
-            <p className="text-xs text-white/50">MoltBot Command Center</p>
+            <p className="text-xs text-white/50">Wednesday AI</p>
           </div>
         </div>
       </div>
+
+      {/* User Info */}
+      {user && (
+        <div className="px-4 py-3 border-b border-white/5">
+          <div className="flex items-center gap-3">
+            {user.picture ? (
+              <img src={user.picture} alt={user.name} className="w-8 h-8 rounded-full" />
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+                <span className="text-xs text-white/60">{user.name?.[0]?.toUpperCase()}</span>
+              </div>
+            )}
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-white truncate">{user.name}</p>
+              <p className="text-xs text-white/40 truncate">{user.email}</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Navigation */}
       <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path || 
-            (item.path !== '/mission' && location.pathname.startsWith(item.path));
+            (item.path !== '/' && location.pathname.startsWith(item.path));
           
           return (
             <Link
               key={item.path}
               to={item.path}
-              data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
+              data-testid={`nav-${item.label.toLowerCase().replace(/\\s+/g, '-')}`}
               className={cn(
                 "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 group",
                 isActive
@@ -73,16 +131,26 @@ export const Sidebar = () => {
         })}
       </nav>
 
-      {/* Footer */}
-      <div className="p-4 border-t border-white/5">
-        <Link
-          to="/"
-          data-testid="nav-back-to-setup"
-          className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-white/40 hover:text-white hover:bg-white/5 transition-all"
+      {/* Footer Actions */}
+      <div className="p-4 border-t border-white/5 space-y-2">
+        <button
+          onClick={handleOpenControlUI}
+          data-testid="nav-control-ui"
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 transition-all"
+        >
+          <Terminal className="w-5 h-5" />
+          <span>OpenClaw Control UI</span>
+          <ExternalLink className="w-4 h-4 ml-auto" />
+        </button>
+        
+        <button
+          onClick={handleLogout}
+          data-testid="nav-logout"
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-white/40 hover:text-white hover:bg-white/5 transition-all"
         >
           <LogOut className="w-5 h-5" />
-          <span>Back to Setup</span>
-        </Link>
+          <span>Logout</span>
+        </button>
       </div>
     </aside>
   );
