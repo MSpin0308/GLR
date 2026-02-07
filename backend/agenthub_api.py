@@ -32,6 +32,12 @@ class TaskHandoff(BaseModel):
     task_description: str
     context: Optional[str] = None
     priority: str = "normal"
+    # Standard Handoff Format fields
+    goal: Optional[str] = None
+    deliverable: Optional[str] = None
+    expected_output: Optional[str] = None
+    next_action: Optional[str] = None
+    risks: Optional[str] = None
 
 
 class AgentCoordination(BaseModel):
