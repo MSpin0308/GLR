@@ -330,6 +330,15 @@ export default function SetupPage() {
                     Stop
                   </Button>
                 </div>
+                <Button
+                  onClick={() => navigate('/mission')}
+                  variant="outline"
+                  className="w-full mt-3 border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400"
+                  data-testid="mission-control-button"
+                >
+                  Mission Control Dashboard
+                  <ExternalLink className="w-4 h-4 ml-2" />
+                </Button>
               </CardContent>
             </Card>
           </motion.div>
