@@ -335,7 +335,7 @@ class TestExistingEndpoints:
         """POST /api/mission/hub/broadcast should still work"""
         response = requests.post(
             f"{BASE_URL}/api/mission/hub/broadcast",
-            json={"message": "Test ping from pytest", "priority": "low"}
+            params={"message": "Test ping from pytest"}
         )
         assert response.status_code == 200, f"Expected 200, got {response.status_code}"
         print(f"✓ /api/mission/hub/broadcast works")
