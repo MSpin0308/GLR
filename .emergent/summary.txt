@@ -1,159 +1,195 @@
 <analysis>**original_problem_statement:**
-The initial request was to install MoltBot. After successful installation and a series of debugging sessions, the user's primary goal shifted to building a comprehensive Mission Control web interface for their Clawdbot/Moltbot instance, named Wednesday. The user has provided a very detailed specification document () and a long list of desired features, including a Kanban-style workshop, advanced cost tracking, multi-agent management, and a voice chat interface.
+The user initially wanted to build a Mission Control web interface for their Clawdbot instance, Wednesday. The project's scope significantly expanded to creating a complex, multi-agent system named Weekly AI within the single Clawdbot instance. This involves creating 18 new agents with specific roles, models, and reporting structures, all managed via the Mission Control dashboard. The user has provided a detailed specification document outlining the entire Weekly AI corporate structure and rules of engagement for the agents.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A full-stack application with a React frontend and Python FastAPI backend. MoltBot/Clawdbot is installed and running as a separate Node.js process managed by . A multi-page Mission Control dashboard has been partially built, which acts as a UI for managing the Clawdbot instance. The backend communicates with Clawdbot by executing CLI commands and reading/writing to its configuration files. Several integrations are active: OpenRouter, Brave Search API, and Emergent Integrations for Text-to-Speech and Speech-to-Text. The user's ChatGPT history (240 conversations) has been uploaded and indexed for the bot to access.
+A full-stack application (React frontend, FastAPI backend) serves as the Mission Control UI for a single -managed Clawdbot instance. The application has numerous features, including a dashboard, agent management, cost tracking, a Kanban-style workshop, a voice chat interface, and a document processing system (DocuDigest). The backend is integrated with OpenRouter and Emergent Integrations for LLM, TTS, and STT services. The agent has just created the configuration files and workspace directories for the 18 new agents required for the Weekly AI system.
 
 **Last working item**:
--   **Last item agent was working**: The agent was in the middle of a large feature implementation sprint for the Mission Control dashboard. It had just created the backend API and frontend pages/components for a new **Voice Chat** feature, an enhanced **Cost Control Center**, a **System Monitoring** page, and a **Security** page, based on the user's extensive feature list.
--   **Status**: IN PROGRESS
+-   **Last item agent was working**: The agent was creating the infrastructure for the new Weekly AI multi-agent system. It generated a configuration for 18 new agents using a Python script. However, when attempting to restart the  to apply the changes, the service failed to start due to schema validation errors in the generated  file. The agent identified that custom keys (, ) were causing the issue and created a fix script () to remove them, but did not execute it.
+-   **Status**: BLOCKED
 -   **Agent Testing Done**: N
--   **Which testing method agent to use?**: Both. The backend testing agent is needed to verify the new API endpoints (especially  and ). The frontend testing agent is needed to test the new UI components, particularly the voice chat interface which requires microphone access and audio playback.
+-   **Which testing method agent to use?**: Backend testing agent. Once the gateway is fixed, the agent needs to verify that all 19 agents (Wednesday + 18 new) are correctly loaded and returned by the  endpoint.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1**:  (P0) Frontend pages are unstable, sometimes rendering as a black page.
+-   **Issue 1**:  (P0)  service fails to start.
+    -   **Attempted fixes**: The agent diagnosed the problem by checking the  logs, which pointed to unrecognized keys (, ) in the  configuration. A Python script () was created to correct the configuration.
+    -   **Next debug checklist**:
+        1.  Execute the Python script: ============================================================
+Weekly AI Agent Builder - Fixed
+============================================================
+✓ Kept 3 original agents
+✓ Created agent: Saturday (saturday)
+✓ Created agent: Sunday (sunday)
+✓ Created agent: PMO (pmo)
+✓ Created agent: Control (control)
+✓ Created agent: Sentinel (sentinel)
+✓ Created agent: Reliability (reliability)
+✓ Created agent: Keeper (keeper)
+✓ Created agent: Watchtower (watchtower)
+✓ Created agent: Academy (academy)
+✓ Created agent: BI (bi)
+✓ Created agent: Monday (monday)
+✓ Created agent: Tuesday (tuesday)
+✓ Created agent: Thursday (thursday)
+✓ Created agent: Friday (friday)
+✓ Created agent: Tax Ops (taxops)
+✓ Created agent: Success (success)
+✓ Created agent: People (people)
+✓ Created agent: Legal (legal)
+✓ Saved config with 21 agents
+✓ Saved metadata to /root/.clawdbot/weekly_ai_metadata.json
 
-    -   **Issue Detail**:
-        -   **Attempted fixes**: The agent created a  component and added some error handling to components to manage authentication state and API failures more gracefully. However, the user's last message confirms the issue persists.
-        -   **Next debug checklist**:
-            1.  Check the browser's developer console for any React rendering errors or unhandled promise rejections when navigating between pages.
-            2.  Wrap each page component in a React Error Boundary to catch rendering errors and display a fallback UI instead of a black screen.
-            3.  Examine the API calls on the failing pages. Ensure that the frontend gracefully handles empty or error responses from the backend without crashing. Check , , and other pages that fetch data on load.
-            4.  Verify that all state variables are initialized correctly (e.g., as empty arrays  or nulls) before API data arrives.
-        -   **Why fix this issue and what will be achieved with the fix?**: This is a critical usability issue that makes the dashboard unreliable. Fixing it will provide a stable foundation for adding more features.
-        -   **Status**: IN PROGRESS
-        -   **Is recurring issue?**: Y
-        -   **Should Test frontend/backend/both after fix?**: Frontend
-        -   **Blocked on other issue**: None
+============================================================
+AGENT LIST
+============================================================
+  ★ main         → emergent-claude/claude-sonnet-4-5
+  ● research     → openrouter/deepseek/deepseek-chat
+  ● quick-tasks  → openrouter/google/gemini-flash-1.5
+  ● saturday     → emergent-claude/claude-sonnet-4-5
+  ● sunday       → emergent-claude/claude-sonnet-4-5
+  ● pmo          → emergent-claude/claude-sonnet-4-5
+  ● control      → emergent-claude/claude-sonnet-4-5
+  ● sentinel     → emergent-claude/claude-opus-4-5
+  ● reliability  → emergent-claude/claude-sonnet-4-5
+  ● keeper       → openrouter/deepseek/deepseek-chat
+  ● watchtower   → openrouter/deepseek/deepseek-chat
+  ● academy      → openrouter/deepseek/deepseek-chat
+  ● bi           → emergent-claude/claude-sonnet-4-5
+  ● monday       → emergent-claude/claude-sonnet-4-5
+  ● tuesday      → openrouter/deepseek/deepseek-chat
+  ● thursday     → openrouter/deepseek/deepseek-chat
+  ● friday       → emergent-claude/claude-sonnet-4-5
+  ● taxops       → emergent-claude/claude-sonnet-4-5
+  ● success      → openrouter/deepseek/deepseek-chat
+  ● people       → emergent-claude/claude-sonnet-4-5
+  ● legal        → emergent-claude/claude-opus-4-5
+
+✓ Agent infrastructure ready!
+✓ Metadata stored for Mission Control.
+        2.  Restart the Clawdbot gateway: clawdbot-gateway: stopped
+clawdbot-gateway: started.
+        3.  Check the service status to confirm it's running: clawdbot-gateway                 RUNNING   pid 152, uptime 0:00:06.
+        4.  Verify the fix by listing the agents via the API: .
+    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical, system-wide blocker. The entire Clawdbot instance, including the primary Wednesday agent, is non-functional until the gateway is running. Fixing this will restore the application and load the new agent infrastructure.
+    -   **Status**: BLOCKED
+    -   **Is recurring issue?**: N
+    -   **Should Test frontend/backend/both after fix?**: Backend
+    -   **Blocked on other issue**: None
 
 **In progress Task List**:
--   **Task 1**:  (P0) Complete Voice Chat Implementation.
-    -   **Where to resume**: The backend API () and frontend page () are created. The next step is to implement the frontend logic: use the browser's  API to capture audio, send the audio data to the  endpoint, dispatch the transcribed text to the bot (via a new backend endpoint that interacts with the clawdbot gateway), receive the bot's text response, send it to the  endpoint, and play the returned audio.
-    -   **What will be achieved with this?**: A voice-based chat interface to interact with the Wednesday bot directly from the Mission Control dashboard.
+-   **Task 1**:  (P0) Complete the Weekly AI Agent Infrastructure Setup.
+    -   **Where to resume**: The fix script  has been created but not executed. The immediate next step is to run this script to repair the  file.
+    -   **What will be achieved with this?**: A stable Clawdbot instance with 19 fully configured agents (Wednesday + the 18 new Weekly AI agents), each with its designated model and sub-agent spawning capabilities. This will prepare the system for the user (as Wednesday) to begin configuring the individual agent prompts.
     -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: Both
-    -   **Blocked on something**: None
+    -   **Should Test frontend/backend/both after fix?**: Backend
+    -   **Blocked on something**: Blocked by Issue 1.
 
 **Upcoming and Future Tasks**
-- **Upcoming Tasks (P1)**:
-    - **Workshop/Kanban Board**: Implement the full Kanban board functionality on the  page, using the  backend. This includes task creation, drag-and-drop state changes (Queued, In Progress, Done), and displaying task details.
-    - **Real-time Cost Center**: Enhance the  to show real-time spend, budget alerts, and usage breakdowns per model, using the  as a starting point.
-    - **Editable Config**: Make the Config page () an editor, not just a viewer. It should allow updating values and writing them back to the  file via a backend endpoint.
-    - **Real-time Activity Stream**: Implement a WebSocket connection from the frontend to the backend (and potentially tailed from the Clawdbot logs) to show a live feed of agent activity on the main dashboard.
+- **Upcoming Tasks (P1):**
+    - **Verify Multi-Agent UI**: After the gateway is fixed, confirm that the Mission Control UI on the  page correctly displays all 19 agents. The UI may require an overhaul to gracefully handle this number of agents.
+    - **Implement Broadcast Feature**: Add a broadcast function to the Agent Hub to allow sending a message to all agents simultaneously, as requested by the user.
+    - **Agent Hub Coordination**: Enhance the Agent Hub to better support the complex communication protocols and reporting structures defined in the Weekly AI specification.
 
-- **Future Tasks (P2)**:
-    - Implement the remaining high-level features from the user's spec ( and user message 387):
-        -  (Document upload and processing).
-        -  (Agent-to-agent chat and coordination).
-        -  (Twitter scanning).
-        -  (Implement logic on ).
-        - .
-        - .
-        -  (Implement logic on ).
+- **Future Tasks (P2):**
+    - **Advanced Security Features**: Implement the logic for the .
+    - **System Monitoring**: Implement the logic for the .
+    - **Use Case Research System**: Implement the Twitter scanning functionality mentioned in early specifications.
 
 **Completed work in this session**
-- MoltBot installed and configured.
-- Debugged multiple Clawdbot issues, including Node.js version conflicts, stuck agent runs due to bloated session files, and API key configurations.
-- Integrated OpenRouter, configured a multi-agent setup (, , ), and established a model fallback chain.
-- Processed and indexed a 71MB ChatGPT history export for bot access.
-- **Mission Control Dashboard (Phase 1 Initial Build):**
-    - Created the foundational full-stack application (FastAPI/React).
-    - Changed the default post-login route to .
-    - Created pages for Dashboard, Agents, Models, Costs, Logs, History, Config, and Providers.
-    - Implemented backend APIs for status, agents, models, logs, and providers.
-    - Added a  page to view and update API keys for services like OpenRouter.
+- **Bug Fix**: Resolved the critical black screen frontend crash by implementing a global React  and correcting a data handling error on the .
+- **Voice Chat Feature**: Fully connected the voice chat UI to the Clawdbot agent via a new backend API, enabling two-way voice conversations.
+- **Microphone Fix**: Diagnosed and fixed the user-reported microphone issue by improving browser compatibility for the  API and adding better UX indicators.
+- **Editable Config Page**: Upgraded the  from a read-only view to a functional editor that can save changes back to the bot's configuration file.
+- **Real-time Activity Stream**: Implemented a WebSocket-based live activity feed on the dashboard.
+- **Workshop/Kanban Board**: Integrated the Kanban board with the backend API, enabling persistent task management with drag-and-drop functionality.
+- **DocuDigest System**: Built the initial framework (backend API and frontend page) for document uploading and processing.
+- **P2 Features Scaffolding**: Created the foundational APIs and frontend pages for the Agent Hub, Cron Scheduler, and Business Intelligence Hub.
+- **Weekly AI Infrastructure**: Created the configuration and workspace directories for 18 new agents as per the user's detailed specification (currently pending fix).
 
 **Earlier issues found/mentioned but not fixed**
--   All known issues are captured in the **All Pending/In progress Issue list**.
+-   None.
 
 **Known issue recurrence from previous fork**
 -   N/A
 
 **Code Architecture**
-npx serve
+
 
 **Key Technical Concepts**
--   **Frontend**: React, , TailwindCSS.
--   **Backend**: Python, FastAPI.
--   **Bot Framework**: Clawdbot (a separate Node.js application).
--   **Backend-Bot Interaction**: The FastAPI backend acts as a control layer, executing  CLI commands via  and directly reading/modifying its JSON configuration files in the  directory.
--   **Authentication**: Google Social Login, managed by the existing platform logic. The Mission Control dashboard is protected via a  component that checks for an auth token.
+-   **Frontend**: React, , TailwindCSS
+-   **Backend**: Python, FastAPI
+-   **Bot Framework**: Clawdbot (Node.js)
+-   **Communication**: Backend controls Clawdbot via  CLI calls and file I/O.
+-   **Real-time**: WebSockets are used for the live activity stream.
+-   **Programmatic Configuration**: Python scripts are used to manage the complex  configuration file.
 
 **key DB schema**
--   No SQL/NoSQL database is used. The application's state and the bot's configuration are stored in JSON files located in the  directory.
+-   No database is used. All state is managed through JSON files in . A new metadata file was created at  to store custom agent fields that are not part of the official Clawdbot schema.
 
 **changes in tech stack**
--   None.
+-   Added  to  for parsing cron expressions.
 
 **All files of reference**
--   : Main FastAPI application file.
--   : Main React application file with routing.
--   : The shared layout for the dashboard, containing the sidebar navigation.
--   : The user's detailed specification for the dashboard. This is the source of truth for features.
--   : The agent's checklist of features, tracking progress against the spec.
--   : The core configuration file for the Clawdbot instance, which the backend APIs frequently read and modify.
+-   : **The script that must be run to fix the system.**
+-   : The core configuration file that is currently invalid.
+-   : Log file containing the schema validation error details.
+-   User message containing the WEEKLY AI SYSTEM BUILD prompt: This is the source of truth for all new agent requirements.
 
 **Areas that need refactoring**:
--   **Frontend Data Fetching**: API fetching logic is duplicated across many page components. Consolidate this into shared custom hooks (e.g., ) to reduce boilerplate and centralize state management (loading, error, data).
--   **Frontend Error Handling**: The black screen issue indicates a lack of robust error handling. Implementing a top-level React Error Boundary would prevent the entire UI from crashing on a rendering error in one component.
+-   The  component needs a significant redesign to effectively manage and display 19+ agents. A simple list is no longer sufficient.
 
 **key api endpoints**
--   : GET endpoints for dashboard data.
--   : GET/POST to manage third-party API keys.
--   : GET/POST/PUT for the Workshop Kanban board.
--   : GET/POST for the cost center and budget alerts.
--   : POST to convert speech audio to text.
--   : POST to convert text to speech audio.
+-   : WebSocket endpoint for the real-time activity stream.
+-   : POST to send a text message to a specific agent and get a response.
+-   : POST to update the  configuration.
+-   : POST to upload a document.
+-   : GET agent-to-agent conversations.
+-   : GET/POST cron jobs.
+-   : GET business intelligence statistics.
 
 **Critical Info for New Agent**
--   Your primary objective is to continue building the Mission Control dashboard according to the user's comprehensive spec. The highest priority is to fix the black screen rendering bugs to stabilize the UI.
--   The user is highly technical and has a clear vision. Refer to  for all feature requirements.
--   Remember the architecture: your FastAPI backend is a control panel for the separate Clawdbot Node.js application. Most backend logic will involve running shell commands or editing JSON files in .
--   After fixing the stability issues, focus on implementing the voice chat feature, as it was the last thing requested and worked on.
+-   **Your first and only priority is to fix the **. The entire system is down. Execute the script at  to repair the configuration, then restart the  service. Do not proceed with any other task until the gateway is running and you can verify all 19 agents are loaded via the API.
+-   The user's vision has pivoted to a large-scale, multi-agent system. All development should align with the Weekly AI specification provided by the user.
+-   Do not modify the Wednesday agent's configuration. Your task is to build the infrastructure for the other agents around her.
+-   The user will handle the creation of system prompts for each agent after you have successfully set up the technical infrastructure.
 
 **documents and test reports created in this job**
+-    to 
 -   
 -   
--   
--   
--   
--   
--   
--   
+-    (heavily updated to reflect new features and the Weekly AI plan)
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (pending)**: Asks the agent to continue building the long list of features for Mission Control. Lists many of them again for emphasis (Kanban, cost control, DocuDigest, Agent Hub, etc.) and adds a new request for voice chat capabilities. (Status: IN PROGRESS)
-2.  **Agent**: Acknowledges the comprehensive list and prioritizes building the voice chat feature.
-3.  **User**: Are you going to continue and keep going?. (Status: Addressed)
-4.  **Agent**: Confirms it will continue building and restarts services.
-5.  **User**: Provides a very detailed list of desired features for Mission Control, ranging from a Workshop Kanban board to a Business Intelligence Hub and voice chat. (Status: IN PROGRESS)
-6.  **Agent**: Provides a summary of the newly added Workshop and Budget features and creates a feature checklist markdown file.
-7.  **User**: Asks the agent to continue with the long list of features and mentions specific items like real-time updates and per-task cost estimation. (Status: Addressed)
-8.  **Agent**: Finishes the Providers page and summarizes the recent updates, including the fix for black pages.
-9.  **User**: Confirms the Mission Control page is visible but reports pages going black/crashing. Asks if they can add their own API keys and reminds the agent of the other pending tasks. (Status: Addressed)
-10. **Agent**: Finalizes the change to make Mission Control the default landing page and asks the user to test.
+1.  **User**: Confirms the Weekly AI agent infrastructure build plan. Specifies exact model IDs from OpenRouter and . Clarifies sub-agents should be spawned on-demand (Option B) and that Wednesday will configure the system prompts. Agrees to a phased or all-at-once rollout.
+2.  **Agent**: Acknowledges the plan and confirms it will build all 18 agents at once.
+3.  **User**: Provides a massive, detailed prompt defining the Weekly AI system, including 18 new agents, their roles, reporting structures, rules, and communication protocols. Explicitly states not to modify the existing Wednesday agent.
+4.  **Agent**: Seeks clarification, distinguishing between creating separate Clawdbot instances vs. creating multiple agents within the existing instance.
+5.  **User**: Clarifies they do NOT want separate Clawdbot instances, but rather multiple agents *inside* the current one. Asks if this is possible and if their OpenRouter key can be used.
+6.  **Agent**: Proposes a plan to support multiple, independent Clawdbot *instances*, highlighting the significant architectural changes required. (This was a misunderstanding of the user's intent).
+7.  **User**: Asks the agent to create seven separate Clawdbot instances (Monday-Sunday), each with its own model, all connecting to Mission Control.
+8.  **Agent**: Summarizes the completion of all P2 features and asks for the next steps.
+9.  **User**: Confirms the microphone is now working and instructs the agent to continue with the feature build-out.
+10. **Agent**: Summarizes the DocuDigest and microphone improvements and asks the user for the next steps.
 
 **Project Health Check:**
--   **Broken**: Frontend rendering is unstable, with users reporting black screen errors on some pages, making the application unreliable.
+-   **Broken**: The core  service is down due to a malformed configuration file. This is a P0, system-wide failure rendering the entire application non-functional.
 
 **3rd Party Integrations**
--   **OpenRouter**: Used for routing LLM tasks to various models (DeepSeek, Gemini Flash, etc.). Requires a User API Key, which is configured.
--   **Brave Search API**: Used by Clawdbot for web searches. Requires a User API Key, which is configured.
--   **OpenAI TTS & STT (via Emergent Integrations)**: Used for the new Voice Chat feature. Uses the Emergent LLM Key.
+-   **OpenRouter**: Used for routing LLM tasks to various models. Requires a User API Key.
+-   **Brave Search API**: Used by Clawdbot for web searches. Requires a User API Key.
+-   **Emergent Integrations**: Used for OpenAI TTS/STT ( models also use this endpoint). Uses the Emergent LLM Key.
 
 **Testing status**
 -   **Testing agent used after significant changes**: YES
 -   **Troubleshoot agent used after agent stuck in loop**: NO
 -   **Test files created**: []
--   **Known regressions**: The frontend UI has become unstable, with pages crashing (black screens), which was not an issue in earlier stages.
+-   **Known regressions**: The entire  is non-functional, which is a major regression from a previously working state.
 
 **Credentials to test flow:**
--   Login is handled via Google Authentication. No specific credentials are required for testing the flow.
+-   Login is handled via Google Authentication.
 
 **What agent forgot to execute**
--   The agent created files for several new features (Voice Chat, Workshop, Monitoring, Security) but did not fully implement the logic within the frontend components or backend APIs.
--   The agent did not implement the real-time aspect of the user's request, such as using WebSockets for the activity feed or cost tracking updates.
--   The agent identified a black screen issue, attempted a fix, but did not fully verify the fix or explore alternative causes, as the user reported the issue persists.</analysis>
+-   The agent created the fix script  but failed to execute it before the session ended. This is the critical pending action.</analysis>
