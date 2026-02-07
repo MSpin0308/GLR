@@ -40,6 +40,7 @@ function AppRouter() {
       <Route path="/models" element={<ProtectedRoute><ModelsPage /></ProtectedRoute>} />
       <Route path="/providers" element={<ProtectedRoute><ProvidersPage /></ProtectedRoute>} />
       <Route path="/costs" element={<ProtectedRoute><CostsPage /></ProtectedRoute>} />
+      <Route path="/workshop" element={<ProtectedRoute><WorkshopPage /></ProtectedRoute>} />
       <Route path="/logs" element={<ProtectedRoute><LogsPage /></ProtectedRoute>} />
       <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
       <Route path="/config" element={<ProtectedRoute><ConfigPage /></ProtectedRoute>} />
