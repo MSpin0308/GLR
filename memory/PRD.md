@@ -170,10 +170,14 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 - ✅ Updated /api/mission/agents to include metadata
 - ✅ Updated /api/mission/hub/capabilities for all 21 agents with department classification
 - ✅ Broadcast endpoint (POST /api/mission/hub/broadcast)
-- ✅ Redesigned AgentsPage with department-organized org chart view
+- ✅ Redesigned AgentsPage with department-organized grid view
 - ✅ Dynamic agent selectors (all 21 agents in dropdowns)
 - ✅ Search/filter agents by name, role, or ID
-- ✅ 18/18 backend tests passed
+- ✅ Interactive Org Chart visualization (tree hierarchy with clickable nodes)
+- ✅ View toggle between Org Chart and Grid modes
+- ✅ Org chart detail panel with delegate/clear actions
+- ✅ Dual-reporting agent indicators (purple badge)
+- ✅ 18/18 backend tests passed, frontend build verified
 
 ## Prioritized Backlog
 
