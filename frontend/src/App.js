@@ -29,16 +29,20 @@ function AppRouter() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/" element={<SetupPage />} />
+      <Route path="/setup" element={<SetupPage />} />
       
-      {/* Mission Control Routes */}
-      <Route path="/mission" element={<DashboardPage />} />
-      <Route path="/mission/agents" element={<AgentsPage />} />
-      <Route path="/mission/models" element={<ModelsPage />} />
-      <Route path="/mission/costs" element={<CostsPage />} />
-      <Route path="/mission/logs" element={<LogsPage />} />
-      <Route path="/mission/history" element={<HistoryPage />} />
-      <Route path="/mission/config" element={<ConfigPage />} />
+      {/* Mission Control Routes - Main Landing */}
+      <Route path="/" element={<DashboardPage />} />
+      <Route path="/agents" element={<AgentsPage />} />
+      <Route path="/models" element={<ModelsPage />} />
+      <Route path="/costs" element={<CostsPage />} />
+      <Route path="/logs" element={<LogsPage />} />
+      <Route path="/history" element={<HistoryPage />} />
+      <Route path="/config" element={<ConfigPage />} />
+      
+      {/* Legacy routes redirect */}
+      <Route path="/mission" element={<Navigate to="/" replace />} />
+      <Route path="/mission/*" element={<Navigate to="/" replace />} />
       
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
