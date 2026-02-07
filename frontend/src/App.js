@@ -24,6 +24,7 @@ import SecurityPage from "@/pages/mission/SecurityPage";
 import DocuDigestPage from "@/pages/mission/DocuDigestPage";
 import CronSchedulerPage from "@/pages/mission/CronSchedulerPage";
 import BusinessIntelligencePage from "@/pages/mission/BusinessIntelligencePage";
+import ResearchPage from "@/pages/mission/ResearchPage";
 
 // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
 
@@ -57,6 +58,7 @@ function AppRouter() {
       <Route path="/docs" element={<ProtectedRoute><DocuDigestPage /></ProtectedRoute>} />
       <Route path="/scheduler" element={<ProtectedRoute><CronSchedulerPage /></ProtectedRoute>} />
       <Route path="/insights" element={<ProtectedRoute><BusinessIntelligencePage /></ProtectedRoute>} />
+      <Route path="/research" element={<ProtectedRoute><ResearchPage /></ProtectedRoute>} />
       
       {/* Legacy routes redirect */}
       <Route path="/mission" element={<Navigate to="/" replace />} />
