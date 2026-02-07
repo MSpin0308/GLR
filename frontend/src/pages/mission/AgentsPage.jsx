@@ -546,6 +546,29 @@ export default function AgentsPage() {
                   </select>
                 </div>
               </div>
+              {/* Standard Handoff Format fields */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-white/5">
+                <div>
+                  <label className="text-xs text-white/50 block mb-1">Goal</label>
+                  <Input value={handoffForm.goal} onChange={(e) => setHandoffForm({ ...handoffForm, goal: e.target.value })} placeholder="What is the goal?" className="bg-black/20 border-white/10 text-white" data-testid="handoff-goal-input" />
+                </div>
+                <div>
+                  <label className="text-xs text-white/50 block mb-1">Deliverable</label>
+                  <Input value={handoffForm.deliverable} onChange={(e) => setHandoffForm({ ...handoffForm, deliverable: e.target.value })} placeholder="Expected deliverable" className="bg-black/20 border-white/10 text-white" data-testid="handoff-deliverable-input" />
+                </div>
+                <div>
+                  <label className="text-xs text-white/50 block mb-1">Expected Output</label>
+                  <Input value={handoffForm.expected_output} onChange={(e) => setHandoffForm({ ...handoffForm, expected_output: e.target.value })} placeholder="Expected output format" className="bg-black/20 border-white/10 text-white" />
+                </div>
+                <div>
+                  <label className="text-xs text-white/50 block mb-1">Next Action</label>
+                  <Input value={handoffForm.next_action} onChange={(e) => setHandoffForm({ ...handoffForm, next_action: e.target.value })} placeholder="Concrete next step" className="bg-black/20 border-white/10 text-white" />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs text-white/50 block mb-1">Risks</label>
+                <Input value={handoffForm.risks} onChange={(e) => setHandoffForm({ ...handoffForm, risks: e.target.value })} placeholder="Known risks (if any)" className="bg-black/20 border-white/10 text-white" data-testid="handoff-risks-input" />
+              </div>
               <div className="flex gap-2">
                 <Button onClick={createHandoff} className="bg-emerald-600 hover:bg-emerald-500" data-testid="submit-handoff-btn">Create Handoff</Button>
                 <Button variant="outline" onClick={() => setShowHandoff(false)} className="bg-white/5 border-white/10 text-white/70">Cancel</Button>
