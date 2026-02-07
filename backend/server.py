@@ -1141,6 +1141,7 @@ async def get_status_checks():
 # Include the router in the main app
 app.include_router(api_router)
 app.include_router(mission_router)
+app.include_router(providers_router)
 
 app.add_middleware(
     CORSMiddleware,
