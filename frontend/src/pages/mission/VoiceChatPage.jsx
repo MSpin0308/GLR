@@ -63,59 +63,126 @@ export default function VoiceChatPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  const getSupportedMimeType = () => {
+    const types = [
+      'audio/webm;codecs=opus',
+      'audio/webm',
+      'audio/ogg;codecs=opus',
+      'audio/mp4',
+      'audio/wav'
+    ];
+    for (const type of types) {
+      if (MediaRecorder.isTypeSupported(type)) {
+        return type;
+      }
+    }
+    return 'audio/webm'; // fallback
+  };
+
   const startRecording = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorderRef.current = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          sampleRate: 16000
+        } 
+      });
+      
+      const mimeType = getSupportedMimeType();
+      console.log('Using mimeType:', mimeType);
+      
+      const options = MediaRecorder.isTypeSupported(mimeType) 
+        ? { mimeType } 
+        : {};
+      
+      mediaRecorderRef.current = new MediaRecorder(stream, options);
       audioChunksRef.current = [];
 
       mediaRecorderRef.current.ondataavailable = (event) => {
+        console.log('Audio chunk received:', event.data.size, 'bytes');
         if (event.data.size > 0) {
           audioChunksRef.current.push(event.data);
         }
       };
 
       mediaRecorderRef.current.onstop = async () => {
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-        await transcribeAudio(audioBlob);
+        console.log('Recording stopped, chunks:', audioChunksRef.current.length);
+        const actualMimeType = mediaRecorderRef.current.mimeType || mimeType;
+        const audioBlob = new Blob(audioChunksRef.current, { type: actualMimeType });
+        console.log('Audio blob size:', audioBlob.size, 'type:', audioBlob.type);
+        
+        if (audioBlob.size > 0) {
+          await transcribeAudio(audioBlob, actualMimeType);
+        } else {
+          toast.error('No audio recorded');
+        }
         stream.getTracks().forEach(track => track.stop());
       };
 
-      mediaRecorderRef.current.start();
+      mediaRecorderRef.current.onerror = (event) => {
+        console.error('MediaRecorder error:', event.error);
+        toast.error('Recording error: ' + (event.error?.message || 'Unknown'));
+      };
+
+      // Request data every second for longer recordings
+      mediaRecorderRef.current.start(1000);
       setIsRecording(true);
-      toast.success('Recording started');
+      toast.success('Recording... Speak now!');
     } catch (error) {
-      toast.error('Could not access microphone');
       console.error('Recording error:', error);
+      if (error.name === 'NotAllowedError') {
+        toast.error('Microphone permission denied. Please allow access in your browser.');
+      } else if (error.name === 'NotFoundError') {
+        toast.error('No microphone found. Please connect a microphone.');
+      } else {
+        toast.error('Could not access microphone: ' + error.message);
+      }
     }
   };
 
   const stopRecording = () => {
     if (mediaRecorderRef.current && isRecording) {
+      console.log('Stopping recording...');
       mediaRecorderRef.current.stop();
       setIsRecording(false);
+      toast.info('Processing audio...');
     }
   };
 
-  const transcribeAudio = async (audioBlob) => {
+  const transcribeAudio = async (audioBlob, mimeType) => {
     setIsProcessing(true);
     try {
+      // Determine file extension from mime type
+      const ext = mimeType.includes('webm') ? 'webm' 
+        : mimeType.includes('ogg') ? 'ogg'
+        : mimeType.includes('mp4') ? 'mp4'
+        : 'wav';
+      
       const formData = new FormData();
-      formData.append('audio', audioBlob, 'recording.webm');
+      formData.append('audio', audioBlob, `recording.${ext}`);
       formData.append('language', 'en');
 
+      console.log('Sending audio to STT:', audioBlob.size, 'bytes, type:', mimeType);
+      
       const res = await axios.post(`${API_URL}/api/mission/voice/stt`, formData, {
         withCredentials: true,
-        headers: { 'Content-Type': 'multipart/form-data' }
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 30000
       });
 
+      console.log('STT response:', res.data);
+      
       if (res.data.text) {
         setInputText(res.data.text);
-        toast.success('Transcribed!');
+        toast.success('Transcribed: ' + res.data.text.substring(0, 50) + (res.data.text.length > 50 ? '...' : ''));
+      } else {
+        toast.warning('No speech detected');
       }
     } catch (error) {
-      toast.error('Transcription failed');
       console.error('STT error:', error);
+      const errMsg = error.response?.data?.detail || error.message || 'Unknown error';
+      toast.error('Transcription failed: ' + errMsg);
     } finally {
       setIsProcessing(false);
     }
