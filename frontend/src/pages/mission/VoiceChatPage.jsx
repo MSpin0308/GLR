@@ -436,6 +436,26 @@ export default function VoiceChatPage() {
                 <Play className="w-4 h-4 mr-2" />
                 Test Voice
               </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  try {
+                    toast.info('Testing microphone access...');
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    toast.success('✓ Microphone access granted! You can use voice recording.');
+                    stream.getTracks().forEach(t => t.stop());
+                  } catch (e) {
+                    console.error('Mic test failed:', e);
+                    toast.error('✗ Microphone access failed: ' + e.message);
+                  }
+                }}
+                className="bg-white/5 border-white/10 text-white"
+                data-testid="test-mic-btn"
+              >
+                <Mic className="w-4 h-4 mr-2" />
+                Test Mic
+              </Button>
               {sessionId && (
                 <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-blue-500/10 border border-blue-500/20">
                   <span className="text-xs text-blue-400">Session: {sessionId.substring(0, 8)}...</span>
