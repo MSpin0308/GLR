@@ -29,6 +29,7 @@ from mission_control import mission_router
 from providers_api import providers_router
 from tasks_api import tasks_router
 from budget_api import budget_router
+from voice_api import voice_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
