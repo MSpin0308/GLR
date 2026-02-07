@@ -119,13 +119,29 @@ export default function VoiceChatPage() {
 
     const userMessage = { role: 'user', content: inputText, timestamp: new Date() };
     setMessages(prev => [...prev, userMessage]);
+    const messageToSend = inputText;
     setInputText('');
     setIsProcessing(true);
 
     try {
-      // For now, we'll create a simulated response
-      // In production, this would call your chat API
-      const response = `I received your message: "${inputText.substring(0, 100)}${inputText.length > 100 ? '...' : ''}". This is Wednesday speaking through Mission Control. How can I help you today?`;
+      // Call the Clawdbot agent API
+      const res = await axios.post(
+        `${API_URL}/api/mission/voice/chat`,
+        { 
+          message: messageToSend,
+          session_id: sessionId,
+          agent: selectedAgent,
+          thinking: 'medium'
+        },
+        { withCredentials: true, timeout: 130000 } // 130s timeout (agent has 120s)
+      );
+
+      const response = res.data.response || 'No response received';
+      
+      // Update session ID if returned
+      if (res.data.session_id && !sessionId) {
+        setSessionId(res.data.session_id);
+      }
 
       const assistantMessage = { role: 'assistant', content: response, timestamp: new Date() };
       setMessages(prev => [...prev, assistantMessage]);
@@ -135,8 +151,18 @@ export default function VoiceChatPage() {
         await speakText(response);
       }
     } catch (error) {
-      toast.error('Failed to send message');
+      const errorMsg = error.response?.data?.detail || error.message || 'Failed to send message';
+      toast.error(errorMsg);
       console.error('Send error:', error);
+      
+      // Add error message to chat
+      const errorMessage = { 
+        role: 'assistant', 
+        content: `Error: ${errorMsg}`, 
+        timestamp: new Date(),
+        isError: true 
+      };
+      setMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsProcessing(false);
     }
