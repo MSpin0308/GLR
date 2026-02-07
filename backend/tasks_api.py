@@ -137,7 +137,11 @@ async def create_task(request: CreateTaskRequest):
         "estimatedMinutes": request.estimatedMinutes,
         "createdAt": datetime.now(timezone.utc).isoformat(),
         "completedAt": None,
-        "tags": request.tags
+        "tags": request.tags,
+        "dri": request.dri,
+        "done_criteria": request.done_criteria,
+        "next_action": request.next_action,
+        "risks": request.risks
     }
     
     new_task['momentum'] = calculate_momentum(new_task)
