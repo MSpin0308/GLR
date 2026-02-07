@@ -12,7 +12,8 @@ import {
   LogOut,
   ChevronRight,
   ExternalLink,
-  Terminal
+  Terminal,
+  Key
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -22,6 +23,7 @@ const navItems = [
   { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
   { path: '/agents', icon: Bot, label: 'Agents' },
   { path: '/models', icon: Cpu, label: 'Models' },
+  { path: '/providers', icon: Key, label: 'API Providers' },
   { path: '/costs', icon: DollarSign, label: 'Costs' },
   { path: '/logs', icon: FileText, label: 'Logs' },
   { path: '/history', icon: History, label: 'ChatGPT History' },
