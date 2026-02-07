@@ -15,13 +15,13 @@ import {
 } from 'lucide-react';
 
 const navItems = [
-  { path: '/mission', icon: LayoutDashboard, label: 'Dashboard' },
-  { path: '/mission/agents', icon: Bot, label: 'Agents' },
-  { path: '/mission/models', icon: Cpu, label: 'Models' },
-  { path: '/mission/costs', icon: DollarSign, label: 'Costs' },
-  { path: '/mission/logs', icon: FileText, label: 'Logs' },
-  { path: '/mission/history', icon: History, label: 'ChatGPT History' },
-  { path: '/mission/config', icon: Settings, label: 'Config' },
+  { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
+  { path: '/agents', icon: Bot, label: 'Agents' },
+  { path: '/models', icon: Cpu, label: 'Models' },
+  { path: '/costs', icon: DollarSign, label: 'Costs' },
+  { path: '/logs', icon: FileText, label: 'Logs' },
+  { path: '/history', icon: History, label: 'ChatGPT History' },
+  { path: '/config', icon: Settings, label: 'Config' },
 ];
 
 export const Sidebar = () => {
