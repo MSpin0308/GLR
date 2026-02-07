@@ -240,19 +240,36 @@ export default function VoiceChatPage() {
         {/* Settings Panel */}
         {showSettings && (
           <GlassCard className="mb-4">
-            <div className="flex items-center gap-4">
-              <label className="text-sm text-white/60">Voice:</label>
-              <select
-                value={selectedVoice}
-                onChange={(e) => setSelectedVoice(e.target.value)}
-                className="px-3 py-2 rounded-lg bg-black/20 border border-white/10 text-white text-sm"
-              >
-                {voices.map(voice => (
-                  <option key={voice.id} value={voice.id}>
-                    {voice.name} - {voice.description}
-                  </option>
-                ))}
-              </select>
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex items-center gap-2">
+                <label className="text-sm text-white/60">Agent:</label>
+                <select
+                  value={selectedAgent}
+                  onChange={(e) => setSelectedAgent(e.target.value)}
+                  className="px-3 py-2 rounded-lg bg-black/20 border border-white/10 text-white text-sm"
+                  data-testid="agent-select"
+                >
+                  {agents.map(agent => (
+                    <option key={agent.id} value={agent.id}>
+                      {agent.name} ({agent.model})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="text-sm text-white/60">Voice:</label>
+                <select
+                  value={selectedVoice}
+                  onChange={(e) => setSelectedVoice(e.target.value)}
+                  className="px-3 py-2 rounded-lg bg-black/20 border border-white/10 text-white text-sm"
+                >
+                  {voices.map(voice => (
+                    <option key={voice.id} value={voice.id}>
+                      {voice.name} - {voice.description}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <Button
                 variant="outline"
                 size="sm"
@@ -262,6 +279,11 @@ export default function VoiceChatPage() {
                 <Play className="w-4 h-4 mr-2" />
                 Test Voice
               </Button>
+              {sessionId && (
+                <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                  <span className="text-xs text-blue-400">Session: {sessionId.substring(0, 8)}...</span>
+                </div>
+              )}
             </div>
           </GlassCard>
         )}
