@@ -225,6 +225,17 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 
 ## BACKLOG STATUS: ALL ITEMS COMPLETE
 
+### Date: Feb 7, 2026 - System Hardening & Voice Chat Fix
+- ✅ Fixed voice chat raw JSON display (response parser now handles top-level payloads structure)
+- ✅ Fixed voice chat agent selector (reads from agents.list array, shows all 21 agents)
+- ✅ Fixed voice chat markdown rendering (proper line-by-line rendering instead of raw pre-wrap)
+- ✅ Cleared Wednesday's stale session - she now correctly reports all 21 agents built
+- ✅ Embedded hardening rules in all 18 agent SOUL.md files:
+  - No async promises, checkpoint format, anti-hallucination, anti-loop
+  - Output-first mandate, cost/token discipline, failure handling
+- ✅ Updated Wednesday's SOUL.md with checkpoint format
+- ✅ Updated Wednesday's AGENTS.md with complete Weekly AI roster
+
 ## Prompt Compliance Checklist
 - ✅ 18 agents with correct models and reporting structure
 - ✅ Sub-agent config (allowAgents per reporting chain)
