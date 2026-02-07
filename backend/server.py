@@ -281,11 +281,14 @@ async def create_session(request: SessionRequest, response: Response):
         # Check if instance is locked to another user
         owner = await get_instance_owner()
         if owner and owner.get("email") != email:
-            logger.warning(f"Blocked login attempt from {email} - instance locked to {owner.get('email')}")
-            raise HTTPException(
-                status_code=403,
-                detail=f"This instance is private and locked to {owner.get('email')}. Access denied."
-            )
+            # Check if user is in ACL
+            acl_entry = await db.user_acl.find_one({"email": email})
+            if not acl_entry:
+                logger.warning(f"Blocked login attempt from {email} - instance locked to {owner.get('email')}")
+                raise HTTPException(
+                    status_code=403,
+                    detail=f"This instance is private and locked to {owner.get('email')}. Access denied."
+                )
 
         # Check if user exists
         existing_user = await db.users.find_one({"email": email}, {"_id": 0})
