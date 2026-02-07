@@ -293,7 +293,7 @@ export default function AgentsPage() {
       await axios.post(`${API_URL}/api/mission/hub/handoff`, handoffForm, { withCredentials: true });
       toast.success('Handoff created');
       setShowHandoff(false);
-      setHandoffForm({ from_agent: 'main', to_agent: '', task_description: '', context: '', priority: 'normal' });
+      setHandoffForm({ from_agent: 'main', to_agent: '', task_description: '', context: '', priority: 'normal', goal: '', deliverable: '', expected_output: '', next_action: '', risks: '' });
       fetchHubData();
     } catch (error) {
       toast.error('Failed to create handoff');
