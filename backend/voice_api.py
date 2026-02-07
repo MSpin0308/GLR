@@ -185,3 +185,160 @@ async def get_available_voices():
             {"id": "tts-1-hd", "name": "TTS HD", "description": "High quality"}
         ]
     }
+
+
+class ChatRequest(BaseModel):
+    message: str
+    session_id: Optional[str] = None
+    agent: str = "main"
+    thinking: str = "medium"
+
+
+class ChatResponse(BaseModel):
+    response: str
+    session_id: Optional[str] = None
+    agent: str
+    timestamp: str
+    success: bool
+
+
+async def run_clawdbot_agent(message: str, session_id: Optional[str] = None, agent: str = "main", thinking: str = "medium") -> dict:
+    """Run clawdbot agent command and return the response"""
+    cmd = [CLAWDBOT_WRAPPER, "agent", "--message", message, "--agent", agent, "--thinking", thinking, "--json"]
+    
+    if session_id:
+        cmd.extend(["--session-id", session_id])
+    
+    logger.info(f"Running clawdbot agent: {' '.join(cmd[:5])}...")
+    
+    try:
+        # Run the command asynchronously with timeout
+        process = await asyncio.create_subprocess_exec(
+            *cmd,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            env={**os.environ, "NO_COLOR": "1"}
+        )
+        
+        stdout, stderr = await asyncio.wait_for(
+            process.communicate(),
+            timeout=120  # 2 minute timeout
+        )
+        
+        stdout_text = stdout.decode('utf-8', errors='ignore').strip()
+        stderr_text = stderr.decode('utf-8', errors='ignore').strip()
+        
+        if process.returncode != 0:
+            logger.error(f"Clawdbot agent error: {stderr_text}")
+            return {
+                "success": False,
+                "error": stderr_text or "Agent command failed",
+                "response": None
+            }
+        
+        # Parse JSON output
+        try:
+            # Find JSON in output (may have other text before/after)
+            json_start = stdout_text.find('{')
+            json_end = stdout_text.rfind('}') + 1
+            if json_start >= 0 and json_end > json_start:
+                result = json.loads(stdout_text[json_start:json_end])
+                return {
+                    "success": True,
+                    "response": result.get("response") or result.get("message") or result.get("content") or stdout_text,
+                    "session_id": result.get("sessionId") or result.get("session_id"),
+                    "raw": result
+                }
+        except json.JSONDecodeError:
+            pass
+        
+        # Fallback: return raw output as response
+        return {
+            "success": True,
+            "response": stdout_text,
+            "session_id": None
+        }
+        
+    except asyncio.TimeoutError:
+        logger.error("Clawdbot agent timed out")
+        return {
+            "success": False,
+            "error": "Agent timed out after 2 minutes",
+            "response": None
+        }
+    except Exception as e:
+        logger.error(f"Clawdbot agent exception: {e}")
+        return {
+            "success": False,
+            "error": str(e),
+            "response": None
+        }
+
+
+@voice_router.post("/chat", response_model=ChatResponse)
+async def chat_with_agent(request: ChatRequest):
+    """Send a message to the Clawdbot agent and get a response"""
+    if not request.message or len(request.message) > 10000:
+        raise HTTPException(status_code=400, detail="Message must be 1-10000 characters")
+    
+    # Check if clawdbot is available
+    if not os.path.exists(CLAWDBOT_WRAPPER):
+        raise HTTPException(status_code=503, detail="Clawdbot not installed")
+    
+    result = await run_clawdbot_agent(
+        message=request.message,
+        session_id=request.session_id,
+        agent=request.agent,
+        thinking=request.thinking
+    )
+    
+    if not result["success"]:
+        raise HTTPException(
+            status_code=500, 
+            detail=f"Agent error: {result.get('error', 'Unknown error')}"
+        )
+    
+    return ChatResponse(
+        response=result["response"],
+        session_id=result.get("session_id"),
+        agent=request.agent,
+        timestamp=datetime.now(timezone.utc).isoformat(),
+        success=True
+    )
+
+
+@voice_router.get("/agents")
+async def get_chat_agents():
+    """Get list of available agents for voice chat"""
+    # Read from clawdbot config
+    config_file = os.path.expanduser("~/.clawdbot/clawdbot.json")
+    agents = []
+    
+    try:
+        if os.path.exists(config_file):
+            with open(config_file, 'r') as f:
+                config = json.load(f)
+            
+            # Get agents from config
+            agents_config = config.get("agents", {})
+            for agent_id, agent_data in agents_config.items():
+                if agent_id != "defaults":
+                    agents.append({
+                        "id": agent_id,
+                        "name": agent_data.get("name", agent_id.title()),
+                        "model": agent_data.get("model", {}).get("primary", "unknown"),
+                        "is_default": agent_data.get("isDefault", agent_id == "main")
+                    })
+    except Exception as e:
+        logger.error(f"Failed to read agents config: {e}")
+    
+    # Default agents if none found
+    if not agents:
+        agents = [
+            {"id": "main", "name": "Wednesday", "model": "claude-sonnet-4-5", "is_default": True},
+            {"id": "research", "name": "Research", "model": "deepseek-chat", "is_default": False},
+            {"id": "quick-tasks", "name": "Quick Tasks", "model": "gemini-flash", "is_default": False}
+        ]
+    
+    return {"agents": agents}
+
