@@ -5,6 +5,7 @@ import LoginPage from "@/pages/LoginPage";
 import SetupPage from "@/pages/SetupPage";
 import AuthCallback from "@/pages/AuthCallback";
 import { Toaster } from "@/components/ui/sonner";
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 
 // Mission Control Pages
 import DashboardPage from "@/pages/mission/DashboardPage";
@@ -29,16 +30,16 @@ function AppRouter() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/setup" element={<SetupPage />} />
+      <Route path="/setup" element={<ProtectedRoute><SetupPage /></ProtectedRoute>} />
       
-      {/* Mission Control Routes - Main Landing */}
-      <Route path="/" element={<DashboardPage />} />
-      <Route path="/agents" element={<AgentsPage />} />
-      <Route path="/models" element={<ModelsPage />} />
-      <Route path="/costs" element={<CostsPage />} />
-      <Route path="/logs" element={<LogsPage />} />
-      <Route path="/history" element={<HistoryPage />} />
-      <Route path="/config" element={<ConfigPage />} />
+      {/* Mission Control Routes - Main Landing (Protected) */}
+      <Route path="/" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+      <Route path="/agents" element={<ProtectedRoute><AgentsPage /></ProtectedRoute>} />
+      <Route path="/models" element={<ProtectedRoute><ModelsPage /></ProtectedRoute>} />
+      <Route path="/costs" element={<ProtectedRoute><CostsPage /></ProtectedRoute>} />
+      <Route path="/logs" element={<ProtectedRoute><LogsPage /></ProtectedRoute>} />
+      <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
+      <Route path="/config" element={<ProtectedRoute><ConfigPage /></ProtectedRoute>} />
       
       {/* Legacy routes redirect */}
       <Route path="/mission" element={<Navigate to="/" replace />} />
