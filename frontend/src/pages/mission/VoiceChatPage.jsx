@@ -304,15 +304,19 @@ export default function VoiceChatPage() {
                   className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   {msg.role === 'assistant' && (
-                    <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center shrink-0">
-                      <Bot className="w-5 h-5 text-blue-400" />
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                      msg.isError ? 'bg-red-500/20' : 'bg-blue-500/20'
+                    }`}>
+                      <Bot className={`w-5 h-5 ${msg.isError ? 'text-red-400' : 'text-blue-400'}`} />
                     </div>
                   )}
                   <div
                     className={`max-w-[70%] p-4 rounded-2xl ${
                       msg.role === 'user'
                         ? 'bg-blue-500/20 border border-blue-500/30 text-white'
-                        : 'bg-white/5 border border-white/10 text-white/90'
+                        : msg.isError
+                          ? 'bg-red-500/10 border border-red-500/30 text-red-200'
+                          : 'bg-white/5 border border-white/10 text-white/90'
                     }`}
                   >
                     <p className="whitespace-pre-wrap">{msg.content}</p>
@@ -320,7 +324,7 @@ export default function VoiceChatPage() {
                       <p className="text-xs text-white/30">
                         {msg.timestamp.toLocaleTimeString()}
                       </p>
-                      {msg.role === 'assistant' && voiceEnabled && (
+                      {msg.role === 'assistant' && voiceEnabled && !msg.isError && (
                         <button
                           onClick={() => speakText(msg.content)}
                           className="p-1 rounded hover:bg-white/10 text-white/40 hover:text-white transition-colors"
