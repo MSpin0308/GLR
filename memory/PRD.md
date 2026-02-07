@@ -131,12 +131,13 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 - ✅ Log viewer (fixed crash bug)
 - ✅ Error boundaries for stability
 - ✅ Voice TTS/STT API
+- ✅ Voice Chat connected to real Clawdbot agent
+- ✅ Editable Config page
 
 ### P1 (High Priority) - IN PROGRESS
-- [ ] Voice Chat: Connect to actual Clawdbot (currently mocked)
-- [ ] Editable Config page (write changes back to clawdbot.json)
 - [ ] Real-time WebSocket updates for status
 - [ ] Per-task cost estimation integration
+- [ ] Workshop/Kanban drag-and-drop completion
 
 ### P2 (Medium Priority)
 - [ ] DocuDigest document processing
