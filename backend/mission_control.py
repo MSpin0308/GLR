@@ -200,12 +200,11 @@ async def get_mission_status():
 
 @mission_router.get("/agents")
 async def get_agents():
-    """Get list of configured agents"""
+    """Get list of configured agents with Weekly AI metadata"""
     config = load_config()
     agents_list = get_nested_value(config, "agents.list", [])
     
     if not agents_list:
-        # Default single agent
         default_model = get_nested_value(config, "agents.defaults.model.primary", "emergent-claude/claude-sonnet-4-5")
         agents_list = [{
             "id": "main",
@@ -214,18 +213,38 @@ async def get_agents():
             "workspace": get_nested_value(config, "agents.defaults.workspace", WORKSPACE_DIR)
         }]
     
+    # Load Weekly AI metadata
+    metadata = {}
+    metadata_file = os.path.expanduser("~/.clawdbot/weekly_ai_metadata.json")
+    try:
+        if os.path.exists(metadata_file):
+            with open(metadata_file, 'r') as f:
+                metadata = json.load(f)
+    except Exception:
+        pass
+    
     agents = []
     for agent in agents_list:
-        agents.append(AgentStatus(
-            id=agent.get("id", "main"),
-            name=agent.get("id", "main").replace("-", " ").title(),
-            model=agent.get("model", "unknown"),
-            workspace=agent.get("workspace", WORKSPACE_DIR),
-            is_default=agent.get("default", False),
-            status="active" if agent.get("default", False) else "standby"
-        ))
+        agent_id = agent.get("id", "main")
+        meta = metadata.get(agent_id, {})
+        
+        # Determine display name from metadata or fallback
+        name = meta.get("name") or agent_id.replace("-", " ").title()
+        if agent_id == "main":
+            name = "Wednesday"
+        
+        agents.append({
+            "id": agent_id,
+            "name": name,
+            "model": agent.get("model", "unknown"),
+            "workspace": agent.get("workspace", WORKSPACE_DIR),
+            "is_default": agent.get("default", False),
+            "status": "active" if agent.get("default", False) else "standby",
+            "role": meta.get("role", ""),
+            "reportsTo": meta.get("reportsTo", "")
+        })
     
-    return {"agents": [a.model_dump() for a in agents]}
+    return {"agents": agents}
 
 
 # ============== Models Endpoints ==============
