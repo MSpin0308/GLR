@@ -164,7 +164,7 @@ export default function AgentsPage() {
 
   // Handoff form
   const [showHandoff, setShowHandoff] = useState(false);
-  const [handoffForm, setHandoffForm] = useState({ from_agent: 'main', to_agent: '', task_description: '', context: '', priority: 'normal' });
+  const [handoffForm, setHandoffForm] = useState({ from_agent: 'main', to_agent: '', task_description: '', context: '', priority: 'normal', goal: '', deliverable: '', expected_output: '', next_action: '', risks: '' });
 
   const fetchAgents = useCallback(async () => {
     try {
