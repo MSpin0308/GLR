@@ -32,6 +32,9 @@ from budget_api import budget_router
 from voice_api import voice_router
 from activity_api import activity_router
 from docudigest_api import docudigest_router
+from agenthub_api import agenthub_router
+from cron_api import cron_router
+from bi_api import bi_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
