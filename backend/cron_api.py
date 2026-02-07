@@ -340,3 +340,96 @@ async def validate_cron_expression(expression: str):
             "valid": False,
             "error": str(e)
         }
+
+
+
+# ============== Communication Protocols ==============
+
+MEETINGS_FILE = os.path.expanduser("~/.clawdbot/meetings.json")
+
+WEEKLY_AI_PROTOCOLS = [
+    {
+        "id": "daily_standup",
+        "name": "Daily Standup",
+        "cron": "0 9 * * 1-5",
+        "time_label": "9:00 AM EST, Weekdays",
+        "participants": ["wednesday", "saturday", "sunday", "pmo", "monday", "tuesday", "thursday", "friday", "people"],
+        "format": "What's working? What's broken? What's next?",
+        "duration": "15-30 min",
+        "owner": "wednesday"
+    },
+    {
+        "id": "weekly_strategy",
+        "name": "Weekly Strategy",
+        "cron": "0 8 * * 1",
+        "time_label": "Mondays 8:00 AM EST",
+        "participants": ["wednesday", "saturday", "sunday"],
+        "format": "Review week, set priorities, evaluate opportunities",
+        "duration": "1-2 hours",
+        "owner": "saturday"
+    },
+    {
+        "id": "weekly_security",
+        "name": "Weekly Security Review",
+        "cron": "0 14 * * 5",
+        "time_label": "Fridays 2:00 PM EST",
+        "participants": ["sentinel", "wednesday"],
+        "format": "Security audit, compliance check, incident review",
+        "duration": "30 min",
+        "owner": "sentinel"
+    }
+]
+
+
+def _load_meetings():
+    if not os.path.exists(MEETINGS_FILE):
+        return {"protocols": WEEKLY_AI_PROTOCOLS, "logs": []}
+    try:
+        with open(MEETINGS_FILE, 'r') as f:
+            return json.load(f)
+    except:
+        return {"protocols": WEEKLY_AI_PROTOCOLS, "logs": []}
+
+
+def _save_meetings(data):
+    os.makedirs(os.path.dirname(MEETINGS_FILE), exist_ok=True)
+    with open(MEETINGS_FILE, 'w') as f:
+        json.dump(data, f, indent=2)
+
+
+@cron_router.get("/protocols/meetings")
+async def get_meeting_protocols():
+    """Get communication protocols / recurring meetings"""
+    data = _load_meetings()
+    protocols = data.get("protocols", WEEKLY_AI_PROTOCOLS)
+    for p in protocols:
+        p["next_run"] = get_next_run(p.get("cron", ""))
+        p["schedule_readable"] = get_human_readable_schedule(p.get("cron", ""))
+    return {"protocols": protocols}
+
+
+@cron_router.post("/protocols/meetings/{protocol_id}/log")
+async def log_meeting(protocol_id: str, summary: str = "", attendees: str = "", action_items: str = ""):
+    """Log a completed meeting"""
+    data = _load_meetings()
+    log_entry = {
+        "protocol_id": protocol_id,
+        "summary": summary,
+        "attendees": attendees,
+        "action_items": action_items,
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
+    if "logs" not in data:
+        data["logs"] = []
+    data["logs"].append(log_entry)
+    _save_meetings(data)
+    return {"ok": True, "log": log_entry}
+
+
+@cron_router.get("/protocols/meetings/logs")
+async def get_meeting_logs(limit: int = 20):
+    """Get meeting logs"""
+    data = _load_meetings()
+    logs = data.get("logs", [])
+    logs.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
+    return {"logs": logs[:limit], "total": len(logs)}
