@@ -64,10 +64,12 @@ function AppRouter() {
 function App() {
   return (
     <div className="App dark">
-      <Toaster data-testid="global-toaster" richColors position="top-center" />
-      <BrowserRouter>
-        <AppRouter />
-      </BrowserRouter>
+      <ErrorBoundary fallbackMessage="The Mission Control dashboard encountered an error.">
+        <Toaster data-testid="global-toaster" richColors position="top-center" />
+        <BrowserRouter>
+          <AppRouter />
+        </BrowserRouter>
+      </ErrorBoundary>
     </div>
   );
 }
