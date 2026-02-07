@@ -23,7 +23,9 @@ import {
   BarChart3,
   Search,
   Menu,
-  X
+  X,
+  Users,
+  GitFork
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -35,6 +37,7 @@ const navItems = [
   { path: '/workshop', icon: ListTodo, label: 'Workshop' },
   { path: '/docs', icon: BookOpen, label: 'DocuDigest' },
   { path: '/agents', icon: Bot, label: 'Agent Hub' },
+  { path: '/subagents', icon: GitFork, label: 'Sub-Agents' },
   { path: '/research', icon: Search, label: 'Research' },
   { path: '/scheduler', icon: Calendar, label: 'Scheduler' },
   { path: '/models', icon: Cpu, label: 'Models' },
@@ -45,6 +48,7 @@ const navItems = [
   { path: '/security', icon: Shield, label: 'Security' },
   { path: '/logs', icon: FileText, label: 'Logs' },
   { path: '/history', icon: History, label: 'ChatGPT History' },
+  { path: '/team', icon: Users, label: 'Team Access' },
   { path: '/config', icon: Settings, label: 'Config' },
 ];
 
