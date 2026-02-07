@@ -6,6 +6,7 @@ import SetupPage from "@/pages/SetupPage";
 import AuthCallback from "@/pages/AuthCallback";
 import { Toaster } from "@/components/ui/sonner";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 // Mission Control Pages
 import DashboardPage from "@/pages/mission/DashboardPage";
