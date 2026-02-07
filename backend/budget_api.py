@@ -239,3 +239,121 @@ async def estimate_task_cost(
         'total_cost': round(total_cost, 6),
         'pricing_per_1m': model_pricing
     }
+
+
+# ============== Budget Approval Workflow ==============
+
+APPROVALS_FILE = os.path.join(CONFIG_DIR, "budget_approvals.json")
+
+APPROVAL_CHAIN = [
+    {"step": 1, "role": "requester", "label": "Requester submits"},
+    {"step": 2, "role": "dept_head", "label": "Department Head validates ROI"},
+    {"step": 3, "role": "pmo", "label": "PMO reviews priorities"},
+    {"step": 4, "role": "executive", "label": "Executive Team evaluates"},
+    {"step": 5, "role": "wednesday", "label": "Wednesday prepares proposal"},
+    {"step": 6, "role": "matt", "label": "Matt approves/rejects"}
+]
+
+
+class BudgetRequest(BaseModel):
+    title: str
+    description: str
+    amount: float
+    requester_agent: str
+    department: str
+    justification: str = ""
+    roi_estimate: Optional[str] = None
+
+
+def _load_approvals():
+    if not os.path.exists(APPROVALS_FILE):
+        return []
+    try:
+        with open(APPROVALS_FILE, 'r') as f:
+            return json.load(f)
+    except:
+        return []
+
+
+def _save_approvals(approvals):
+    os.makedirs(CONFIG_DIR, exist_ok=True)
+    with open(APPROVALS_FILE, 'w') as f:
+        json.dump(approvals, f, indent=2)
+
+
+@budget_router.get("/approvals")
+async def get_budget_approvals(status: Optional[str] = None):
+    """Get budget approval requests"""
+    approvals = _load_approvals()
+    if status:
+        approvals = [a for a in approvals if a.get("status") == status]
+    approvals.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+    return {"approvals": approvals, "total": len(approvals)}
+
+
+@budget_router.post("/approvals")
+async def create_budget_approval(request: BudgetRequest):
+    """Submit a budget request into the approval chain"""
+    approvals = _load_approvals()
+    entry = {
+        "id": f"budget_{int(datetime.now().timestamp() * 1000)}",
+        "title": request.title,
+        "description": request.description,
+        "amount": request.amount,
+        "requester_agent": request.requester_agent,
+        "department": request.department,
+        "justification": request.justification,
+        "roi_estimate": request.roi_estimate,
+        "status": "pending",
+        "current_step": 1,
+        "approval_chain": APPROVAL_CHAIN,
+        "approvals": [{"step": 1, "role": "requester", "status": "submitted",
+                        "by": request.requester_agent,
+                        "at": datetime.now(timezone.utc).isoformat()}],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    approvals.append(entry)
+    _save_approvals(approvals)
+    return {"ok": True, "approval": entry}
+
+
+@budget_router.put("/approvals/{approval_id}")
+async def advance_approval(approval_id: str, action: str = "approve", comment: Optional[str] = None, by: str = "system"):
+    """Advance or reject a budget approval"""
+    approvals = _load_approvals()
+    for i, appr in enumerate(approvals):
+        if appr.get("id") == approval_id:
+            if action == "reject":
+                appr["status"] = "rejected"
+                appr["approvals"].append({
+                    "step": appr["current_step"],
+                    "status": "rejected",
+                    "by": by,
+                    "comment": comment,
+                    "at": datetime.now(timezone.utc).isoformat()
+                })
+            elif action == "approve":
+                current = appr["current_step"]
+                appr["approvals"].append({
+                    "step": current,
+                    "status": "approved",
+                    "by": by,
+                    "comment": comment,
+                    "at": datetime.now(timezone.utc).isoformat()
+                })
+                if current >= len(APPROVAL_CHAIN):
+                    appr["status"] = "approved"
+                else:
+                    appr["current_step"] = current + 1
+            appr["updated_at"] = datetime.now(timezone.utc).isoformat()
+            approvals[i] = appr
+            _save_approvals(approvals)
+            return {"ok": True, "approval": appr}
+    raise HTTPException(status_code=404, detail="Approval not found")
+
+
+@budget_router.get("/approvals/chain")
+async def get_approval_chain():
+    """Get the approval chain definition"""
+    return {"chain": APPROVAL_CHAIN}
