@@ -38,7 +38,7 @@
   ],
   "action_items": [],
   "critical_code_review_comments": [
-    "voice_api.py line 132: Syntax error - missing valid_types list definition before the comment. Line shows: 'audio/webm', 'audio/m4a', 'audio/x-m4a']' without the list start. This may cause issues with STT endpoint."
+    "voice_api.py line 131-132: Incomplete code - valid_types list definition is truncated. Line 131 has comment '# Validate file type' but line 132 only shows partial list: '\"audio/webm\", \"audio/m4a\", \"audio/x-m4a\"]'. The list start and validation logic are missing. STT endpoint still works but file type validation may not be enforced."
   ],
   "updated_files": [
     "/app/backend/tests/test_voice_chat_config.py"
