@@ -3,6 +3,7 @@ import axios from 'axios';
 import { MissionLayout } from '@/components/layout/MissionLayout';
 import { GlassCard } from '@/components/mission/GlassCard';
 import { StatusCard } from '@/components/mission/StatusCard';
+import { ActivityStream } from '@/components/mission/ActivityStream';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
