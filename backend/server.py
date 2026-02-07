@@ -1147,6 +1147,7 @@ app.include_router(mission_router)
 app.include_router(providers_router)
 app.include_router(tasks_router)
 app.include_router(budget_router)
+app.include_router(voice_router)
 
 app.add_middleware(
     CORSMiddleware,
