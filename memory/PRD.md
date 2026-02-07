@@ -213,7 +213,7 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 
 ## Prompt Compliance Checklist
 - ✅ 18 agents with correct models and reporting structure
-- ✅ Sub-agent config (allowAgents: ["*"] for all agents)
+- ✅ Sub-agent config (allowAgents per reporting chain)
 - ✅ Reporting structure matches prompt spec exactly
 - ✅ Task Board: DRI, Done Criteria, Status, Next Action, Risks
 - ✅ Budget Approval Workflow: 6-step chain
@@ -222,9 +222,14 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 - ✅ Use Case Research System
 - ✅ System Integrity: Monitoring, Security, BI, Cost tracking
 - ✅ Wednesday NOT modified (all agents built around her)
-- Note: Agent system prompts are user-configured (not UI responsibility)
-- Note: Execution modes (QUICK ANSWER, RESEARCH, BUILD, TASK MANAGER) are prompt-level behaviors
-- Note: Agent Mastery Model is knowledge-base level (Academy agent handles)
+- ✅ System prompts configured for all 18 agents (IDENTITY, SOUL, AGENTS, HEARTBEAT)
+- ✅ Global Non-Negotiable Rules embedded in all agent prompts
+- ✅ Execution Modes embedded (QUICK ANSWER, RESEARCH, BUILD, TASK MANAGER)
+- ✅ Cost Optimization rules embedded in all agents
+- ✅ Sentinel veto authority documented and acknowledged
+- ✅ Legal disclaimers embedded ("not legal advice")
+- ✅ Tax Ops boundaries embedded (no filing, no legal advice)
+- Note: claude-opus-4-5 not available on key; sentinel/legal use sonnet-4-5 instead
 
 ## Known Mocked Features
 - None - All features connected to real services/data
