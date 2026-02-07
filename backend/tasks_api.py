@@ -24,6 +24,10 @@ class Task(BaseModel):
     createdAt: Optional[str] = None
     completedAt: Optional[str] = None
     tags: List[str] = []
+    dri: Optional[str] = None  # Directly Responsible Individual (agent id)
+    done_criteria: Optional[str] = None  # Explicit measurable completion criteria
+    next_action: Optional[str] = None  # Concrete immediate next step
+    risks: Optional[str] = None  # Known risks
 
 
 class CreateTaskRequest(BaseModel):
@@ -32,6 +36,10 @@ class CreateTaskRequest(BaseModel):
     priority: str = "medium"
     estimatedMinutes: Optional[int] = 30
     tags: List[str] = []
+    dri: Optional[str] = None
+    done_criteria: Optional[str] = None
+    next_action: Optional[str] = None
+    risks: Optional[str] = None
 
 
 class UpdateTaskRequest(BaseModel):
@@ -42,6 +50,10 @@ class UpdateTaskRequest(BaseModel):
     momentum: Optional[int] = None
     estimatedMinutes: Optional[int] = None
     tags: Optional[List[str]] = None
+    dri: Optional[str] = None
+    done_criteria: Optional[str] = None
+    next_action: Optional[str] = None
+    risks: Optional[str] = None
 
 
 def load_tasks() -> List[dict]:
