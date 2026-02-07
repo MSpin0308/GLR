@@ -243,10 +243,35 @@ async def run_clawdbot_agent(message: str, session_id: Optional[str] = None, age
             json_end = stdout_text.rfind('}') + 1
             if json_start >= 0 and json_end > json_start:
                 result = json.loads(stdout_text[json_start:json_end])
+                
+                # Extract the actual text from nested structure
+                response_text = None
+                
+                # Check for result.payloads[].text structure
+                if result.get("result") and isinstance(result["result"], dict):
+                    payloads = result["result"].get("payloads", [])
+                    if payloads and isinstance(payloads, list):
+                        texts = [p.get("text", "") for p in payloads if p.get("text")]
+                        if texts:
+                            response_text = "\n".join(texts)
+                
+                # Fallback to other common keys
+                if not response_text:
+                    response_text = (
+                        result.get("response") or 
+                        result.get("message") or 
+                        result.get("content") or 
+                        result.get("text")
+                    )
+                
+                # Final fallback to raw JSON string
+                if not response_text:
+                    response_text = stdout_text
+                
                 return {
                     "success": True,
-                    "response": result.get("response") or result.get("message") or result.get("content") or stdout_text,
-                    "session_id": result.get("sessionId") or result.get("session_id"),
+                    "response": response_text,
+                    "session_id": result.get("sessionId") or result.get("session_id") or result.get("runId"),
                     "raw": result
                 }
         except json.JSONDecodeError:
