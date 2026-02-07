@@ -496,7 +496,9 @@ export default function VoiceChatPage() {
                           : 'bg-white/5 border border-white/10 text-white/90'
                     }`}
                   >
-                    <p className="whitespace-pre-wrap">{msg.content}</p>
+                  <div className="prose prose-invert prose-sm max-w-none break-words overflow-hidden">
+                    <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                  </div>
                     <div className="flex items-center justify-between mt-2">
                       <p className="text-xs text-white/30">
                         {msg.timestamp.toLocaleTimeString()}
