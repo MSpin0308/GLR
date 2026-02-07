@@ -3,6 +3,10 @@
 import os
 import io
 import base64
+import subprocess
+import json
+import asyncio
+import logging
 from datetime import datetime, timezone
 from typing import Optional
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form
@@ -13,6 +17,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 voice_router = APIRouter(prefix="/api/mission/voice")
+logger = logging.getLogger(__name__)
+
+# Clawdbot paths
+CLAWDBOT_WRAPPER = "/root/run_clawdbot.sh"
 
 # Lazy imports for emergentintegrations
 _tts = None
