@@ -76,7 +76,7 @@ def count_words(content: bytes, filename: str) -> int:
     try:
         text = content.decode('utf-8', errors='ignore')
         return len(text.split())
-    except:
+    except Exception:
         return 0
 
 
@@ -87,7 +87,7 @@ def extract_text_preview(content: bytes, filename: str, max_chars: int = 500) ->
         # Clean up whitespace
         text = ' '.join(text.split())
         return text[:max_chars] + ('...' if len(text) > max_chars else '')
-    except:
+    except Exception:
         return ""
 
 
@@ -366,7 +366,7 @@ async def search_documents(query: str = Form(...), limit: int = Form(10)):
                     if count > 0:
                         score += count
                         matches.append(f'content:{count} matches')
-            except:
+            except Exception:
                 pass
         
         if score > 0:
