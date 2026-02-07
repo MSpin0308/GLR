@@ -30,7 +30,7 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 - Session clearing for stuck runs
 
 ### Date: Feb 7, 2026 - Mission Control Dashboard
-**Backend API (/app/backend/mission_control.py):**
+**Backend APIs:**
 - GET /api/mission/status - Gateway and system status
 - GET /api/mission/agents - List all configured agents
 - GET /api/mission/models - Available models with pricing
@@ -43,21 +43,40 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 - POST /api/mission/actions/clear-session - Clear session history
 - POST /api/mission/actions/emergency-stop - Emergency stop
 
-**Providers API (/app/backend/providers_api.py):**
-- GET /api/mission/providers - List all configured providers with API key status
-- POST /api/mission/providers/add - Add new provider (OpenRouter, Anthropic, OpenAI, Google)
-- POST /api/mission/providers/{id}/key - Update API key for provider
+**Providers API:**
+- GET /api/mission/providers - List all configured providers
+- POST /api/mission/providers/add - Add new provider
+- POST /api/mission/providers/{id}/key - Update API key
 - DELETE /api/mission/providers/{id} - Remove provider
+
+**Budget API:**
+- GET /api/mission/budget/status - Current spend vs limits
+- POST /api/mission/budget/config - Update budget settings
+- GET /api/mission/budget/estimate - Estimate task cost
+
+**Voice API (NEW):**
+- POST /api/mission/voice/tts - Text-to-speech
+- POST /api/mission/voice/stt - Speech-to-text
+- GET /api/mission/voice/voices - Available voices
 
 **Frontend Pages:**
 - / (Dashboard) - Status cards, quick actions, agents list
-- /agents - Agent management with clear session
-- /models - Model switcher with pricing info
-- /providers - **NEW** API key and provider management
-- /costs - Cost tracking and optimization tips
-- /logs - Real-time log viewer with filters
-- /history - ChatGPT conversation browser with search
+- /voice - Voice chat interface (MOCKED bot response)
+- /workshop - Kanban task board
+- /agents - Agent management with capabilities
+- /models - Model switcher with pricing
+- /providers - API key management
+- /costs - Cost tracking with budget alerts
+- /monitoring - System health monitoring
+- /security - Security checks and audit log
+- /logs - Real-time log viewer (FIXED object message crash)
+- /history - ChatGPT conversation browser
 - /config - Configuration viewer
+
+**Bug Fixes (Feb 7, 2026):**
+- Fixed "black screen" rendering crash caused by object log messages in LogsPage
+- Added global ErrorBoundary component for crash recovery
+- Improved error handling across all pages
 
 **UI/UX:**
 - Apple Liquid Glass aesthetic (dark mode)
@@ -65,34 +84,25 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 - Glassmorphism effects with backdrop-blur
 - Responsive design with sidebar navigation
 - Space Grotesk headings, Inter body, JetBrains Mono code
-- User profile in sidebar with logout
-- OpenClaw Control UI access button
 
 ## Architecture
 ```
 /app
 ├── backend/
-│   ├── server.py         # Main FastAPI app with OpenClaw proxy
-│   ├── mission_control.py # Mission Control API endpoints
-│   └── ...
+│   ├── server.py             # Main FastAPI app
+│   ├── mission_control.py    # Dashboard APIs
+│   ├── providers_api.py      # Provider management
+│   ├── tasks_api.py          # Workshop tasks
+│   ├── budget_api.py         # Cost tracking
+│   └── voice_api.py          # TTS/STT
 ├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── layout/
-│   │   │   │   ├── Sidebar.jsx
-│   │   │   │   └── MissionLayout.jsx
-│   │   │   └── mission/
-│   │   │       ├── StatusCard.jsx
-│   │   │       └── GlassCard.jsx
-│   │   └── pages/mission/
-│   │       ├── DashboardPage.jsx
-│   │       ├── AgentsPage.jsx
-│   │       ├── ModelsPage.jsx
-│   │       ├── CostsPage.jsx
-│   │       ├── LogsPage.jsx
-│   │       ├── HistoryPage.jsx
-│   │       └── ConfigPage.jsx
-│   └── ...
+│   └── src/
+│       ├── components/
+│       │   ├── ErrorBoundary.jsx      # Global error handler
+│       │   ├── PageErrorBoundary.jsx  # Page-level errors
+│       │   ├── layout/                # Sidebar, MissionLayout
+│       │   └── mission/               # StatusCard, GlassCard
+│       └── pages/mission/             # All dashboard pages
 └── memory/
     └── PRD.md
 ```
@@ -114,34 +124,36 @@ MoltBot is a self-hosted AI assistant platform powered by ClawdBot gateway. Miss
 
 ## Prioritized Backlog
 
-### P0 (Critical)
+### P0 (Critical) - COMPLETED
 - ✅ Mission Control Dashboard
 - ✅ Model switching
 - ✅ Cost tracking
-- ✅ Log viewer
+- ✅ Log viewer (fixed crash bug)
+- ✅ Error boundaries for stability
+- ✅ Voice TTS/STT API
 
-### P1 (High Priority)
+### P1 (High Priority) - IN PROGRESS
+- [ ] Voice Chat: Connect to actual Clawdbot (currently mocked)
+- [ ] Editable Config page (write changes back to clawdbot.json)
 - [ ] Real-time WebSocket updates for status
-- [ ] Budget alerts and spending caps
-- [ ] Per-task cost estimation
+- [ ] Per-task cost estimation integration
 
 ### P2 (Medium Priority)
 - [ ] DocuDigest document processing
+- [ ] Agent Hub: Agent-to-agent chat coordination
 - [ ] Cron job scheduler UI
 - [ ] Advanced analytics dashboard
-- [ ] The Architect sub-agent for system audits
+- [ ] Real-time activity stream
 
 ### P3 (Nice to Have)
+- [ ] Use Case Research System (Twitter scanning)
+- [ ] Business Intelligence Hub
 - [ ] Multi-user support
-- [ ] Dark/light theme toggle
 - [ ] Mobile responsive optimization
 - [ ] Export/import configuration
 
-## Next Tasks
-1. Add real-time WebSocket updates to dashboard
-2. Implement budget alerts in costs page
-3. Add task queue/workshop kanban view
-4. Build DocuDigest document processing
+## Known Mocked Features
+- **Voice Chat Bot Response**: VoiceChatPage.jsx returns simulated response instead of calling actual Clawdbot AI (line 126-128)
 
 ## Tutorial Reference
 https://emergent.sh/tutorial/moltbot-on-emergent
