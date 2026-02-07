@@ -127,7 +127,6 @@ async def get_productivity_metrics(days: int = 30):
 async def get_agent_analytics():
     """Get agent usage analytics"""
     hub = safe_load_json(HUB_FILE, {"conversations": [], "handoffs": []})
-    tasks = safe_load_json(TASKS_FILE, [])
     
     # Count handoffs by agent
     handoffs_from = defaultdict(int)
