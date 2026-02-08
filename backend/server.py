@@ -40,6 +40,7 @@ from security_api import security_router
 from research_api import research_router
 from users_api import users_router, init_db as init_users_db
 from subagents_api import subagents_router
+from cockpit_api import cockpit_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -1176,6 +1177,7 @@ app.include_router(security_router)
 app.include_router(research_router)
 app.include_router(users_router)
 app.include_router(subagents_router)
+app.include_router(cockpit_router)
 
 app.add_middleware(
     CORSMiddleware,
