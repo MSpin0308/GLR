@@ -224,7 +224,7 @@ async def run_clawdbot_agent(message: str, session_id: Optional[str] = None, age
         
         stdout, stderr = await asyncio.wait_for(
             process.communicate(),
-            timeout=120  # 2 minute timeout
+            timeout=45  # 45 second timeout (fits within proxy limits)
         )
         
         stdout_text = stdout.decode('utf-8', errors='ignore').strip()
