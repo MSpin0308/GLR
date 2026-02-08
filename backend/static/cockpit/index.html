@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operator Cockpit - Mission Control</title>
+    <link rel="stylesheet" href="cockpit.css">
+</head>
+<body>
+    <div class="cockpit-container">
+        <header class="cockpit-header">
+            <h1>🎯 Operator Cockpit</h1>
+            <div class="header-actions">
+                <button class="btn-voice" onclick="startDailyStandup()" title="Start a 3-question daily standup to organize your day">
+                    📊 Daily Standup
+                </button>
+                <button class="btn-voice" onclick="askTheTeam()" title="Ask a question and get a consolidated answer from the right agent">
+                    💬 Ask the Team
+                </button>
+            </div>
+        </header>
+
+        <div class="cockpit-grid">
+            <!-- Section 1: Today's Priorities -->
+            <section class="panel priorities-panel">
+                <h2>🎯 TODAY'S PRIORITIES</h2>
+                <div id="priorities-content" class="priorities-list">
+                    <div class="loading">Loading priorities...</div>
+                </div>
+            </section>
+
+            <!-- Section 2: Safety Status -->
+            <section class="panel safety-panel">
+                <h2>🛡️ SAFETY STATUS</h2>
+                <div id="safety-content">
+                    <div class="loading">Loading safety status...</div>
+                </div>
+            </section>
+
+            <!-- Section 3: Active Missions -->
+            <section class="panel missions-panel">
+                <h2>🚀 ACTIVE MISSIONS</h2>
+                <div id="missions-content">
+                    <div class="loading">Loading missions...</div>
+                </div>
+            </section>
+
+            <!-- Section 4: Tasks Summary -->
+            <section class="panel tasks-panel">
+                <h2>📋 TASKS</h2>
+                <div id="tasks-content">
+                    <div class="loading">Loading tasks...</div>
+                </div>
+            </section>
+
+            <!-- Section 5: Approvals Queue -->
+            <section class="panel approvals-panel">
+                <h2>✋ APPROVALS NEEDED</h2>
+                <div id="approvals-content">
+                    <div class="loading">Loading approvals...</div>
+                </div>
+            </section>
+
+            <!-- Section 6: Money Snapshot -->
+            <section class="panel money-panel">
+                <h2>💰 MONEY</h2>
+                <div id="money-content">
+                    <div class="loading">Loading financial data...</div>
+                </div>
+            </section>
+
+            <!-- Section 7: Notifications -->
+            <section class="panel notifications-panel">
+                <h2>🔔 NOTIFICATIONS</h2>
+                <div id="notifications-content">
+                    <div class="loading">Loading notifications...</div>
+                </div>
+            </section>
+
+            <!-- Section 8: Help Panel -->
+            <section class="panel help-panel">
+                <h2>❓ HOW TO READ THIS</h2>
+                <div class="help-content">
+                    <div class="help-section">
+                        <p><strong>Traffic Light Colors:</strong></p>
+                        <ul>
+                            <li>🟢 <strong>GREEN</strong> = All good, no action needed</li>
+                            <li>🟡 <strong>YELLOW</strong> = Heads up, might need attention soon</li>
+                            <li>🔴 <strong>RED</strong> = Action required now</li>
+                        </ul>
+                    </div>
+                    <div class="help-section">
+                        <p><strong>What to Click Each Day:</strong></p>
+                        <ol>
+                            <li>Check Safety Status (top right)</li>
+                            <li>Review Today's Priorities</li>
+                            <li>Clear Approvals Queue if any</li>
+                            <li>Check Money Snapshot at end of day</li>
+                        </ol>
+                    </div>
+                    <div class="help-actions">
+                        <button class="btn-secondary" onclick="openOperatorGuide()" title="Open the full 5-minute operator guide">
+                            📖 Full Operator Guide
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="cockpit.js"></script>
+</body>
+</html>
