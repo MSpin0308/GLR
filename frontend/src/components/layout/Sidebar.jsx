@@ -13,8 +13,12 @@ import {
   DollarSign,
   Users,
   ChevronRight,
-  HelpCircle
+  HelpCircle,
+  Gauge,
+  ExternalLink
 } from 'lucide-react';
+
+const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 const navigation = [
   {
@@ -34,6 +38,12 @@ const navigation = [
     href: '/voice',
     icon: Mic,
     title: 'Talk to Wednesday and the team'
+  },
+  {
+    name: 'Agent Hub',
+    href: '/agents',
+    icon: Bot,
+    title: 'Manage all 21 agents and org chart'
   },
   {
     name: 'Approvals',
