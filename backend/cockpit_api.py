@@ -26,6 +26,29 @@ async def get_cockpit_state():
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@cockpit_router.put("/state")
+async def update_cockpit_state(updates: dict):
+    """Update cockpit state (used by Wednesday and agents to push live data)"""
+    if not os.path.exists(STATE_FILE):
+        os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
+        current = {}
+    else:
+        try:
+            with open(STATE_FILE, 'r') as f:
+                current = json.load(f)
+        except:
+            current = {}
+    
+    # Merge updates into current state
+    current.update(updates)
+    current["updated_at"] = __import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat()
+    
+    with open(STATE_FILE, 'w') as f:
+        json.dump(current, f, indent=2)
+    
+    return {"ok": True, "message": "State updated"}
+
+
 @cockpit_router.get("/ui/{filename}")
 async def serve_cockpit_file(filename: str):
     """Serve cockpit static files"""
