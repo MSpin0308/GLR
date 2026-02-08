@@ -14,8 +14,8 @@ export const MissionLayout = ({ children }) => {
       
       <Sidebar />
       
-      <main className="md:pl-64 min-h-screen relative z-10">
-        <div className="max-w-[1600px] mx-auto p-4 pt-16 md:p-6 md:pt-6">
+      <main className="md:pl-60 min-h-screen relative z-10">
+        <div className="max-w-[1600px] mx-auto p-4 pt-14 md:p-6 md:pt-6">
           {children}
         </div>
       </main>
