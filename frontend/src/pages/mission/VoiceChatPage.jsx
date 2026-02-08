@@ -295,9 +295,9 @@ export default function VoiceChatPage() {
           message: messageToSend,
           session_id: sessionId,
           agent: selectedAgent,
-          thinking: 'medium'
+          thinking: 'off'
         },
-        { withCredentials: true, timeout: 130000 } // 130s timeout (agent has 120s)
+        { withCredentials: true, timeout: 60000 }
       );
 
       const response = res.data.response || 'No response received';
