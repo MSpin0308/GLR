@@ -111,6 +111,19 @@ export function Sidebar() {
           </Link>
         </div>
 
+        {/* Operator Cockpit - External Link */}
+        <a
+          href={`${API_URL}/api/cockpit/ui`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-x-3 rounded-lg p-2.5 text-sm font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors"
+          data-testid="nav-cockpit"
+        >
+          <Gauge className="h-5 w-5 shrink-0" />
+          Operator Cockpit
+          <ExternalLink className="ml-auto h-4 w-4 text-emerald-400/50" />
+        </a>
+
         {/* Main Navigation */}
         <nav className="flex flex-1 flex-col">
           <ul role="list" className="flex flex-1 flex-col gap-y-7">
