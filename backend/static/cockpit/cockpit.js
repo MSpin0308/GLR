@@ -1,7 +1,7 @@
 // Operator Cockpit JavaScript
 // Loads data from /root/clawd/state/cockpit-state.json and renders UI
 
-const STATE_FILE = '/root/clawd/state/cockpit-state.json';
+const STATE_FILE = '/api/cockpit/state';
 let cockpitState = null;
 
 // Initialize cockpit on page load
