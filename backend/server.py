@@ -1302,6 +1302,10 @@ async def startup_event():
     whatsapp_watcher_task = asyncio.create_task(whatsapp_auto_fix_watcher())
     logger.info("[whatsapp-watcher] Background watcher task created (checks every 5s)")
 
+    # Start session TTL + workspace watchdog
+    asyncio.create_task(watchdog_background_loop())
+    logger.info("[watchdog] Session TTL + workspace watchdog started (checks every 6h)")
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
