@@ -23,6 +23,8 @@ class VaultAccessLog(BaseModel):
     reason: str = ""
     pii_detected: list = []
     classification: str = "internal"
+    organization_id: str = ""
+    batch_id: str = ""
 
 
 def _load_ledger():
@@ -53,7 +55,9 @@ async def log_vault_access(entry: VaultAccessLog):
         "access_tier": entry.access_tier,
         "reason": entry.reason,
         "pii_detected": entry.pii_detected,
-        "classification": entry.classification
+        "classification": entry.classification,
+        "organization_id": entry.organization_id,
+        "batch_id": entry.batch_id
     }
     entries.append(record)
     _save_ledger(entries)
