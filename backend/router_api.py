@@ -94,7 +94,7 @@ async def get_routing_ledger(limit: int = 50):
 async def get_router_budget_status():
     """Get current budget utilization for routing decisions"""
     # Load budget config
-    budget = {"daily_limit": 10, "weekly_limit": 50}
+    budget = {"daily_limit": 8, "weekly_limit": 55, "monthly_limit": 240}
     if os.path.exists(BUDGET_FILE):
         try:
             with open(BUDGET_FILE, 'r') as f:
