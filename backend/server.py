@@ -42,6 +42,7 @@ from users_api import users_router, init_db as init_users_db
 from subagents_api import subagents_router
 from cockpit_api import cockpit_router
 from router_api import router_api
+from vault_api import vault_api
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -1180,6 +1181,7 @@ app.include_router(users_router)
 app.include_router(subagents_router)
 app.include_router(cockpit_router)
 app.include_router(router_api)
+app.include_router(vault_api)
 
 app.add_middleware(
     CORSMiddleware,
