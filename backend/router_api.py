@@ -108,6 +108,30 @@ async def get_router_budget_status():
     week_start = day_start - timedelta(days=day_start.weekday())
     month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     
+    # Check if epoch needs reset (1st of month)
+    epoch_start = budget.get("budget_epoch_start", "")
+    if epoch_start:
+        try:
+            epoch_dt = datetime.fromisoformat(epoch_start.replace("Z", "+00:00"))
+            if epoch_dt < month_start:
+                # New month — auto-reset epoch
+                budget["budget_epoch_start"] = month_start.isoformat()
+                budget["budget_exceeded"] = False
+                budget["throttle_active"] = False
+                budget["lockdown_active"] = False
+                # Calculate next reset
+                if now.month == 12:
+                    nr = datetime(now.year + 1, 1, 1, 5, 0, 0, tzinfo=timezone.utc)
+                else:
+                    nr = datetime(now.year, now.month + 1, 1, 5, 0, 0, tzinfo=timezone.utc)
+                budget["next_reset_utc"] = nr.isoformat()
+                with open(BUDGET_FILE, 'w') as f:
+                    json.dump(budget, f, indent=2)
+                # Only count entries from new epoch
+                entries = [e for e in entries if e.get("timestamp", "") >= month_start.isoformat()]
+        except:
+            pass
+    
     MODEL_COST_PER_1K = {
         "deepseek": 0.00014,
         "flash": 0.0,
