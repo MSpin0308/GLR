@@ -120,7 +120,7 @@ async def _lookup_michigan(county: str, case_number: str) -> dict:
     """Attempt to look up a case in Michigan's court system"""
     url = STATE_COURT_SYSTEMS["MI"]["search_url"]
     try:
-        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
+        async with httpx.AsyncClient(timeout=15, follow_redirects=True, verify=False) as client:
             # Try the search page to verify it's accessible
             resp = await client.get(url)
             if resp.status_code == 200:
@@ -141,7 +141,7 @@ async def _lookup_indiana(county: str, case_number: str) -> dict:
     """Attempt to look up a case in Indiana's MyCase system"""
     url = STATE_COURT_SYSTEMS["IN"]["search_url"]
     try:
-        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
+        async with httpx.AsyncClient(timeout=15, follow_redirects=True, verify=False) as client:
             resp = await client.get(url)
             if resp.status_code == 200:
                 return {
@@ -161,7 +161,7 @@ async def _lookup_wisconsin(county: str, case_number: str) -> dict:
     """Attempt to look up a case in Wisconsin's WCCA system"""
     url = STATE_COURT_SYSTEMS["WI"]["search_url"]
     try:
-        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
+        async with httpx.AsyncClient(timeout=15, follow_redirects=True, verify=False) as client:
             resp = await client.get(url)
             if resp.status_code == 200:
                 return {
@@ -181,7 +181,7 @@ async def _lookup_minnesota(county: str, case_number: str) -> dict:
     """Attempt to look up a case in Minnesota's PA system"""
     url = STATE_COURT_SYSTEMS["MN"]["search_url"]
     try:
-        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
+        async with httpx.AsyncClient(timeout=15, follow_redirects=True, verify=False) as client:
             resp = await client.get(url)
             if resp.status_code == 200:
                 return {
@@ -202,7 +202,7 @@ async def _lookup_illinois(county: str, case_number: str) -> dict:
     county_info = STATE_COURT_SYSTEMS["IL"]["counties"].get(county)
     if county_info:
         try:
-            async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
+            async with httpx.AsyncClient(timeout=15, follow_redirects=True, verify=False) as client:
                 resp = await client.get(county_info["search_url"])
                 status = "manual_check_needed" if resp.status_code == 200 else "error"
         except:
