@@ -159,15 +159,15 @@ async def _lookup_indiana(county: str, case_number: str) -> dict:
 
 async def _lookup_wisconsin(county: str, case_number: str) -> dict:
     """Attempt to look up a case in Wisconsin's WCCA system"""
-    url = STATE_COURT_SYSTEMS["WI"]["search_url"]
+    url = "https://wcca.wicourts.gov/advanced.html"
     try:
         async with httpx.AsyncClient(timeout=15, follow_redirects=True, verify=False) as client:
             resp = await client.get(url)
             if resp.status_code == 200:
                 return {
                     "status": "manual_check_needed",
-                    "lookup_url": f"https://wcca.wicourts.gov/caseDetail.html?caseNo={case_number}&countyNo=0",
-                    "message": f"Wisconsin WCCA is accessible. Search manually at the provided URL.",
+                    "lookup_url": f"https://wcca.wicourts.gov/caseDetail.html?caseNo={case_number}",
+                    "message": f"Wisconsin WCCA is accessible. Search at the provided URL.",
                     "court_system": "Wisconsin CCAP/WCCA - wcca.wicourts.gov",
                     "instructions": f"Search for case number '{case_number}' in {county} County"
                 }
