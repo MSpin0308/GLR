@@ -401,6 +401,37 @@ async def pre_assignment_verify(req: VerificationRequest):
     """Run public record verification on a lead BEFORE assignment.
     Legal boundary: only public records, no skip tracing, no FCRA-restricted data."""
 
+    verification_checks = []
+
+    # Step 1: Court record lookup (server-side tool, not LLM)
+    court_result = None
+    if req.court_case_number:
+        try:
+            import httpx
+            api_url = "http://localhost:8001/api/tools/court/lookup"
+            async with httpx.AsyncClient(timeout=20) as client:
+                resp = await client.post(api_url, json={
+                    "state": req.state, "county": req.county,
+                    "case_number": req.court_case_number,
+                    "requesting_agent": "research"
+                })
+                if resp.status_code == 200:
+                    court_result = resp.json()
+                    verification_checks.append({
+                        "check": "COURT_RECORD_LOOKUP",
+                        "status": court_result.get("status", "error"),
+                        "court_system": court_result.get("court_system", ""),
+                        "lookup_url": court_result.get("lookup_url", ""),
+                        "instructions": court_result.get("instructions", "")
+                    })
+        except Exception as e:
+            verification_checks.append({
+                "check": "COURT_RECORD_LOOKUP",
+                "status": "error",
+                "message": str(e)
+            })
+
+    # Step 2: Ask Research agent for supplemental public records check
     checks = []
 
     # Build verification prompt
@@ -471,6 +502,8 @@ Output as JSON with a "checks" array and an overall "recommendation": "approve" 
     return {
         "lead_id": req.lead_id,
         "verification": verification,
+        "court_lookup": court_result,
+        "verification_checks": verification_checks,
         "cost_logged": cost,
         "legal_note": "Only public records checked. No skip tracing or FCRA-restricted data used."
     }
