@@ -1,0 +1,383 @@
+"""GLRS Automation Glue — Research Pipeline + Cost Logging + Jurisdiction Intel"""
+
+import os
+import json
+import asyncio
+import logging
+from datetime import datetime, timezone
+from typing import Optional, List
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+logger = logging.getLogger(__name__)
+
+automation_router = APIRouter(prefix="/api/glrs")
+
+CLAWDBOT_WRAPPER = "/root/run_clawdbot.sh"
+VAULT_DATA = "/root/clawd/vault-data"
+CASES_ROOT = f"{VAULT_DATA}/cases"
+FORMS_LIB = f"{VAULT_DATA}/forms-library"
+
+# Standard fee schedule (internal AI cost → client-facing charge)
+FEE_SCHEDULE = {
+    "ai_research_suite": {"amount": 3.00, "recoverable": True, "description": "Public records search suite"},
+    "ai_research_single": {"amount": 1.00, "recoverable": True, "description": "Individual OSINT search"},
+    "ai_drafting": {"amount": 2.00, "recoverable": True, "description": "Document draft generation"},
+    "ai_strategy": {"amount": 2.00, "recoverable": True, "description": "Enforcement strategy analysis"},
+    "ai_form_fill": {"amount": 1.50, "recoverable": True, "description": "Court form auto-fill"},
+    "skip_trace_paid": {"amount": 5.00, "recoverable": True, "description": "Paid skip trace processing fee"},
+    "filing_fee": {"amount": 0, "recoverable": True, "description": "Court filing fee (pass-through)"},
+    "service_fee": {"amount": 0, "recoverable": True, "description": "Process server fee (pass-through)"},
+}
+
+COST_LEDGER_FILE = os.path.expanduser("~/.clawdbot/case_costs.json")
+
+
+def _load_costs():
+    if not os.path.exists(COST_LEDGER_FILE):
+        return []
+    try:
+        with open(COST_LEDGER_FILE, 'r') as f:
+            return json.load(f)
+    except:
+        return []
+
+
+def _save_costs(costs):
+    os.makedirs(os.path.dirname(COST_LEDGER_FILE), exist_ok=True)
+    with open(COST_LEDGER_FILE, 'w') as f:
+        json.dump(costs[-1000:], f, indent=2)
+
+
+def _log_cost(case_id: str, cost_type: str, amount: float, description: str,
+              recoverable: bool = True, vendor: str = "internal_ai"):
+    costs = _load_costs()
+    entry = {
+        "id": f"cost_{int(datetime.now().timestamp() * 1000)}",
+        "case_id": case_id,
+        "cost_type": cost_type,
+        "amount": amount,
+        "recoverable": recoverable,
+        "vendor": vendor,
+        "description": description,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    costs.append(entry)
+    _save_costs(costs)
+    return entry
+
+
+async def _call_agent(message: str, agent: str, timeout: int = 45):
+    """Call agent and return text response"""
+    cmd = [CLAWDBOT_WRAPPER, "agent", "--message", message, "--agent", agent,
+           "--thinking", "off", "--json"]
+    try:
+        process = await asyncio.create_subprocess_exec(
+            *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+            env={**os.environ, "NO_COLOR": "1"})
+        stdout, _ = await asyncio.wait_for(process.communicate(), timeout=timeout)
+        text = stdout.decode('utf-8', errors='ignore').strip()
+        json_start = text.find('{')
+        json_end = text.rfind('}') + 1
+        if json_start >= 0:
+            result = json.loads(text[json_start:json_end])
+            payloads = result.get("payloads", [])
+            if payloads:
+                return "\n".join(p.get("text", "") for p in payloads if p.get("text"))
+        return text if not text.startswith('{') else ""
+    except:
+        return ""
+
+
+# ============================================================
+# PIPELINE 1: Research Auto-Search
+# ============================================================
+
+class ResearchRequest(BaseModel):
+    case_id: str
+    debtor_name: str
+    judgment_state: str
+    judgment_county: str
+    known_info: dict = {}  # employer, address, ssn_last4, etc.
+
+
+@automation_router.post("/research/auto-search")
+async def auto_search(req: ResearchRequest):
+    """Run the full OSINT research suite for a case"""
+    case_dir = os.path.join(CASES_ROOT, f"CASE-{req.case_id}", "03_investigation")
+    os.makedirs(case_dir, exist_ok=True)
+
+    # Build search prompt from known info
+    known_parts = [f"Debtor: {req.debtor_name}", f"Judgment State: {req.judgment_state}",
+                   f"Judgment County: {req.judgment_county}"]
+    for k, v in req.known_info.items():
+        if v:
+            known_parts.append(f"{k}: {v}")
+
+    prompt = f"""Case {req.case_id} — Run public records OSINT search.
+Known information:
+{chr(10).join(known_parts)}
+
+Search in this order:
+1. Court records (judgment court)
+2. Property/tax assessor records ({req.judgment_county} county, {req.judgment_state})
+3. Secretary of State (business filings)
+4. Employment indicators (public sources)
+5. Social media profiles
+6. Vehicle records (if publicly available)
+
+For each search, report:
+- What was found (structured)
+- Confidence level (high/medium/low)
+- Source citation
+- What's still missing
+
+Output as structured JSON with search_results array."""
+
+    result = await _call_agent(prompt, "research", timeout=45)
+
+    # Save results
+    results_file = os.path.join(case_dir, f"osint_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+    with open(results_file, 'w') as f:
+        json.dump({"case_id": req.case_id, "debtor": req.debtor_name,
+                    "search_date": datetime.now(timezone.utc).isoformat(),
+                    "raw_results": result}, f, indent=2)
+
+    # Auto-log cost
+    cost = _log_cost(req.case_id, "ai_research_suite", 3.00,
+                     f"Public records search suite for {req.debtor_name}")
+
+    return {
+        "case_id": req.case_id,
+        "results": result[:2000],
+        "results_file": results_file,
+        "cost_logged": cost,
+        "next_step": "Review results on DebtorIntelligence page, then request enforcement analysis"
+    }
+
+
+# ============================================================
+# PIPELINE 2: Enforcement Strategy
+# ============================================================
+
+class EnforcementRequest(BaseModel):
+    case_id: str
+    debtor_name: str
+    debtor_type: str = "individual"
+    judgment_state: str
+    judgment_county: str
+    judgment_amount: float
+    known_assets: dict = {}
+
+
+@automation_router.post("/enforcement/analyze")
+async def analyze_enforcement(req: EnforcementRequest):
+    """Run EnforcementPlanner analysis for a case"""
+    assets_text = "\n".join(f"- {k}: {v}" for k, v in req.known_assets.items() if v)
+
+    prompt = f"""Case {req.case_id} — Enforcement analysis.
+Debtor: {req.debtor_name} ({req.debtor_type})
+Jurisdiction: {req.judgment_state}/{req.judgment_county}
+Judgment amount: ${req.judgment_amount:,.2f}
+Known assets/info:
+{assets_text or '- No confirmed assets yet'}
+
+Classify all enforcement options as AVAILABLE NOW / CONDITIONALLY AVAILABLE / NOT AVAILABLE.
+Output strict JSON with available_now, conditionally_available, not_available, recommended_next_actions."""
+
+    result = await _call_agent(prompt, "enforcementplanner", timeout=45)
+
+    # Save to case folder
+    case_dir = os.path.join(CASES_ROOT, f"CASE-{req.case_id}", "04_decision")
+    os.makedirs(case_dir, exist_ok=True)
+    with open(os.path.join(case_dir, f"enforcement_analysis_{datetime.now().strftime('%Y%m%d')}.json"), 'w') as f:
+        json.dump({"case_id": req.case_id, "analysis_date": datetime.now(timezone.utc).isoformat(),
+                    "result": result}, f, indent=2)
+
+    cost = _log_cost(req.case_id, "ai_strategy", 2.00,
+                     f"Enforcement strategy analysis for {req.debtor_name}")
+
+    return {"case_id": req.case_id, "analysis": result[:2000], "cost_logged": cost}
+
+
+# ============================================================
+# PIPELINE 3: Court Forms Lookup (Case-Driven + Cache)
+# ============================================================
+
+class FormsRequest(BaseModel):
+    case_id: str
+    state: str
+    county: str
+    action_type: str  # garnishment, levy, lien, renewal, debtor_exam
+
+
+@automation_router.post("/court/forms-lookup")
+async def forms_lookup(req: FormsRequest):
+    """Lookup court forms for a specific enforcement action (cache-first)"""
+    cache_dir = os.path.join(FORMS_LIB, req.state, req.county, req.action_type)
+    cache_file = os.path.join(cache_dir, "index.json")
+
+    # Check cache
+    cache_hit = False
+    if os.path.exists(cache_file):
+        with open(cache_file, 'r') as f:
+            cached = json.load(f)
+        cache_date = cached.get("cached_at", "")
+        if cache_date:
+            from datetime import timedelta
+            try:
+                cached_dt = datetime.fromisoformat(cache_date.replace("Z", "+00:00"))
+                if (datetime.now(timezone.utc) - cached_dt).days < 90:
+                    cache_hit = True
+            except:
+                pass
+
+    if cache_hit:
+        # Copy to case folder
+        case_forms_dir = os.path.join(CASES_ROOT, f"CASE-{req.case_id}", "05_enforcement", "court-forms", req.action_type)
+        os.makedirs(case_forms_dir, exist_ok=True)
+        import shutil
+        shutil.copy2(cache_file, os.path.join(case_forms_dir, "forms.json"))
+        return {"case_id": req.case_id, "cache_hit": True, "forms": cached, "cost": None}
+
+    # Cache miss — ask CourtOps
+    prompt = f"""Find official court forms for {req.action_type} in {req.county} County, {req.state}.
+Search order: 1) Official court website 2) State judiciary repository 3) County clerk
+Output strict JSON with: forms_found, requirements_checklist, confidence, source URLs."""
+
+    result = await _call_agent(prompt, "courtops", timeout=45)
+
+    # Cache the result
+    os.makedirs(cache_dir, exist_ok=True)
+    cache_data = {
+        "state": req.state, "county": req.county, "action_type": req.action_type,
+        "result": result, "cached_at": datetime.now(timezone.utc).isoformat(),
+        "cache_valid_until": (datetime.now(timezone.utc) + __import__('datetime').timedelta(days=90)).isoformat()
+    }
+    with open(cache_file, 'w') as f:
+        json.dump(cache_data, f, indent=2)
+
+    # Copy to case folder
+    case_forms_dir = os.path.join(CASES_ROOT, f"CASE-{req.case_id}", "05_enforcement", "court-forms", req.action_type)
+    os.makedirs(case_forms_dir, exist_ok=True)
+    with open(os.path.join(case_forms_dir, "forms.json"), 'w') as f:
+        json.dump(cache_data, f, indent=2)
+
+    cost = _log_cost(req.case_id, "ai_research_single", 1.00,
+                     f"Court forms lookup: {req.action_type} in {req.county}, {req.state}")
+
+    return {"case_id": req.case_id, "cache_hit": False, "forms": cache_data, "cost_logged": cost}
+
+
+# ============================================================
+# PIPELINE 4: Document Auto-Fill
+# ============================================================
+
+class DraftRequest(BaseModel):
+    case_id: str
+    document_type: str  # garnishment_cover, levy_instructions, sheriff_instructions, debtor_notice, etc.
+    state: str
+    county: str
+    case_data: dict  # debtor_name, case_number, court_name, judgment_amount, etc.
+
+
+@automation_router.post("/documents/auto-draft")
+async def auto_draft(req: DraftRequest):
+    """Generate a draft court document with auto-filled case data"""
+    fields_text = "\n".join(f"- {k}: {v}" for k, v in req.case_data.items() if v)
+
+    prompt = f"""Draft a {req.document_type} for {req.state}, {req.county} County.
+
+Case data to auto-fill:
+{fields_text}
+
+Requirements:
+1. Follow {req.state} pleading format (caption, spacing, headings)
+2. Use [PLACEHOLDER] for any missing fields
+3. Include all required statutory citations from {req.state} code
+4. Mark as DRAFT at top and bottom
+5. Include signature lines and notary blocks where required
+6. For {req.document_type}, ensure all jurisdiction-specific requirements are met
+
+Output the complete draft document text."""
+
+    result = await _call_agent(prompt, "docforge", timeout=45)
+
+    # Save draft
+    drafts_dir = os.path.join(CASES_ROOT, f"CASE-{req.case_id}", "05_enforcement", "drafts")
+    os.makedirs(drafts_dir, exist_ok=True)
+
+    date_str = datetime.now().strftime('%Y%m%d')
+    filename = f"{req.document_type}_{req.state}_{req.county}_{date_str}_DRAFT"
+    draft_file = os.path.join(drafts_dir, f"{filename}.md")
+    meta_file = os.path.join(drafts_dir, f"{filename}_meta.json")
+
+    with open(draft_file, 'w') as f:
+        f.write(result)
+
+    meta = {
+        "document_type": req.document_type,
+        "jurisdiction": {"state": req.state, "county": req.county},
+        "case_id": req.case_id,
+        "case_data_used": list(req.case_data.keys()),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "requires_human_review": True,
+        "status": "DRAFT"
+    }
+    with open(meta_file, 'w') as f:
+        json.dump(meta, f, indent=2)
+
+    cost = _log_cost(req.case_id, "ai_drafting", 2.00,
+                     f"Draft {req.document_type} for {req.county}, {req.state}")
+
+    return {
+        "case_id": req.case_id,
+        "draft_file": draft_file,
+        "meta_file": meta_file,
+        "draft_preview": result[:1000],
+        "cost_logged": cost,
+        "requires_human_review": True
+    }
+
+
+# ============================================================
+# Cost Ledger Endpoints
+# ============================================================
+
+@automation_router.get("/costs/{case_id}")
+async def get_case_costs(case_id: str):
+    """Get all costs for a specific case"""
+    costs = _load_costs()
+    case_costs = [c for c in costs if c.get("case_id") == case_id]
+    total = sum(c.get("amount", 0) for c in case_costs)
+    recoverable = sum(c.get("amount", 0) for c in case_costs if c.get("recoverable"))
+    return {
+        "case_id": case_id,
+        "costs": case_costs,
+        "total": round(total, 2),
+        "recoverable": round(recoverable, 2),
+        "non_recoverable": round(total - recoverable, 2)
+    }
+
+
+@automation_router.get("/costs")
+async def get_all_costs(limit: int = 50):
+    """Get recent costs across all cases"""
+    costs = _load_costs()
+    costs.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+    total = sum(c.get("amount", 0) for c in costs)
+    return {"costs": costs[:limit], "total_all_cases": round(total, 2), "entry_count": len(costs)}
+
+
+@automation_router.post("/costs/manual")
+async def add_manual_cost(case_id: str, cost_type: str, amount: float,
+                          description: str, recoverable: bool = True, vendor: str = "manual"):
+    """Manually add a cost entry (filing fees, service fees, etc.)"""
+    entry = _log_cost(case_id, cost_type, amount, description, recoverable, vendor)
+    return {"ok": True, "cost": entry}
+
+
+@automation_router.get("/fee-schedule")
+async def get_fee_schedule():
+    """Get the standard fee schedule"""
+    return {"fees": FEE_SCHEDULE}
