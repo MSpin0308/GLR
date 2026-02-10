@@ -21,7 +21,7 @@ class AgentChatRequest(BaseModel):
     message: str
     agent: str = "main"
     session_id: Optional[str] = None
-    context: Optional[dict] = None  # page context (case_id, page_name, user_role)
+    context: Optional[dict] = None  # page context (case_id, page_name, user_role, case_summary)
 
 
 class AgentChatResponse(BaseModel):
