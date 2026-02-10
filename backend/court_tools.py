@@ -41,15 +41,15 @@ STATE_COURT_SYSTEMS = {
     },
     "WI": {
         "name": "Wisconsin CCAP/WCCA",
-        "search_url": "https://wcca.wicourts.gov/caseSearch.html",
+        "search_url": "https://wcca.wicourts.gov/advanced.html",
         "api_url": "https://wcca.wicourts.gov/jsonPost/advancedCaseSearch",
         "type": "centralized",
         "notes": "Free public access. Covers all WI courts."
     },
     "MN": {
-        "name": "Minnesota PAC",
-        "search_url": "https://pa.courts.state.mn.us/",
-        "api_url": "https://pa.courts.state.mn.us/api",
+        "name": "Minnesota Public Access",
+        "search_url": "https://publicaccess.courts.state.mn.us/",
+        "api_url": "https://publicaccess.courts.state.mn.us/",
         "type": "centralized",
         "notes": "Free public access. Covers most MN courts."
     },
