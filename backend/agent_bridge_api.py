@@ -97,14 +97,16 @@ async def bridge_chat(request: AgentChatRequest):
     message = request.message
     if request.context:
         ctx_parts = []
-        if request.context.get("case_id"):
+        if request.context.get("case_summary"):
+            ctx_parts.append(f"Active case: {request.context['case_summary']}")
+        elif request.context.get("case_id"):
             ctx_parts.append(f"Case: {request.context['case_id']}")
         if request.context.get("page_name"):
             ctx_parts.append(f"Page: {request.context['page_name']}")
         if request.context.get("user_role"):
             ctx_parts.append(f"User role: {request.context['user_role']}")
         if ctx_parts:
-            message = f"[Context: {', '.join(ctx_parts)}] {message}"
+            message = f"[Context: {', '.join(ctx_parts)}]\n{message}"
 
     result = await _call_agent(message, request.agent, request.session_id)
 
