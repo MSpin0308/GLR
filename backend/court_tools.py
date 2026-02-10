@@ -158,21 +158,52 @@ async def _lookup_indiana(county: str, case_number: str) -> dict:
 
 
 async def _lookup_wisconsin(county: str, case_number: str) -> dict:
-    """Attempt to look up a case in Wisconsin's WCCA system"""
-    url = "https://wcca.wicourts.gov/advanced.html"
+    """Look up a case in Wisconsin's WCCA system — has working JSON API"""
+    # WI county number mapping (partial — expand as needed)
+    WI_COUNTIES = {
+        "Milwaukee": 40, "Dane": 13, "Waukesha": 67, "Brown": 4, "Racine": 51,
+        "Kenosha": 30, "Outagamie": 44, "Winnebago": 70, "Rock": 53, "Marathon": 37,
+        "Washington": 66, "Sheboygan": 59, "La Crosse": 32, "Walworth": 64,
+        "Eau Claire": 18, "Fond du Lac": 20, "Ozaukee": 45, "Jefferson": 28,
+        "Manitowoc": 36, "Wood": 71, "Dodge": 14, "Portage": 49, "Sauk": 57,
+    }
+    county_no = WI_COUNTIES.get(county, 0)
+
     try:
         async with httpx.AsyncClient(timeout=15, follow_redirects=True, verify=False) as client:
-            resp = await client.get(url)
+            resp = await client.post(
+                "https://wcca.wicourts.gov/jsonPost/advancedCaseSearch",
+                json={"caseNo": case_number, "countyNo": county_no},
+                headers={"Content-Type": "application/json"}
+            )
             if resp.status_code == 200:
-                return {
-                    "status": "manual_check_needed",
-                    "lookup_url": f"https://wcca.wicourts.gov/caseDetail.html?caseNo={case_number}",
-                    "message": f"Wisconsin WCCA is accessible. Search at the provided URL.",
-                    "court_system": "Wisconsin CCAP/WCCA - wcca.wicourts.gov",
-                    "instructions": f"Search for case number '{case_number}' in {county} County"
-                }
+                data = resp.json()
+                cases = data.get("result", {}).get("cases", [])
+                if cases:
+                    c = cases[0]
+                    return {
+                        "status": "found",
+                        "lookup_url": f"https://wcca.wicourts.gov/caseDetail.html?caseNo={case_number}&countyNo={county_no}",
+                        "court_system": "Wisconsin CCAP/WCCA - wcca.wicourts.gov",
+                        "judgment_data": {
+                            "case_number": c.get("caseNo"),
+                            "caption": c.get("caption"),
+                            "case_status": c.get("status"),
+                            "county": c.get("countyName"),
+                            "filing_date": c.get("filingDate"),
+                            "parties": c.get("partyName"),
+                        },
+                        "message": f"Case FOUND: {c.get('caption')} — Status: {c.get('status')}"
+                    }
+                else:
+                    return {
+                        "status": "not_found",
+                        "lookup_url": f"https://wcca.wicourts.gov/advanced.html",
+                        "court_system": "Wisconsin CCAP/WCCA - wcca.wicourts.gov",
+                        "message": f"No case found for '{case_number}' in {county} County. Verify case number format."
+                    }
             else:
-                return {"status": "error", "message": f"Court website returned {resp.status_code}"}
+                return {"status": "error", "message": f"WCCA returned {resp.status_code}"}
     except Exception as e:
         return {"status": "error", "message": f"Could not reach Wisconsin courts: {str(e)}"}
 
