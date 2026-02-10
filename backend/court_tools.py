@@ -178,8 +178,8 @@ async def _lookup_wisconsin(county: str, case_number: str) -> dict:
 
 
 async def _lookup_minnesota(county: str, case_number: str) -> dict:
-    """Attempt to look up a case in Minnesota's PA system"""
-    url = STATE_COURT_SYSTEMS["MN"]["search_url"]
+    """Attempt to look up a case in Minnesota's Public Access system"""
+    url = "https://publicaccess.courts.state.mn.us/"
     try:
         async with httpx.AsyncClient(timeout=15, follow_redirects=True, verify=False) as client:
             resp = await client.get(url)
@@ -187,8 +187,8 @@ async def _lookup_minnesota(county: str, case_number: str) -> dict:
                 return {
                     "status": "manual_check_needed",
                     "lookup_url": url,
-                    "message": f"Minnesota courts portal is accessible. Search manually.",
-                    "court_system": "Minnesota PA - pa.courts.state.mn.us",
+                    "message": f"Minnesota Public Access is accessible. Search manually.",
+                    "court_system": "Minnesota Public Access - publicaccess.courts.state.mn.us",
                     "instructions": f"Search for case number '{case_number}' in {county} County"
                 }
             else:
