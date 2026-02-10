@@ -381,3 +381,108 @@ async def add_manual_cost(case_id: str, cost_type: str, amount: float,
 async def get_fee_schedule():
     """Get the standard fee schedule"""
     return {"fees": FEE_SCHEDULE}
+
+
+# ============================================================
+# PIPELINE 5: Pre-Assignment Verification (Public Records Only)
+# ============================================================
+
+class VerificationRequest(BaseModel):
+    lead_id: str
+    state: str
+    county: str
+    court_case_number: Optional[str] = None
+    debtor_name: Optional[str] = None
+    judgment_amount: Optional[float] = None
+
+
+@automation_router.post("/verify/pre-assignment")
+async def pre_assignment_verify(req: VerificationRequest):
+    """Run public record verification on a lead BEFORE assignment.
+    Legal boundary: only public records, no skip tracing, no FCRA-restricted data."""
+
+    checks = []
+
+    # Build verification prompt
+    prompt_parts = [
+        f"Lead ID: {req.lead_id}",
+        f"State: {req.state}, County: {req.county}",
+    ]
+    if req.court_case_number:
+        prompt_parts.append(f"Court Case Number: {req.court_case_number}")
+    if req.debtor_name:
+        prompt_parts.append(f"Debtor Name: {req.debtor_name}")
+    if req.judgment_amount:
+        prompt_parts.append(f"Claimed Judgment Amount: ${req.judgment_amount:,.2f}")
+
+    prompt = f"""PRE-ASSIGNMENT VERIFICATION (public records ONLY — no skip tracing, no FCRA data).
+
+{chr(10).join(prompt_parts)}
+
+Verify the following using ONLY public court records and public databases:
+
+1. JUDGMENT EXISTS: Can you confirm this case number exists in {req.county} County, {req.state} courts?
+2. JUDGMENT STATUS: Is it active, satisfied, discharged, or expired?
+3. JUDGMENT AMOUNT: Does the claimed amount match public records?
+4. BANKRUPTCY CHECK: Any public bankruptcy filings for this debtor name? (PACER)
+5. PROPERTY CHECK: Any property records for this debtor in {req.county} County? (county assessor)
+6. BUSINESS FILINGS: Any business filings for this debtor? (Secretary of State)
+
+For each check, respond with:
+- status: "verified" | "unverified" | "concern" | "not_available"
+- details: what you found
+- source: where you looked
+
+IMPORTANT: Do NOT run skip traces, credit checks, or employment searches. Public records only.
+
+Output as JSON with a "checks" array and an overall "recommendation": "approve" | "review" | "reject"."""
+
+    result = await _call_agent(prompt, "research", timeout=45)
+
+    # Parse and structure the verification
+    verification = {
+        "lead_id": req.lead_id,
+        "state": req.state,
+        "county": req.county,
+        "court_case_number": req.court_case_number,
+        "verification_type": "pre_assignment",
+        "legal_boundary": "public_records_only",
+        "result": result[:3000],
+        "verified_at": datetime.now(timezone.utc).isoformat()
+    }
+
+    # Save verification result
+    verifications_file = os.path.expanduser("~/.clawdbot/verifications.json")
+    existing = []
+    if os.path.exists(verifications_file):
+        try:
+            with open(verifications_file, 'r') as f:
+                existing = json.load(f)
+        except:
+            pass
+    existing.append(verification)
+    with open(verifications_file, 'w') as f:
+        json.dump(existing[-200:], f, indent=2)
+
+    # Log cost (minimal — pre-assignment verification)
+    cost = _log_cost(f"LEAD-{req.lead_id}", "ai_research_single", 1.00,
+                     f"Pre-assignment verification for lead {req.lead_id}")
+
+    return {
+        "lead_id": req.lead_id,
+        "verification": verification,
+        "cost_logged": cost,
+        "legal_note": "Only public records checked. No skip tracing or FCRA-restricted data used."
+    }
+
+
+@automation_router.get("/verify/{lead_id}")
+async def get_verification(lead_id: str):
+    """Get verification results for a lead"""
+    verifications_file = os.path.expanduser("~/.clawdbot/verifications.json")
+    if not os.path.exists(verifications_file):
+        return {"lead_id": lead_id, "verifications": []}
+    with open(verifications_file, 'r') as f:
+        all_v = json.load(f)
+    matches = [v for v in all_v if v.get("lead_id") == lead_id]
+    return {"lead_id": lead_id, "verifications": matches}
