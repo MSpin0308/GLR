@@ -72,3 +72,30 @@ async def serve_cockpit_index():
     if not os.path.exists(filepath):
         raise HTTPException(status_code=404, detail="Cockpit not found")
     return FileResponse(filepath, media_type='text/html')
+
+
+# ============== GLRS Site Serving ==============
+from fastapi.staticfiles import StaticFiles
+import os
+
+GLRS_STATIC = os.path.join(os.path.dirname(__file__), "static", "glrs")
+
+
+@cockpit_router.get("/glrs/{path:path}")
+async def serve_glrs(path: str = ""):
+    """Serve the GLRS Lovable site"""
+    filepath = os.path.join(GLRS_STATIC, path) if path else os.path.join(GLRS_STATIC, "index.html")
+    if os.path.exists(filepath) and os.path.isfile(filepath):
+        ext = os.path.splitext(filepath)[1]
+        content_types = {'.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css',
+                         '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+                         '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json'}
+        return FileResponse(filepath, media_type=content_types.get(ext, 'application/octet-stream'))
+    # SPA fallback
+    return FileResponse(os.path.join(GLRS_STATIC, "index.html"), media_type="text/html")
+
+
+@cockpit_router.get("/glrs")
+async def serve_glrs_root():
+    """Serve GLRS site root"""
+    return FileResponse(os.path.join(GLRS_STATIC, "index.html"), media_type="text/html")
