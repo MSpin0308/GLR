@@ -45,6 +45,7 @@ from router_api import router_api
 from vault_api import vault_api
 from watchdog_api import watchdog_router, watchdog_background_loop
 from agent_bridge_api import bridge_router
+from automation_api import automation_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -1186,6 +1187,7 @@ app.include_router(router_api)
 app.include_router(vault_api)
 app.include_router(watchdog_router)
 app.include_router(bridge_router)
+app.include_router(automation_router)
 
 app.add_middleware(
     CORSMiddleware,
