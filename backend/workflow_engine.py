@@ -561,3 +561,68 @@ WORKFLOW_TEMPLATES["civil_contempt"] = {
     state: {**CONTEMPT_TEMPLATE, "statute": f"Contempt of court ({state})"}
     for state in ["WI", "MI", "IN", "IL", "MN"]
 }
+
+from workflow_templates_complete import (
+    SUBPOENA_TEMPLATE, PROPERTY_SEIZURE_TEMPLATE, UCC_FILING_TEMPLATE,
+    CHARGING_ORDER_TEMPLATE, TILL_TAP_TEMPLATE, KEEPER_LEVY_TEMPLATE,
+    SETTLEMENT_TEMPLATE
+)
+
+# Subpoena methods (all use same template across all states)
+for method_id in ["subpoena_debtor", "subpoena_third_party", "subpoena_payment_processors",
+                   "subpoena_landlords", "subpoena_utilities", "subpoena_tax_records",
+                   "employment_verification_court"]:
+    WORKFLOW_TEMPLATES[method_id] = {
+        state: {**SUBPOENA_TEMPLATE, "name": f"Subpoena Process ({state})",
+                "statute": f"State subpoena rules ({state})"}
+        for state in ["WI", "MI", "IN", "IL", "MN"]
+    }
+
+# Property seizure methods
+for method_id in ["personal_property_levy", "vehicle_seizure", "business_equipment_seizure",
+                   "inventory_seizure", "boat_rv_seizure", "jewelry_seizure", "safe_deposit_box_levy"]:
+    WORKFLOW_TEMPLATES[method_id] = {
+        state: {**PROPERTY_SEIZURE_TEMPLATE, "name": f"Property Seizure ({state})",
+                "statute": f"Writ of execution ({state})"}
+        for state in ["WI", "MI", "IN", "IL", "MN"]
+    }
+
+# Business tools
+WORKFLOW_TEMPLATES["ucc1_filing"] = {
+    state: {**UCC_FILING_TEMPLATE, "statute": f"UCC Article 9 ({state})"}
+    for state in ["WI", "MI", "IN", "IL", "MN"]
+}
+WORKFLOW_TEMPLATES["charging_order"] = {
+    state: {**CHARGING_ORDER_TEMPLATE, "statute": f"LLC/Partnership Act ({state})"}
+    for state in ["WI", "MI", "IN", "IL", "MN"]
+}
+WORKFLOW_TEMPLATES["till_tap"] = {
+    state: {**TILL_TAP_TEMPLATE, "statute": f"Writ of execution ({state})"}
+    for state in ["WI", "MI", "IN", "IL", "MN"]
+}
+WORKFLOW_TEMPLATES["keeper_levy"] = {
+    state: {**KEEPER_LEVY_TEMPLATE, "statute": f"Keeper order ({state})"}
+    for state in ["WI", "MI", "IN", "IL", "MN"]
+}
+
+# Settlement/compliance
+WORKFLOW_TEMPLATES["settlement_pressure"] = {
+    state: {**SETTLEMENT_TEMPLATE, "name": f"Settlement Negotiation ({state})"}
+    for state in ["WI", "MI", "IN", "IL", "MN"]
+}
+WORKFLOW_TEMPLATES["compliance_for_relief"] = {
+    state: {**SETTLEMENT_TEMPLATE, "name": f"Compliance-for-Relief ({state})"}
+    for state in ["WI", "MI", "IN", "IL", "MN"]
+}
+
+# Post-judgment interrogatories (use subpoena-like process)
+WORKFLOW_TEMPLATES["post_judgment_interrogatories"] = {
+    state: {**SUBPOENA_TEMPLATE, "name": f"Post-Judgment Interrogatories ({state})",
+            "statute": f"Discovery rules ({state})"}
+    for state in ["WI", "MI", "IN", "IL", "MN"]
+}
+WORKFLOW_TEMPLATES["requests_for_production"] = {
+    state: {**SUBPOENA_TEMPLATE, "name": f"Requests for Production ({state})",
+            "statute": f"Discovery rules ({state})"}
+    for state in ["WI", "MI", "IN", "IL", "MN"]
+}
