@@ -681,3 +681,192 @@ async def lookup_cost(cost_type: str, state: Optional[str] = None, county: Optio
         "bill_to": catalog_entry.get("bill_to", "internal"),
         "source": "cost_catalog"
     }
+
+
+# ============================================================
+# LIVING COST CATALOG — Auto-learns, admin-controlled markup
+# ============================================================
+
+LIVING_CATALOG_FILE = os.path.expanduser("~/.clawdbot/living_cost_catalog.json")
+
+
+def _load_catalog():
+    if not os.path.exists(LIVING_CATALOG_FILE):
+        return {}
+    with open(LIVING_CATALOG_FILE, 'r') as f:
+        return json.load(f)
+
+
+def _save_catalog(catalog):
+    os.makedirs(os.path.dirname(LIVING_CATALOG_FILE), exist_ok=True)
+    with open(LIVING_CATALOG_FILE, 'w') as f:
+        json.dump(catalog, f, indent=2)
+
+
+class CostCatalogEntry(BaseModel):
+    cost_type: str          # filing_fee, service_fee, sheriff_fee, skip_trace, ai_research, etc.
+    state: Optional[str] = None
+    county: Optional[str] = None
+    our_cost: float         # What it actually costs us
+    client_charge: float    # What we charge / add to judgment
+    recoverable: bool = True
+    description: Optional[str] = None
+    source: str = "manual"  # manual, auto_learned, agent
+
+
+def _catalog_key(cost_type: str, state: str = "", county: str = "") -> str:
+    parts = [cost_type]
+    if state: parts.append(state.upper())
+    if county: parts.append(county)
+    return "|".join(parts)
+
+
+@automation_router.post("/catalog/record")
+async def record_cost_to_catalog(entry: CostCatalogEntry):
+    """Record or update a cost in the living catalog. Called by agents when encountering new costs,
+    or manually by admin to set/adjust pricing."""
+    catalog = _load_catalog()
+    key = _catalog_key(entry.cost_type, entry.state or "", entry.county or "")
+
+    existing = catalog.get(key)
+    is_new = existing is None
+
+    catalog[key] = {
+        **entry.model_dump(),
+        "key": key,
+        "last_updated": datetime.now(timezone.utc).isoformat(),
+        "last_verified": datetime.now(timezone.utc).isoformat(),
+        "update_count": (existing.get("update_count", 0) + 1) if existing else 1,
+    }
+    _save_catalog(catalog)
+
+    return {
+        "ok": True,
+        "action": "created" if is_new else "updated",
+        "key": key,
+        "entry": catalog[key]
+    }
+
+
+@automation_router.get("/catalog/lookup")
+async def catalog_lookup(cost_type: str, state: Optional[str] = None, county: Optional[str] = None):
+    """Look up cost from the living catalog. Checks county → state → default in order."""
+    catalog = _load_catalog()
+
+    # Try county-specific first
+    if state and county:
+        key = _catalog_key(cost_type, state, county)
+        if key in catalog:
+            return {"found": True, "level": "county", **catalog[key]}
+
+    # Try state-level
+    if state:
+        key = _catalog_key(cost_type, state)
+        if key in catalog:
+            return {"found": True, "level": "state", **catalog[key]}
+
+    # Try default
+    key = _catalog_key(cost_type)
+    if key in catalog:
+        return {"found": True, "level": "default", **catalog[key]}
+
+    return {"found": False, "cost_type": cost_type, "state": state, "county": county,
+            "message": "Not in catalog. Will be recorded on first use."}
+
+
+@automation_router.get("/catalog/all")
+async def get_full_catalog():
+    """Get the entire living cost catalog"""
+    catalog = _load_catalog()
+    entries = sorted(catalog.values(), key=lambda x: x.get("cost_type", "") + x.get("state", "") + x.get("county", ""))
+
+    # Group by cost_type
+    by_type = {}
+    for e in entries:
+        ct = e.get("cost_type", "unknown")
+        if ct not in by_type:
+            by_type[ct] = []
+        by_type[ct].append(e)
+
+    return {
+        "catalog": entries,
+        "by_type": by_type,
+        "total_entries": len(entries),
+        "types": list(by_type.keys())
+    }
+
+
+@automation_router.post("/catalog/auto-learn")
+async def auto_learn_cost(cost_type: str, state: str, county: str, actual_cost: float,
+                          description: Optional[str] = None):
+    """Called by agents when they encounter a new cost during enforcement.
+    Records the actual cost and applies default markup."""
+    catalog = _load_catalog()
+    key = _catalog_key(cost_type, state, county)
+
+    if key in catalog:
+        # Already known — don't overwrite admin-set pricing
+        return {"ok": True, "action": "already_exists", "entry": catalog[key]}
+
+    # Auto-learn with default markup rules
+    MARKUP_RULES = {
+        "filing_fee": 1.0,     # Pass-through, no markup
+        "service_fee": 1.0,    # Pass-through
+        "sheriff_fee": 1.0,    # Pass-through
+        "publication_notice": 1.0,
+        "skip_trace": 1.5,     # 50% markup
+        "ai_research_suite": 150.0,  # $0.02 actual → $3.00 charge
+        "ai_research_single": 50.0,
+        "ai_drafting": 100.0,
+        "ai_strategy": 100.0,
+        "ai_form_fill": 75.0,
+    }
+
+    markup = MARKUP_RULES.get(cost_type, 1.0)
+    if markup > 10:
+        # Multiplicative markup (for AI costs)
+        client_charge = round(actual_cost * markup, 2)
+    else:
+        # Percentage markup
+        client_charge = round(actual_cost * markup, 2)
+
+    # For pass-through costs, charge is same as actual
+    if markup == 1.0:
+        client_charge = actual_cost
+
+    catalog[key] = {
+        "cost_type": cost_type,
+        "state": state.upper(),
+        "county": county,
+        "our_cost": actual_cost,
+        "client_charge": client_charge,
+        "recoverable": True,
+        "description": description or f"Auto-learned: {cost_type} in {county}, {state}",
+        "source": "auto_learned",
+        "key": key,
+        "last_updated": datetime.now(timezone.utc).isoformat(),
+        "last_verified": datetime.now(timezone.utc).isoformat(),
+        "update_count": 1,
+    }
+    _save_catalog(catalog)
+
+    return {"ok": True, "action": "auto_learned", "entry": catalog[key]}
+
+
+@automation_router.get("/catalog/stale")
+async def check_stale_entries(days: int = 180):
+    """Find catalog entries that haven't been verified in X days. Watchtower uses this."""
+    catalog = _load_catalog()
+    now = datetime.now(timezone.utc)
+    stale = []
+    for key, entry in catalog.items():
+        last_verified = entry.get("last_verified", "2020-01-01T00:00:00+00:00")
+        try:
+            verified_dt = datetime.fromisoformat(last_verified.replace("Z", "+00:00"))
+            age_days = (now - verified_dt).days
+            if age_days > days:
+                stale.append({**entry, "age_days": age_days})
+        except:
+            stale.append({**entry, "age_days": 999})
+
+    return {"stale_entries": stale, "total": len(stale), "threshold_days": days}
