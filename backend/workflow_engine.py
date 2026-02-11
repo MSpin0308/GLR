@@ -1,0 +1,424 @@
+"""Enforcement Workflow Engine — Step-by-step guided enforcement with timelines,
+form delivery, and deadline management. Each enforcement method has a defined
+sequence of steps with waiting periods and guardrails."""
+
+import os
+import json
+import logging
+from datetime import datetime, timezone, timedelta
+from typing import Optional, List
+from fastapi import APIRouter
+from pydantic import BaseModel
+from enforcement_registry import get_method
+
+logger = logging.getLogger(__name__)
+
+workflow_engine = APIRouter(prefix="/api/glrs/workflow")
+
+WORKFLOWS_DIR = "/root/clawd/vault-data/workflows"
+SOPS_DIR = "/root/clawd/vault-data/sops"
+os.makedirs(WORKFLOWS_DIR, exist_ok=True)
+os.makedirs(SOPS_DIR, exist_ok=True)
+
+# ============================================================
+# WORKFLOW STEP DEFINITIONS PER METHOD + STATE
+# Each step has: action, wait_days, forms_needed, docs_to_generate,
+# who_to_notify, guardrail (what blocks proceeding)
+# ============================================================
+
+WORKFLOW_TEMPLATES = {
+    "wage_garnishment": {
+        "WI": {
+            "name": "Wisconsin Wage Garnishment",
+            "statute": "WI Stat. § 812.01-812.44",
+            "sop_source": "https://www.wicourts.gov/services/public/selfhelp/garnishment.htm",
+            "steps": [
+                {"step": 1, "action": "File Garnishment Complaint with Court",
+                 "description": "File the Earnings Garnishment Complaint, Summons, and Writ (Form GF-100) with the circuit court clerk in the county where the debtor's employer is located.",
+                 "forms_needed": ["GF-100"],
+                 "docs_to_generate": ["cover_sheet"],
+                 "wait_days": 0, "guardrail": None,
+                 "cost_type": "filing_fee", "estimated_cost": 20.00},
+                {"step": 2, "action": "Serve Debtor with Garnishment Notice",
+                 "description": "Serve the debtor with a copy of the garnishment papers. Must be served before or at the same time as the employer.",
+                 "forms_needed": [],
+                 "docs_to_generate": ["debtor_notice_letter", "proof_of_service"],
+                 "wait_days": 0, "guardrail": "step_1_complete",
+                 "cost_type": "service_fee", "estimated_cost": 50.00},
+                {"step": 3, "action": "Wait — Debtor Notice Period",
+                 "description": "Wisconsin requires the debtor to receive notice before the employer begins withholding. Allow time for delivery and debtor response.",
+                 "forms_needed": [], "docs_to_generate": [],
+                 "wait_days": 10, "guardrail": "step_2_complete",
+                 "cost_type": None, "estimated_cost": 0},
+                {"step": 4, "action": "Serve Employer with Writ and Instructions",
+                 "description": "Serve the employer with the Writ of Garnishment, Garnishee Answer form (GF-101), and levy instructions. Serve via sheriff or process server.",
+                 "forms_needed": ["GF-100", "GF-101"],
+                 "docs_to_generate": ["sheriff_levy_instructions", "employer_compliance_letter"],
+                 "wait_days": 0, "guardrail": "step_3_wait_expired",
+                 "cost_type": "service_fee", "estimated_cost": 75.00},
+                {"step": 5, "action": "Wait — Employer Response Period",
+                 "description": "Employer has 20 days to file their Garnishee Answer (GF-101) with the court. Monitor for response.",
+                 "forms_needed": [], "docs_to_generate": [],
+                 "wait_days": 20, "guardrail": "step_4_complete",
+                 "cost_type": None, "estimated_cost": 0},
+                {"step": 6, "action": "Review Employer Response",
+                 "description": "Review the employer's Garnishee Answer. Verify employment status, pay frequency, and deduction amounts. If employer fails to respond, proceed to Motion to Compel.",
+                 "forms_needed": [],
+                 "docs_to_generate": [],
+                 "wait_days": 0, "guardrail": "step_5_wait_expired",
+                 "decision_point": True,
+                 "options": [
+                     {"id": "employer_compliant", "label": "Employer is compliant — begin tracking deductions"},
+                     {"id": "employer_noncompliant", "label": "Employer failed to respond — file Motion to Compel"},
+                     {"id": "debtor_exempt", "label": "Debtor claimed exemption — review exemption worksheet"}
+                 ]},
+                {"step": 7, "action": "Track Garnishment Payments",
+                 "description": "Monitor incoming payments from employer. Wisconsin garnishment continues until judgment is satisfied or 90 days from writ issuance (whichever comes first). Must re-file to continue after 90 days.",
+                 "forms_needed": [], "docs_to_generate": [],
+                 "wait_days": 90, "guardrail": "step_6_decision_made",
+                 "renewal_alert": True,
+                 "renewal_note": "Wisconsin garnishment writs expire 90 days from issuance. Re-file to continue."},
+                {"step": 8, "action": "Re-File Garnishment (If Balance Remaining)",
+                 "description": "If the judgment is not yet satisfied after 90 days, re-file a new garnishment. The system will pre-fill the forms with updated balance information.",
+                 "forms_needed": ["GF-100"],
+                 "docs_to_generate": ["updated_balance_affidavit", "cover_sheet"],
+                 "wait_days": 0, "guardrail": "step_7_renewal_triggered",
+                 "cost_type": "filing_fee", "estimated_cost": 20.00,
+                 "loops_to_step": 1},
+            ]
+        },
+        "MI": {
+            "name": "Michigan Wage Garnishment (Periodic)",
+            "statute": "MCL 600.4011-600.4012",
+            "sop_source": "https://www.courts.michigan.gov/self-help/money-judgments/",
+            "steps": [
+                {"step": 1, "action": "File Request and Writ of Garnishment",
+                 "description": "File Form MC-12 (Request and Writ of Garnishment - Periodic) with the court that entered the judgment.",
+                 "forms_needed": ["MC-12"],
+                 "docs_to_generate": ["cover_sheet"],
+                 "wait_days": 0, "guardrail": None,
+                 "cost_type": "filing_fee", "estimated_cost": 15.00},
+                {"step": 2, "action": "Serve Writ on Garnishee (Employer)",
+                 "description": "Have the writ served on the employer by a process server or sheriff. The employer is the 'garnishee.'",
+                 "forms_needed": ["MC-12", "MC-13"],
+                 "docs_to_generate": ["sheriff_levy_instructions", "employer_compliance_letter"],
+                 "wait_days": 0, "guardrail": "step_1_complete",
+                 "cost_type": "service_fee", "estimated_cost": 50.00},
+                {"step": 3, "action": "Send Debtor Notice",
+                 "description": "Send the debtor a copy of the writ and the Objection/Exemption form (MC-14). Required within 7 days of service on employer.",
+                 "forms_needed": ["MC-14"],
+                 "docs_to_generate": ["debtor_notice_letter"],
+                 "wait_days": 7, "guardrail": "step_2_complete"},
+                {"step": 4, "action": "Wait — Garnishee Disclosure Period",
+                 "description": "Employer has 14 days to file the Garnishee Disclosure (MC-13) with the court.",
+                 "forms_needed": [], "docs_to_generate": [],
+                 "wait_days": 14, "guardrail": "step_3_complete"},
+                {"step": 5, "action": "Review Employer Disclosure and Track Payments",
+                 "description": "Review MC-13 disclosure. Michigan periodic garnishment continues until satisfied (no 90-day limit like WI). Monitor payments.",
+                 "forms_needed": [], "docs_to_generate": [],
+                 "wait_days": 0, "guardrail": "step_4_wait_expired",
+                 "decision_point": True,
+                 "options": [
+                     {"id": "employer_compliant", "label": "Employer compliant — track deductions"},
+                     {"id": "employer_noncompliant", "label": "Employer failed to disclose — file Motion to Compel"},
+                 ]},
+            ]
+        }
+    },
+    "bank_levy": {
+        "WI": {
+            "name": "Wisconsin Bank Levy (Non-Earnings Garnishment)",
+            "statute": "WI Stat. § 816.04",
+            "steps": [
+                {"step": 1, "action": "File Non-Earnings Garnishment with Court",
+                 "forms_needed": ["GF-110"], "docs_to_generate": ["cover_sheet"],
+                 "wait_days": 0, "guardrail": None, "cost_type": "filing_fee", "estimated_cost": 20.00},
+                {"step": 2, "action": "Serve Bank with Garnishment Writ",
+                 "forms_needed": ["GF-110"],
+                 "docs_to_generate": ["bank_levy_notice", "sheriff_levy_instructions"],
+                 "wait_days": 0, "guardrail": "step_1_complete", "cost_type": "service_fee", "estimated_cost": 50.00},
+                {"step": 3, "action": "Serve Debtor with Notice",
+                 "docs_to_generate": ["debtor_notice_letter"], "forms_needed": [],
+                 "wait_days": 0, "guardrail": "step_2_complete"},
+                {"step": 4, "action": "Wait — Bank Freeze Period",
+                 "description": "Bank freezes the account for 20 days. Debtor may claim exemptions during this time.",
+                 "forms_needed": [], "docs_to_generate": [],
+                 "wait_days": 20, "guardrail": "step_3_complete"},
+                {"step": 5, "action": "Collect Frozen Funds",
+                 "description": "If no exemption claimed, bank releases frozen funds to the court. If exemption claimed, file objection if appropriate.",
+                 "forms_needed": [], "docs_to_generate": [],
+                 "wait_days": 0, "guardrail": "step_4_wait_expired",
+                 "decision_point": True,
+                 "options": [
+                     {"id": "funds_released", "label": "Funds released — record payment"},
+                     {"id": "exemption_claimed", "label": "Debtor claimed exemption — review and decide"},
+                     {"id": "insufficient_funds", "label": "Account empty or insufficient — consider repeat levy later"},
+                 ]},
+            ]
+        }
+    },
+    "debtor_examination": {
+        "WI": {
+            "name": "Wisconsin Supplementary Examination",
+            "statute": "WI Stat. § 816.03",
+            "steps": [
+                {"step": 1, "action": "File Motion for Supplementary Examination",
+                 "forms_needed": ["CV-410"], "docs_to_generate": ["cover_sheet"],
+                 "wait_days": 0, "guardrail": None, "cost_type": "filing_fee", "estimated_cost": 20.00},
+                {"step": 2, "action": "Serve Debtor with Order to Appear",
+                 "forms_needed": ["CV-410"], "docs_to_generate": ["debtor_notice_letter", "proof_of_service"],
+                 "wait_days": 0, "guardrail": "step_1_complete", "cost_type": "service_fee", "estimated_cost": 50.00},
+                {"step": 3, "action": "Wait — Notice Period Before Hearing",
+                 "description": "Debtor must have reasonable notice before the hearing date (minimum 10 days).",
+                 "forms_needed": [], "docs_to_generate": [],
+                 "wait_days": 10, "guardrail": "step_2_complete"},
+                {"step": 4, "action": "Prepare Examination Questions",
+                 "description": "Prepare written questions to ask the debtor about assets, income, employment, bank accounts, property, and other resources.",
+                 "forms_needed": [], "docs_to_generate": ["examination_questions"],
+                 "wait_days": 0, "guardrail": "step_3_wait_expired"},
+                {"step": 5, "action": "Attend Hearing / Process Results",
+                 "description": "Attend the supplementary examination hearing. Record debtor's answers. If debtor fails to appear, file motion for bench warrant.",
+                 "forms_needed": [], "docs_to_generate": [],
+                 "wait_days": 0, "guardrail": "step_4_complete",
+                 "decision_point": True,
+                 "options": [
+                     {"id": "assets_found", "label": "Assets identified — proceed with enforcement"},
+                     {"id": "debtor_no_show", "label": "Debtor failed to appear — request bench warrant"},
+                     {"id": "no_assets", "label": "Debtor judgment-proof — place on hold/monitoring"},
+                 ]},
+            ]
+        }
+    }
+}
+
+
+# ============================================================
+# WORKFLOW INSTANCE MANAGEMENT (Per Case)
+# ============================================================
+
+class WorkflowStartRequest(BaseModel):
+    case_id: str
+    method_id: str
+    state: str
+    county: str
+    case_data: dict
+
+
+class StepCompleteRequest(BaseModel):
+    action: str = "complete"  # complete, skip, decision
+    decision_id: Optional[str] = None
+    notes: Optional[str] = None
+    uploaded_file: Optional[str] = None
+
+
+def _get_workflow_path(case_id: str, method_id: str):
+    return os.path.join(WORKFLOWS_DIR, f"CASE-{case_id}", f"{method_id}.json")
+
+
+def _load_workflow(case_id: str, method_id: str):
+    path = _get_workflow_path(case_id, method_id)
+    if os.path.exists(path):
+        with open(path, 'r') as f:
+            return json.load(f)
+    return None
+
+
+def _save_workflow(case_id: str, method_id: str, workflow: dict):
+    path = _get_workflow_path(case_id, method_id)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w') as f:
+        json.dump(workflow, f, indent=2)
+
+
+@workflow_engine.post("/start")
+async def start_workflow(req: WorkflowStartRequest):
+    """Start a new enforcement workflow for a case"""
+    state = req.state.upper()
+    template = WORKFLOW_TEMPLATES.get(req.method_id, {}).get(state)
+    if not template:
+        return {"error": f"No workflow template for {req.method_id} in {state}",
+                "available_states": list(WORKFLOW_TEMPLATES.get(req.method_id, {}).keys())}
+
+    now = datetime.now(timezone.utc)
+    workflow = {
+        "case_id": req.case_id,
+        "method_id": req.method_id,
+        "state": state,
+        "county": req.county,
+        "name": template["name"],
+        "statute": template["statute"],
+        "case_data": req.case_data,
+        "started_at": now.isoformat(),
+        "current_step": 1,
+        "total_steps": len(template["steps"]),
+        "status": "active",
+        "steps": [],
+        "total_estimated_cost": sum(s.get("estimated_cost", 0) for s in template["steps"]),
+    }
+
+    # Initialize all steps
+    for step_def in template["steps"]:
+        workflow["steps"].append({
+            **step_def,
+            "status": "pending" if step_def["step"] > 1 else "ready",
+            "completed_at": None,
+            "wait_expires_at": None,
+            "notes": None,
+            "decision": None,
+        })
+
+    _save_workflow(req.case_id, req.method_id, workflow)
+
+    return {
+        "ok": True,
+        "workflow_id": f"{req.case_id}_{req.method_id}",
+        "name": template["name"],
+        "current_step": workflow["steps"][0],
+        "total_steps": len(template["steps"]),
+        "estimated_cost": workflow["total_estimated_cost"],
+    }
+
+
+@workflow_engine.get("/status/{case_id}/{method_id}")
+async def get_workflow_status(case_id: str, method_id: str):
+    """Get current workflow status and next action"""
+    workflow = _load_workflow(case_id, method_id)
+    if not workflow:
+        return {"error": "Workflow not found"}
+
+    now = datetime.now(timezone.utc)
+
+    # Find current step and check wait expirations
+    current = None
+    next_action = None
+    for step in workflow["steps"]:
+        # Check if a wait period has expired
+        if step["status"] == "waiting" and step.get("wait_expires_at"):
+            expires = datetime.fromisoformat(step["wait_expires_at"].replace("Z", "+00:00"))
+            if now >= expires:
+                step["status"] = "ready"
+                next_step_num = step["step"] + 1
+                for s in workflow["steps"]:
+                    if s["step"] == next_step_num:
+                        s["status"] = "ready"
+
+        if step["status"] in ("ready", "waiting", "action_needed"):
+            current = step
+            break
+
+    _save_workflow(case_id, method_id, workflow)
+
+    return {
+        "case_id": case_id,
+        "method": method_id,
+        "name": workflow["name"],
+        "status": workflow["status"],
+        "current_step": current,
+        "progress": f"{sum(1 for s in workflow['steps'] if s['status'] == 'completed')}/{workflow['total_steps']}",
+        "steps": workflow["steps"],
+    }
+
+
+@workflow_engine.post("/step/{case_id}/{method_id}/{step_num}")
+async def complete_workflow_step(case_id: str, method_id: str, step_num: int, req: StepCompleteRequest):
+    """Mark a workflow step as complete and advance to next step"""
+    workflow = _load_workflow(case_id, method_id)
+    if not workflow:
+        return {"error": "Workflow not found"}
+
+    now = datetime.now(timezone.utc)
+    step = None
+    for s in workflow["steps"]:
+        if s["step"] == step_num:
+            step = s
+            break
+
+    if not step:
+        return {"error": f"Step {step_num} not found"}
+
+    if step["status"] not in ("ready", "action_needed"):
+        return {"error": f"Step {step_num} is {step['status']}, cannot complete"}
+
+    # Complete this step
+    step["status"] = "completed"
+    step["completed_at"] = now.isoformat()
+    step["notes"] = req.notes
+    if req.decision_id:
+        step["decision"] = req.decision_id
+
+    # Advance to next step
+    next_step_num = step_num + 1
+
+    # Handle loops (e.g., re-filing)
+    if step.get("loops_to_step") and req.action == "complete":
+        next_step_num = step["loops_to_step"]
+
+    for s in workflow["steps"]:
+        if s["step"] == next_step_num:
+            if s.get("wait_days", 0) > 0 and step.get("wait_days", 0) > 0:
+                # This is a waiting step — set the expiration
+                s["status"] = "waiting"
+                s["wait_expires_at"] = (now + timedelta(days=step["wait_days"])).isoformat()
+            else:
+                s["status"] = "ready"
+
+    workflow["current_step"] = next_step_num
+
+    # Check if workflow is complete
+    all_complete = all(s["status"] == "completed" for s in workflow["steps"])
+    if all_complete:
+        workflow["status"] = "completed"
+        workflow["completed_at"] = now.isoformat()
+
+    _save_workflow(case_id, method_id, workflow)
+
+    return {
+        "ok": True,
+        "step_completed": step_num,
+        "next_step": next_step_num if not all_complete else None,
+        "workflow_status": workflow["status"],
+    }
+
+
+@workflow_engine.get("/active")
+async def list_active_workflows():
+    """List all active enforcement workflows across cases"""
+    active = []
+    if os.path.exists(WORKFLOWS_DIR):
+        for case_dir in os.listdir(WORKFLOWS_DIR):
+            case_path = os.path.join(WORKFLOWS_DIR, case_dir)
+            if os.path.isdir(case_path):
+                for wf_file in os.listdir(case_path):
+                    if wf_file.endswith('.json'):
+                        with open(os.path.join(case_path, wf_file)) as f:
+                            wf = json.load(f)
+                        if wf.get("status") == "active":
+                            current = None
+                            for s in wf["steps"]:
+                                if s["status"] in ("ready", "waiting"):
+                                    current = s
+                                    break
+                            active.append({
+                                "case_id": wf["case_id"],
+                                "method": wf["method_id"],
+                                "name": wf["name"],
+                                "current_step": current,
+                                "progress": f"{sum(1 for s in wf['steps'] if s['status'] == 'completed')}/{wf['total_steps']}",
+                            })
+    return {"active_workflows": active, "total": len(active)}
+
+
+@workflow_engine.get("/templates")
+async def list_workflow_templates():
+    """List all available workflow templates by method + state"""
+    result = {}
+    for method_id, states in WORKFLOW_TEMPLATES.items():
+        result[method_id] = {}
+        for state, template in states.items():
+            result[method_id][state] = {
+                "name": template["name"],
+                "statute": template["statute"],
+                "steps": len(template["steps"]),
+                "sop_source": template.get("sop_source", ""),
+            }
+    return {"templates": result}
