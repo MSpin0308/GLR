@@ -285,3 +285,96 @@ async def generate_enforcement_package(req: EnforcementPackageRequest):
         json.dump(costs[-1000:], f, indent=2)
 
     return package
+
+
+# ============================================================
+# County Knowledge Base — Auto-accumulates contacts and info
+# ============================================================
+
+COUNTY_KB_FILE = "/root/clawd/vault-data/county-knowledge-base.json"
+
+
+def _load_county_kb():
+    if not os.path.exists(COUNTY_KB_FILE):
+        return {}
+    with open(COUNTY_KB_FILE, 'r') as f:
+        return json.load(f)
+
+
+def _save_county_kb(kb):
+    os.makedirs(os.path.dirname(COUNTY_KB_FILE), exist_ok=True)
+    with open(COUNTY_KB_FILE, 'w') as f:
+        json.dump(kb, f, indent=2)
+
+
+@enforcement_pipeline.get("/county-info/{state}/{county}")
+async def get_county_info(state: str, county: str):
+    """Get accumulated knowledge for a county"""
+    kb = _load_county_kb()
+    key = f"{state.upper()}_{county}"
+    info = kb.get(key, {})
+    if not info:
+        # Auto-populate by asking Research agent
+        prompt = f"""Find the following public information for {county} County, {state}:
+1. Clerk of Court name and phone number
+2. Sheriff's department phone and fax
+3. Court address (main courthouse)
+4. Filing hours
+5. E-filing URL (if available)
+6. Process server notes
+
+Output as JSON with keys: clerk_phone, clerk_name, sheriff_phone, sheriff_fax,
+court_address, filing_hours, efiling_url, process_server_notes."""
+
+        result = await _call_agent(prompt, "research", timeout=30)
+        info = {
+            "state": state.upper(), "county": county,
+            "data": result, "source": "research_agent",
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "verified": False
+        }
+        kb[key] = info
+        _save_county_kb(kb)
+
+    return info
+
+
+@enforcement_pipeline.post("/county-info/{state}/{county}")
+async def update_county_info(state: str, county: str, updates: dict):
+    """Manually update or verify county knowledge"""
+    kb = _load_county_kb()
+    key = f"{state.upper()}_{county}"
+    existing = kb.get(key, {"state": state.upper(), "county": county})
+    existing.update(updates)
+    existing["updated_at"] = datetime.now(timezone.utc).isoformat()
+    kb[key] = existing
+    _save_county_kb(kb)
+    return {"ok": True, "county": key}
+
+
+@enforcement_pipeline.get("/deadline-tracker/{case_id}")
+async def get_enforcement_deadlines(case_id: str):
+    """Get enforcement action deadlines for a case"""
+    case_dir = os.path.join(CASES_ROOT, f"CASE-{case_id}", "05_enforcement", "packages")
+    deadlines = []
+
+    if os.path.exists(case_dir):
+        for f in os.listdir(case_dir):
+            if f.endswith('.json'):
+                with open(os.path.join(case_dir, f), 'r') as fh:
+                    pkg = json.load(fh)
+                method = get_method(pkg.get("method", ""))
+                if method:
+                    state_info = method.get("states", {}).get(pkg.get("state", ""), {})
+                    if state_info.get("renewal_required"):
+                        deadlines.append({
+                            "case_id": case_id,
+                            "method": pkg.get("method"),
+                            "method_name": pkg.get("method_name"),
+                            "type": "renewal",
+                            "interval_days": state_info.get("renewal_period_days"),
+                            "generated_at": pkg.get("generated_at"),
+                            "note": f"Must re-file every {state_info.get('renewal_period_days')} days"
+                        })
+
+    return {"case_id": case_id, "deadlines": deadlines}
