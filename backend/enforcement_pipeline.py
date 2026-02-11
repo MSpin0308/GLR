@@ -378,3 +378,88 @@ async def get_enforcement_deadlines(case_id: str):
                         })
 
     return {"case_id": case_id, "deadlines": deadlines}
+
+
+# ============================================================
+# Form Upload + Auto-Fill Cache
+# ============================================================
+
+from fastapi import UploadFile, File
+
+BLANK_FORMS_DIR = "/root/clawd/vault-data/forms-library/_blank_forms"
+os.makedirs(BLANK_FORMS_DIR, exist_ok=True)
+
+
+@enforcement_pipeline.post("/forms/upload-blank")
+async def upload_blank_form(state: str, method_id: str, form_id: str, file: UploadFile = File(...)):
+    """Upload a blank court form PDF. The system stores it and auto-fills for all future cases."""
+    form_dir = os.path.join(BLANK_FORMS_DIR, state.upper(), method_id)
+    os.makedirs(form_dir, exist_ok=True)
+
+    file_path = os.path.join(form_dir, f"{form_id}.pdf")
+    content = await file.read()
+    with open(file_path, 'wb') as f:
+        f.write(content)
+
+    # Analyze form fields
+    from pdf_engine import get_pdf_form_fields
+    fields = get_pdf_form_fields(file_path)
+    field_names = [f.get("FieldName", "") for f in fields]
+
+    # Save metadata
+    meta = {
+        "state": state.upper(), "method_id": method_id, "form_id": form_id,
+        "file_name": file.filename, "file_size": len(content),
+        "fillable": len(fields) > 0, "field_count": len(fields),
+        "field_names": field_names,
+        "uploaded_at": datetime.now(timezone.utc).isoformat()
+    }
+    with open(os.path.join(form_dir, f"{form_id}_meta.json"), 'w') as f:
+        json.dump(meta, f, indent=2)
+
+    return {
+        "ok": True,
+        "message": f"Form {form_id} uploaded for {state}/{method_id}",
+        "fillable": len(fields) > 0,
+        "fields_found": len(fields),
+        "field_names": field_names[:20],
+        "note": "This form will be auto-filled for all future cases in this state."
+    }
+
+
+@enforcement_pipeline.get("/forms/available")
+async def list_available_forms():
+    """List all blank forms that have been uploaded and are ready for auto-fill"""
+    forms = []
+    if os.path.exists(BLANK_FORMS_DIR):
+        for state in os.listdir(BLANK_FORMS_DIR):
+            state_dir = os.path.join(BLANK_FORMS_DIR, state)
+            if os.path.isdir(state_dir):
+                for method in os.listdir(state_dir):
+                    method_dir = os.path.join(state_dir, method)
+                    if os.path.isdir(method_dir):
+                        for f in os.listdir(method_dir):
+                            if f.endswith('_meta.json'):
+                                with open(os.path.join(method_dir, f)) as fh:
+                                    meta = json.load(fh)
+                                    forms.append(meta)
+    return {"forms": forms, "total": len(forms)}
+
+
+@enforcement_pipeline.get("/forms/needed")
+async def list_forms_needed():
+    """List all court forms that are defined but not yet uploaded"""
+    from pdf_engine import STATE_FORM_REGISTRY
+    needed = []
+    for state, methods in STATE_FORM_REGISTRY.items():
+        for method_id, form_list in methods.items():
+            for form in form_list:
+                form_path = os.path.join(BLANK_FORMS_DIR, state, method_id, f"{form['form_id']}.pdf")
+                if not os.path.exists(form_path):
+                    needed.append({
+                        "state": state, "method_id": method_id,
+                        "form_id": form["form_id"], "form_name": form["name"],
+                        "download_url": form["url"],
+                        "note": form.get("note", "Download from court website and upload here")
+                    })
+    return {"needed": needed, "total": len(needed)}
