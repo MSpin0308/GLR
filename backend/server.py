@@ -47,6 +47,7 @@ from watchdog_api import watchdog_router, watchdog_background_loop
 from agent_bridge_api import bridge_router
 from automation_api import automation_router
 from court_tools import court_tools_router
+from enforcement_pipeline import enforcement_pipeline as enforcement_pipeline_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -1190,6 +1191,7 @@ app.include_router(watchdog_router)
 app.include_router(bridge_router)
 app.include_router(automation_router)
 app.include_router(court_tools_router)
+app.include_router(enforcement_pipeline_router)
 
 app.add_middleware(
     CORSMiddleware,
