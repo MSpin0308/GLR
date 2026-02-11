@@ -1,0 +1,237 @@
+"""Enforcement Document Pipeline — Fetches court forms, fills them, generates supplementary docs.
+This is the core engine that turns a case + enforcement method into a ready-to-file document package."""
+
+import os
+import json
+import asyncio
+import httpx
+import logging
+from datetime import datetime, timezone
+from typing import Optional
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+from enforcement_registry import get_method, get_required_documents, get_available_methods_for_state, get_methods_by_category, ENFORCEMENT_CATEGORIES
+
+logger = logging.getLogger(__name__)
+
+enforcement_pipeline = APIRouter(prefix="/api/glrs/enforcement")
+
+FORMS_CACHE = "/root/clawd/vault-data/forms-library"
+CASES_ROOT = "/root/clawd/vault-data/cases"
+CLAWDBOT_WRAPPER = "/root/run_clawdbot.sh"
+
+
+class EnforcementPackageRequest(BaseModel):
+    case_id: str
+    method_id: str  # e.g., "wage_garnishment"
+    state: str
+    county: str
+    case_data: dict  # debtor info, employer info, judgment details, etc.
+
+
+async def _call_agent(message: str, agent: str, timeout: int = 45):
+    cmd = [CLAWDBOT_WRAPPER, "agent", "--message", message, "--agent", agent, "--thinking", "off", "--json"]
+    try:
+        process = await asyncio.create_subprocess_exec(
+            *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+            env={**os.environ, "NO_COLOR": "1"})
+        stdout, _ = await asyncio.wait_for(process.communicate(), timeout=timeout)
+        text = stdout.decode('utf-8', errors='ignore').strip()
+        start = text.find('{')
+        end = text.rfind('}') + 1
+        if start >= 0:
+            result = json.loads(text[start:end])
+            payloads = result.get("payloads", [])
+            if payloads:
+                return "\n".join(p.get("text", "") for p in payloads if p.get("text"))
+        return text if not text.startswith('{') else ""
+    except:
+        return ""
+
+
+async def _fetch_court_form_urls(state: str, county: str, method_id: str):
+    """Use CourtOps to find the official court form URLs"""
+    cache_dir = os.path.join(FORMS_CACHE, state, county, method_id)
+    cache_file = os.path.join(cache_dir, "index.json")
+
+    # Check cache first
+    if os.path.exists(cache_file):
+        with open(cache_file, 'r') as f:
+            cached = json.load(f)
+        age_days = (datetime.now(timezone.utc) - datetime.fromisoformat(
+            cached.get("cached_at", "2020-01-01T00:00:00+00:00").replace("Z", "+00:00")
+        )).days
+        if age_days < 90:
+            return {"cached": True, **cached}
+
+    # Cache miss — ask CourtOps
+    method = get_method(method_id)
+    method_name = method["name"] if method else method_id
+
+    prompt = f"""Find ALL official court forms required for '{method_name}' in {county} County, {state}.
+
+Search the official state court website and county court website.
+For each form found, provide:
+- form_name
+- form_number (if any)
+- source_url (direct link to PDF or form page)
+- source_type: "official" or "secondary"
+- purpose: what this form is for
+- filing_location: where to file this form
+
+Also list the requirements checklist:
+- What information must be filled in
+- Filing fees (if known)
+- Service requirements
+- Timing/deadline rules
+
+Output as JSON."""
+
+    result = await _call_agent(prompt, "courtops", timeout=45)
+
+    # Cache result
+    os.makedirs(cache_dir, exist_ok=True)
+    cache_data = {
+        "state": state, "county": county, "method": method_id,
+        "method_name": method_name, "forms_data": result,
+        "cached_at": datetime.now(timezone.utc).isoformat()
+    }
+    with open(cache_file, 'w') as f:
+        json.dump(cache_data, f, indent=2)
+
+    return {"cached": False, **cache_data}
+
+
+async def _generate_supplementary_doc(doc_type: str, case_data: dict, state: str, county: str, method_name: str):
+    """Use DocForge to generate a supplementary document"""
+    fields = "\n".join(f"- {k}: {v}" for k, v in case_data.items() if v)
+
+    prompt = f"""Generate a {doc_type} for {method_name} in {county} County, {state}.
+
+Case data:
+{fields}
+
+Requirements:
+1. Follow {state} pleading format
+2. Include all required statutory citations
+3. Use [PLACEHOLDER] for missing fields
+4. Mark as DRAFT
+5. Include signature lines where required
+
+Generate the complete document text."""
+
+    return await _call_agent(prompt, "docforge", timeout=45)
+
+
+# ============================================================
+# API ENDPOINTS
+# ============================================================
+
+@enforcement_pipeline.get("/methods")
+async def list_enforcement_methods(state: Optional[str] = None):
+    """List all enforcement methods, optionally filtered by state availability"""
+    if state:
+        methods = get_available_methods_for_state(state.upper())
+    else:
+        methods = get_methods_by_category()
+    return {"methods": methods, "categories": ENFORCEMENT_CATEGORIES}
+
+
+@enforcement_pipeline.get("/methods/{method_id}")
+async def get_enforcement_method(method_id: str):
+    """Get details for a specific enforcement method"""
+    method = get_method(method_id)
+    if not method:
+        raise HTTPException(status_code=404, detail=f"Method '{method_id}' not found")
+    return method
+
+
+@enforcement_pipeline.get("/methods/{method_id}/documents")
+async def get_required_documents_for_method(method_id: str, state: str):
+    """Get list of required documents for a specific method + state"""
+    docs = get_required_documents(method_id, state.upper())
+    method = get_method(method_id)
+    return {
+        "method": method_id,
+        "method_name": method["name"] if method else method_id,
+        "state": state.upper(),
+        "documents_required": docs,
+        "total": len(docs)
+    }
+
+
+@enforcement_pipeline.post("/generate-package")
+async def generate_enforcement_package(req: EnforcementPackageRequest):
+    """Generate the full document package for an enforcement action.
+    This is the main pipeline: court forms + supplementary docs + case data fill."""
+
+    method = get_method(req.method_id)
+    if not method:
+        raise HTTPException(status_code=404, detail=f"Method '{req.method_id}' not found")
+
+    state = req.state.upper()
+    package = {
+        "case_id": req.case_id,
+        "method": req.method_id,
+        "method_name": method["name"],
+        "state": state,
+        "county": req.county,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "documents": [],
+        "status": "generating"
+    }
+
+    # Step 1: Fetch court forms (if required)
+    if method["requires_court_forms"]:
+        forms_result = await _fetch_court_form_urls(state, req.county, req.method_id)
+        package["documents"].append({
+            "type": "court_forms",
+            "source": "court_website",
+            "cached": forms_result.get("cached", False),
+            "data": forms_result.get("forms_data", ""),
+            "status": "fetched"
+        })
+
+    # Step 2: Generate supplementary documents
+    for doc_type in method.get("supplementary_docs", []):
+        doc_content = await _generate_supplementary_doc(
+            doc_type, req.case_data, state, req.county, method["name"]
+        )
+        package["documents"].append({
+            "type": doc_type,
+            "source": "docforge",
+            "content": doc_content[:3000],
+            "status": "draft"
+        })
+
+    # Step 3: Save package to case folder
+    case_dir = os.path.join(CASES_ROOT, f"CASE-{req.case_id}", "05_enforcement", "packages")
+    os.makedirs(case_dir, exist_ok=True)
+    date_str = datetime.now().strftime('%Y%m%d_%H%M%S')
+    package_file = os.path.join(case_dir, f"{req.method_id}_{date_str}.json")
+    with open(package_file, 'w') as f:
+        json.dump(package, f, indent=2)
+
+    package["status"] = "complete"
+    package["package_file"] = package_file
+    package["total_documents"] = len(package["documents"])
+
+    # Step 4: Log cost
+    cost_file = os.path.expanduser("~/.clawdbot/case_costs.json")
+    costs = []
+    if os.path.exists(cost_file):
+        with open(cost_file, 'r') as f:
+            costs = json.load(f)
+    costs.append({
+        "case_id": req.case_id,
+        "cost_type": "ai_drafting",
+        "amount": 2.00 + (1.00 * len(method.get("supplementary_docs", []))),
+        "recoverable": True,
+        "vendor": "internal_ai",
+        "description": f"Enforcement package: {method['name']} ({len(package['documents'])} docs)",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    with open(cost_file, 'w') as f:
+        json.dump(costs[-1000:], f, indent=2)
+
+    return package
