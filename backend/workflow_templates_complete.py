@@ -268,3 +268,84 @@ CONTEMPT_TEMPLATE = {
         {"step": 4, "action": "Contempt Hearing", "forms_needed": [], "docs_to_generate": [], "wait_days": 0, "guardrail": "step_3_wait_expired", "decision_point": True, "options": [{"id": "found_contempt", "label": "Found in contempt — sanctions/jail"}, {"id": "purged", "label": "Debtor complied — contempt purged"}, {"id": "no_show", "label": "No-show — bench warrant"}]},
     ]
 }
+
+# Generic subpoena template (works for all subpoena types)
+SUBPOENA_TEMPLATE = {
+    "name": "Subpoena Process",
+    "steps": [
+        {"step": 1, "action": "Prepare Subpoena", "forms_needed": ["Subpoena"], "docs_to_generate": ["cover_letter"], "wait_days": 0, "guardrail": None, "cost_type": "filing_fee", "estimated_cost": 15.00},
+        {"step": 2, "action": "Serve Subpoena on Target", "forms_needed": [], "docs_to_generate": ["proof_of_service"], "wait_days": 0, "guardrail": "step_1_complete", "cost_type": "service_fee", "estimated_cost": 50.00},
+        {"step": 3, "action": "Wait — Compliance Period (14-30 days)", "forms_needed": [], "docs_to_generate": [], "wait_days": 21, "guardrail": "step_2_complete"},
+        {"step": 4, "action": "Review Response / Enforce", "forms_needed": [], "docs_to_generate": [], "wait_days": 0, "guardrail": "step_3_wait_expired", "decision_point": True,
+         "options": [{"id": "complied", "label": "Documents received"}, {"id": "noncompliant", "label": "Non-compliant — motion to compel"}, {"id": "partial", "label": "Partial response — follow up"}]},
+    ]
+}
+
+# Property seizure via writ (generic for all property types)
+PROPERTY_SEIZURE_TEMPLATE = {
+    "name": "Property Seizure via Writ of Execution",
+    "steps": [
+        {"step": 1, "action": "File Writ of Execution", "forms_needed": ["Writ_Execution"], "docs_to_generate": ["cover_sheet"], "wait_days": 0, "guardrail": None, "cost_type": "filing_fee", "estimated_cost": 25.00},
+        {"step": 2, "action": "Deliver Writ + Property Description to Sheriff", "forms_needed": [], "docs_to_generate": ["sheriff_levy_instructions", "property_description"], "wait_days": 0, "guardrail": "step_1_complete", "cost_type": "service_fee", "estimated_cost": 100.00},
+        {"step": 3, "action": "Sheriff Attempts Seizure", "forms_needed": [], "docs_to_generate": [], "wait_days": 30, "guardrail": "step_2_complete"},
+        {"step": 4, "action": "Review Results", "forms_needed": [], "docs_to_generate": [], "wait_days": 0, "guardrail": "step_3_wait_expired", "decision_point": True,
+         "options": [{"id": "seized", "label": "Property seized — schedule sale"}, {"id": "exempt", "label": "Debtor claimed exemption"}, {"id": "not_found", "label": "Property not found"}]},
+        {"step": 5, "action": "Sheriff's Sale (if property seized)", "forms_needed": [], "docs_to_generate": ["notice_of_sale", "publication_notice"], "wait_days": 21, "guardrail": "step_4_decision_made", "cost_type": "filing_fee", "estimated_cost": 50.00},
+    ]
+}
+
+# UCC Filing
+UCC_FILING_TEMPLATE = {
+    "name": "UCC-1 Filing Against Business Assets",
+    "steps": [
+        {"step": 1, "action": "Prepare UCC-1 Financing Statement", "forms_needed": ["UCC1"], "docs_to_generate": ["cover_letter"], "wait_days": 0, "guardrail": None, "cost_type": "filing_fee", "estimated_cost": 20.00},
+        {"step": 2, "action": "File with Secretary of State", "forms_needed": [], "docs_to_generate": [], "wait_days": 0, "guardrail": "step_1_complete"},
+        {"step": 3, "action": "Confirm Filing — Lien Effective", "forms_needed": [], "docs_to_generate": [], "wait_days": 5, "guardrail": "step_2_complete"},
+    ]
+}
+
+# Charging Order
+CHARGING_ORDER_TEMPLATE = {
+    "name": "Charging Order (LLC/Partnership Interest)",
+    "steps": [
+        {"step": 1, "action": "File Motion for Charging Order", "forms_needed": [], "docs_to_generate": ["motion_for_charging_order", "proposed_order", "cover_sheet"], "wait_days": 0, "guardrail": None, "cost_type": "filing_fee", "estimated_cost": 25.00},
+        {"step": 2, "action": "Serve LLC/Partnership + Debtor", "forms_needed": [], "docs_to_generate": ["proof_of_service"], "wait_days": 0, "guardrail": "step_1_complete", "cost_type": "service_fee", "estimated_cost": 75.00},
+        {"step": 3, "action": "Wait — Response Period", "forms_needed": [], "docs_to_generate": [], "wait_days": 21, "guardrail": "step_2_complete"},
+        {"step": 4, "action": "Hearing on Charging Order", "forms_needed": [], "docs_to_generate": [], "wait_days": 0, "guardrail": "step_3_wait_expired", "decision_point": True,
+         "options": [{"id": "granted", "label": "Charging order granted"}, {"id": "denied", "label": "Denied"}, {"id": "modified", "label": "Modified terms"}]},
+    ]
+}
+
+# Till Tap / Keeper Levy
+TILL_TAP_TEMPLATE = {
+    "name": "Till Tap / On-Site Cash Seizure",
+    "steps": [
+        {"step": 1, "action": "File Writ of Execution", "forms_needed": ["Writ_Execution"], "docs_to_generate": ["cover_sheet"], "wait_days": 0, "guardrail": None, "cost_type": "filing_fee", "estimated_cost": 25.00},
+        {"step": 2, "action": "Arrange Sheriff Till Tap", "description": "Sheriff enters business during operating hours and seizes cash from register.", "forms_needed": [], "docs_to_generate": ["sheriff_levy_instructions"], "wait_days": 0, "guardrail": "step_1_complete", "cost_type": "service_fee", "estimated_cost": 150.00},
+        {"step": 3, "action": "Sheriff Conducts Till Tap", "forms_needed": [], "docs_to_generate": [], "wait_days": 1, "guardrail": "step_2_complete"},
+        {"step": 4, "action": "Record Collected Amount", "forms_needed": [], "docs_to_generate": [], "wait_days": 0, "guardrail": "step_3_wait_expired"},
+    ]
+}
+
+KEEPER_LEVY_TEMPLATE = {
+    "name": "Keeper Levy (Extended On-Site Revenue Capture)",
+    "steps": [
+        {"step": 1, "action": "File Writ of Execution + Keeper Order Request", "forms_needed": ["Writ_Execution"], "docs_to_generate": ["keeper_order_motion", "cover_sheet"], "wait_days": 0, "guardrail": None, "cost_type": "filing_fee", "estimated_cost": 25.00},
+        {"step": 2, "action": "Obtain Keeper Order from Court", "forms_needed": [], "docs_to_generate": [], "wait_days": 0, "guardrail": "step_1_complete"},
+        {"step": 3, "action": "Sheriff Places Keeper at Business", "description": "Sheriff or appointed keeper remains on premises collecting revenue for specified period.", "forms_needed": [], "docs_to_generate": ["sheriff_levy_instructions"], "wait_days": 0, "guardrail": "step_2_complete", "cost_type": "service_fee", "estimated_cost": 500.00},
+        {"step": 4, "action": "Keeper Period (typically 1-5 days)", "forms_needed": [], "docs_to_generate": [], "wait_days": 5, "guardrail": "step_3_complete"},
+        {"step": 5, "action": "Record Total Collected", "forms_needed": [], "docs_to_generate": [], "wait_days": 0, "guardrail": "step_4_wait_expired"},
+    ]
+}
+
+# Settlement / Compliance negotiation
+SETTLEMENT_TEMPLATE = {
+    "name": "Settlement / Compliance Negotiation",
+    "steps": [
+        {"step": 1, "action": "Send Settlement/Payment Plan Offer", "forms_needed": [], "docs_to_generate": ["settlement_offer_letter"], "wait_days": 0, "guardrail": None},
+        {"step": 2, "action": "Wait — Response Period (14 days)", "forms_needed": [], "docs_to_generate": [], "wait_days": 14, "guardrail": "step_1_complete"},
+        {"step": 3, "action": "Review Response", "forms_needed": [], "docs_to_generate": [], "wait_days": 0, "guardrail": "step_2_wait_expired", "decision_point": True,
+         "options": [{"id": "accepted", "label": "Debtor accepted terms"}, {"id": "counter", "label": "Counter-offer received"}, {"id": "no_response", "label": "No response — escalate enforcement"}]},
+        {"step": 4, "action": "Execute Agreement (if accepted)", "forms_needed": [], "docs_to_generate": ["compliance_agreement", "payment_plan"], "wait_days": 0, "guardrail": "step_3_decision_made"},
+    ]
+}
