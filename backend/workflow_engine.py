@@ -512,7 +512,7 @@ async def list_workflow_templates():
         for state, template in states.items():
             result[method_id][state] = {
                 "name": template["name"],
-                "statute": template["statute"],
+                "statute": template.get("statute", ""),
                 "steps": len(template["steps"]),
                 "sop_source": template.get("sop_source", ""),
             }
