@@ -519,3 +519,23 @@ async def get_verification(lead_id: str):
         all_v = json.load(f)
     matches = [v for v in all_v if v.get("lead_id") == lead_id]
     return {"lead_id": lead_id, "verifications": matches}
+
+
+# ============================================================
+# ENFORCEMENT READINESS SCORING
+# ============================================================
+
+from debtor_data_model import get_enforcement_readiness, DEBTOR_DATA_FIELDS, CATEGORIES
+
+
+@automation_router.get("/debtor-model")
+async def get_debtor_data_model():
+    """Get the full debtor data model with field definitions"""
+    return {"fields": DEBTOR_DATA_FIELDS, "categories": CATEGORIES, "total_fields": len(DEBTOR_DATA_FIELDS)}
+
+
+@automation_router.post("/enforcement-readiness")
+async def calculate_enforcement_readiness(known_fields: dict):
+    """Calculate enforcement readiness based on known debtor data.
+    Pass a dict of field_id: value (truthy = known, falsy = unknown)"""
+    return get_enforcement_readiness(known_fields)
