@@ -539,3 +539,82 @@ async def calculate_enforcement_readiness(known_fields: dict):
     """Calculate enforcement readiness based on known debtor data.
     Pass a dict of field_id: value (truthy = known, falsy = unknown)"""
     return get_enforcement_readiness(known_fields)
+
+
+# ============================================================
+# PARTNER COMMISSION TRACKING
+# ============================================================
+
+PARTNER_COMMISSIONS_FILE = os.path.expanduser("~/.clawdbot/partner_commissions.json")
+
+
+def _load_partner_commissions():
+    if not os.path.exists(PARTNER_COMMISSIONS_FILE):
+        return []
+    with open(PARTNER_COMMISSIONS_FILE, 'r') as f:
+        return json.load(f)
+
+
+def _save_partner_commissions(data):
+    os.makedirs(os.path.dirname(PARTNER_COMMISSIONS_FILE), exist_ok=True)
+    with open(PARTNER_COMMISSIONS_FILE, 'w') as f:
+        json.dump(data[-500:], f, indent=2)
+
+
+class PartnerCommissionEntry(BaseModel):
+    case_id: str
+    partner_id: str
+    partner_name: str
+    payment_id: str
+    payment_amount: float
+    commission_rate: float  # percentage, e.g., 10.0 for 10%
+    commission_amount: float
+    status: str = "pending"  # pending, approved, paid
+    notes: Optional[str] = None
+
+
+@automation_router.post("/partner-commissions")
+async def record_partner_commission(entry: PartnerCommissionEntry):
+    """Record a partner commission on a referred case payment"""
+    data = _load_partner_commissions()
+    record = {
+        "id": f"pc_{int(datetime.now().timestamp() * 1000)}",
+        **entry.model_dump(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    data.append(record)
+    _save_partner_commissions(data)
+    return {"ok": True, "commission": record}
+
+
+@automation_router.get("/partner-commissions")
+async def get_partner_commissions(partner_id: Optional[str] = None, status: Optional[str] = None):
+    """Get partner commissions, optionally filtered"""
+    data = _load_partner_commissions()
+    if partner_id:
+        data = [d for d in data if d.get("partner_id") == partner_id]
+    if status:
+        data = [d for d in data if d.get("status") == status]
+
+    total_pending = sum(d.get("commission_amount", 0) for d in data if d.get("status") == "pending")
+    total_paid = sum(d.get("commission_amount", 0) for d in data if d.get("status") == "paid")
+
+    return {
+        "commissions": data,
+        "total_pending": round(total_pending, 2),
+        "total_paid": round(total_paid, 2),
+        "count": len(data)
+    }
+
+
+@automation_router.put("/partner-commissions/{commission_id}")
+async def update_partner_commission(commission_id: str, status: str):
+    """Update commission status (approve, pay, etc.)"""
+    data = _load_partner_commissions()
+    for d in data:
+        if d.get("id") == commission_id:
+            d["status"] = status
+            d["updated_at"] = datetime.now(timezone.utc).isoformat()
+            _save_partner_commissions(data)
+            return {"ok": True, "commission": d}
+    return {"error": "Commission not found"}
