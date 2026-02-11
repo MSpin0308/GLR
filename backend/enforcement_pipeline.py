@@ -182,16 +182,65 @@ async def generate_enforcement_package(req: EnforcementPackageRequest):
         "status": "generating"
     }
 
-    # Step 1: Fetch court forms (if required)
+    # Step 1: Fetch and fill court forms
     if method["requires_court_forms"]:
-        forms_result = await _fetch_court_form_urls(state, req.county, req.method_id)
-        package["documents"].append({
-            "type": "court_forms",
-            "source": "court_website",
-            "cached": forms_result.get("cached", False),
-            "data": forms_result.get("forms_data", ""),
-            "status": "fetched"
-        })
+        known_forms = get_court_forms_for_method(state, req.method_id)
+
+        if known_forms:
+            for form_info in known_forms:
+                form_doc = {
+                    "type": "court_form",
+                    "form_id": form_info["form_id"],
+                    "form_name": form_info["name"],
+                    "source": "court_website",
+                    "source_url": form_info["url"],
+                    "status": "pending"
+                }
+
+                # Download the PDF
+                pdf_path = await download_pdf(form_info["url"], state, form_info["form_id"])
+                if pdf_path:
+                    form_doc["pdf_cached"] = True
+                    form_doc["pdf_path"] = pdf_path
+
+                    # Try to fill the form
+                    fields = get_pdf_form_fields(pdf_path)
+                    if fields:
+                        field_data = map_case_data_to_form_fields(req.case_data, fields)
+                        if field_data:
+                            filled_dir = os.path.join(CASES_ROOT, f"CASE-{req.case_id}", "05_enforcement", "filled_forms")
+                            os.makedirs(filled_dir, exist_ok=True)
+                            filled_path = os.path.join(filled_dir, f"{form_info['form_id']}_filled.pdf")
+                            success = fill_pdf_form(pdf_path, field_data, filled_path)
+                            if success:
+                                form_doc["filled_pdf"] = filled_path
+                                form_doc["fields_filled"] = len(field_data)
+                                form_doc["status"] = "filled"
+                            else:
+                                form_doc["status"] = "downloaded_unfilled"
+                                form_doc["note"] = "PDF downloaded but auto-fill failed. Manual fill needed."
+                        else:
+                            form_doc["status"] = "downloaded_unfilled"
+                            form_doc["note"] = "No matching form fields found. Manual fill needed."
+                    else:
+                        form_doc["status"] = "downloaded_no_fields"
+                        form_doc["note"] = "PDF is not a fillable form. May need to print and hand-fill."
+                else:
+                    form_doc["status"] = "fetch_failed"
+                    form_doc["note"] = f"Could not download from {form_info['url']}. Download manually."
+
+                package["documents"].append(form_doc)
+        else:
+            # No known forms — ask CourtOps to find them
+            forms_result = await _fetch_court_form_urls(state, req.county, req.method_id)
+            package["documents"].append({
+                "type": "court_forms_lookup",
+                "source": "courtops",
+                "cached": forms_result.get("cached", False),
+                "data": forms_result.get("forms_data", ""),
+                "status": "urls_found",
+                "note": "Court forms found by CourtOps — URLs provided for manual download"
+            })
 
     # Step 2: Generate supplementary documents
     for doc_type in method.get("supplementary_docs", []):
