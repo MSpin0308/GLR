@@ -618,3 +618,66 @@ async def update_partner_commission(commission_id: str, status: str):
             _save_partner_commissions(data)
             return {"ok": True, "commission": d}
     return {"error": "Commission not found"}
+
+
+# ============================================================
+# COST CATALOG INTEGRATION
+# ============================================================
+
+@automation_router.get("/cost-lookup/{cost_type}")
+async def lookup_cost(cost_type: str, state: Optional[str] = None, county: Optional[str] = None):
+    """Look up the actual cost for an action from the cost catalog.
+    Checks jurisdiction overrides first, falls back to default."""
+
+    # This queries the local cost catalog cache
+    # In production, this would query Supabase directly
+    COST_DEFAULTS = {
+        "filing_fee": {"default": 25.00, "recoverable": True, "bill_to": "debtor",
+            "overrides": {
+                "WI": {"default": 20.00, "Milwaukee": 20.00, "Dane": 20.00},
+                "MI": {"default": 15.00, "Wayne": 20.00, "Oakland": 15.00},
+                "IN": {"default": 25.00, "Lake": 25.00, "Marion": 30.00},
+                "IL": {"default": 30.00, "Cook": 40.00, "DuPage": 30.00},
+                "MN": {"default": 20.00, "Hennepin": 25.00, "Ramsey": 25.00},
+            }},
+        "service_fee": {"default": 50.00, "recoverable": True, "bill_to": "debtor",
+            "overrides": {
+                "WI": {"default": 50.00}, "MI": {"default": 50.00},
+                "IN": {"default": 50.00}, "IL": {"default": 60.00}, "MN": {"default": 50.00},
+            }},
+        "sheriff_fee": {"default": 75.00, "recoverable": True, "bill_to": "debtor",
+            "overrides": {
+                "WI": {"default": 75.00, "Milwaukee": 85.00},
+                "MI": {"default": 65.00, "Wayne": 75.00},
+                "IN": {"default": 75.00}, "IL": {"default": 80.00, "Cook": 95.00},
+                "MN": {"default": 75.00},
+            }},
+        "ai_research_suite": {"default": 3.00, "recoverable": True, "bill_to": "debtor"},
+        "ai_research_single": {"default": 1.00, "recoverable": True, "bill_to": "debtor"},
+        "ai_drafting": {"default": 2.00, "recoverable": True, "bill_to": "debtor"},
+        "ai_strategy": {"default": 2.00, "recoverable": True, "bill_to": "debtor"},
+        "ai_form_fill": {"default": 1.50, "recoverable": True, "bill_to": "debtor"},
+        "skip_trace": {"default": 15.00, "recoverable": True, "bill_to": "debtor"},
+        "publication_notice": {"default": 100.00, "recoverable": True, "bill_to": "debtor"},
+    }
+
+    catalog_entry = COST_DEFAULTS.get(cost_type, {"default": 0, "recoverable": False})
+    amount = catalog_entry["default"]
+
+    # Check state override
+    if state and "overrides" in catalog_entry:
+        state_overrides = catalog_entry["overrides"].get(state.upper(), {})
+        if county and county in state_overrides:
+            amount = state_overrides[county]
+        elif "default" in state_overrides:
+            amount = state_overrides["default"]
+
+    return {
+        "cost_type": cost_type,
+        "amount": amount,
+        "state": state,
+        "county": county,
+        "recoverable": catalog_entry.get("recoverable", False),
+        "bill_to": catalog_entry.get("bill_to", "internal"),
+        "source": "cost_catalog"
+    }
