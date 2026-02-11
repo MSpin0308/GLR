@@ -11,6 +11,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from enforcement_registry import get_method, get_required_documents, get_available_methods_for_state, get_methods_by_category, ENFORCEMENT_CATEGORIES
+from pdf_engine import get_court_forms_for_method, download_pdf, get_pdf_form_fields, fill_pdf_form, map_case_data_to_form_fields
 
 logger = logging.getLogger(__name__)
 
