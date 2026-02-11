@@ -517,3 +517,47 @@ async def list_workflow_templates():
                 "sop_source": template.get("sop_source", ""),
             }
     return {"templates": result}
+
+# ============================================================
+# LOAD COMPLETE TEMPLATES
+# ============================================================
+from workflow_templates_complete import (
+    BANK_LEVY_TEMPLATES, DEBTOR_EXAM_TEMPLATES, WRIT_EXECUTION_TEMPLATES,
+    ABSTRACT_JUDGMENT_TEMPLATES, JUDGMENT_RENEWAL_TEMPLATES,
+    DOMESTICATION_TEMPLATE, MOTION_TO_COMPEL_TEMPLATE, CONTEMPT_TEMPLATE
+)
+
+# Merge bank levy templates
+if "bank_levy" not in WORKFLOW_TEMPLATES:
+    WORKFLOW_TEMPLATES["bank_levy"] = {}
+WORKFLOW_TEMPLATES["bank_levy"].update(BANK_LEVY_TEMPLATES)
+
+# Merge debtor exam templates
+if "debtor_examination" not in WORKFLOW_TEMPLATES:
+    WORKFLOW_TEMPLATES["debtor_examination"] = {}
+WORKFLOW_TEMPLATES["debtor_examination"].update(DEBTOR_EXAM_TEMPLATES)
+
+# Add writ of execution
+WORKFLOW_TEMPLATES["writ_of_execution"] = WRIT_EXECUTION_TEMPLATES
+
+# Add abstract/lien
+WORKFLOW_TEMPLATES["abstract_of_judgment"] = ABSTRACT_JUDGMENT_TEMPLATES
+
+# Add judgment renewal
+WORKFLOW_TEMPLATES["judgment_renewal"] = JUDGMENT_RENEWAL_TEMPLATES
+
+# Add domestication (same template all states)
+WORKFLOW_TEMPLATES["judgment_domestication"] = {
+    state: {**DOMESTICATION_TEMPLATE, "statute": f"{DOMESTICATION_TEMPLATE['statute']} ({state})"}
+    for state in ["WI", "MI", "IN", "IL", "MN"]
+}
+
+# Add non-compliance (same process all states)
+WORKFLOW_TEMPLATES["motion_to_compel"] = {
+    state: {**MOTION_TO_COMPEL_TEMPLATE, "statute": f"State civil procedure rules ({state})"}
+    for state in ["WI", "MI", "IN", "IL", "MN"]
+}
+WORKFLOW_TEMPLATES["civil_contempt"] = {
+    state: {**CONTEMPT_TEMPLATE, "statute": f"Contempt of court ({state})"}
+    for state in ["WI", "MI", "IN", "IL", "MN"]
+}
