@@ -1209,6 +1209,7 @@ app.include_router(court_tools_router)
 app.include_router(enforcement_pipeline_router)
 app.include_router(workflow_engine_router)
 app.include_router(intelligence_bridge_router)
+app.include_router(case_status_router)
 
 app.add_middleware(
     CORSMiddleware,
