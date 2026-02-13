@@ -805,6 +805,38 @@ async def check_state_compliance(req: ComplianceCheckRequest):
         checks.append({"check": "SCG-1_state_validity", "status": "pass",
                        "message": f"{method} is a standard tool available in all states"})
 
+    # ── SCG-1b: Research Required Check ──────────────────
+    # Block methods whose state mapping has not been completed and approved
+    from enforcement_registry import get_method as _get_method_reg
+    method_reg = _get_method_reg(method)
+    state_mapping = method_reg.get("states", {}).get(state, {}) if method_reg else {}
+    if state_mapping.get("research_required"):
+        checks.append({"check": "SCG-1b_research_required", "status": "blocked",
+                       "message": f"State mapping for {method} in {state} is incomplete — research required before execution"})
+        blockers.append("state_mapping_incomplete")
+    elif not state_mapping and strictness in ("strict", "maximum") and not conditional:
+        # High variation tools without state mapping get a warning
+        checks.append({"check": "SCG-1b_research_required", "status": "warning",
+                       "message": f"No detailed state mapping for {method} in {state} — proceed with standard procedures"})
+        if strictness == "maximum":
+            warnings.append("no_state_mapping_for_strict_tool")
+
+    # ── SCG-1c: Case Status Flag Check ──────────────────
+    if req.case_id:
+        try:
+            from case_status_flags import check_method_flags
+            flag_result = check_method_flags(req.case_id, method)
+            if not flag_result["met"] and flag_result["missing"]:
+                checks.append({"check": "SCG-1c_status_flags", "status": "warning",
+                               "message": f"Missing prerequisite flags: {', '.join(flag_result['missing_labels'])}",
+                               "missing_flags": flag_result["missing"]})
+                warnings.append("missing_prerequisite_flags")
+            elif flag_result["required"]:
+                checks.append({"check": "SCG-1c_status_flags", "status": "pass",
+                               "message": "All prerequisite status flags met"})
+        except ImportError:
+            pass
+
     # ── SCG-2: Judgment Status Check ──────────────────────
     if req.judgment_date:
         timeline_result = check_judgment_timeline(state, req.judgment_date)
