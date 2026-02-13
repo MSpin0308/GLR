@@ -47,6 +47,7 @@ from watchdog_api import watchdog_router, watchdog_background_loop
 from agent_bridge_api import bridge_router
 from automation_api import automation_router
 from lead_automation import lead_automation as lead_automation_router
+from client_followup import client_followup as client_followup_router
 from court_tools import court_tools_router
 from enforcement_pipeline import enforcement_pipeline as enforcement_pipeline_router
 from workflow_engine import workflow_engine as workflow_engine_router
@@ -1193,6 +1194,7 @@ app.include_router(watchdog_router)
 app.include_router(bridge_router)
 app.include_router(automation_router)
 app.include_router(lead_automation_router)
+app.include_router(client_followup_router)
 app.include_router(court_tools_router)
 app.include_router(enforcement_pipeline_router)
 app.include_router(workflow_engine_router)
