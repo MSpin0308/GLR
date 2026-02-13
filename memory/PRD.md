@@ -1,5 +1,5 @@
 # GLRS System — Current State & Roadmap
-# Updated: 2026-02-10
+# Updated: 2026-02-13
 
 ## What's Built & Working
 
@@ -21,11 +21,35 @@
 - PDF form cache (upload once, auto-fill forever)
 
 ### Enforcement Engine
-- 32+ methods in registry with per-state statutes
+- 79 methods in registry with per-state statutes
 - Enforcement readiness scoring (60+ fields → method availability)
 - "Missing data → which discovery tool to use" logic
 - Guided workflow engine (step-by-step with timelines, guardrails, renewals)
 - WI wage garnishment (8 steps), MI wage garnishment (5 steps), WI bank levy (5 steps), WI debtor exam (5 steps)
+- **State Compliance Gate (SCG v2.0) — COMPLETE (2026-02-13)**
+  - SCG-1: State Validity (blocks unavailable tools per state)
+  - SCG-2: Judgment Timeline Check (expired/expiring_soon/active)
+  - SCG-3: Exemption Calculation Engine (real math for WI/MI/IN/IL/MN)
+  - SCG-4: Notice Requirements Check
+  - SCG-5: Service Method / Hearing Check
+  - SCG-6: Statutory Eligibility (conditional tools only)
+  - SCG-7: Timeline enforcement period validation
+  - Output states: APPROVED / APPROVED_WITH_WARNING / BLOCKED
+  - Variation Tier system: Universal Core (LOW), Universal High Variation (STRICT), Conditional (MAXIMUM), Strategic (LOW)
+  - Gate depth adjusts by variation tier
+  - Audit logging: every compliance check logged with timestamp, variation_tier, exemption_calc, timeline data
+- **State Strategy Weights — COMPLETE (2026-02-13)**
+  - Numerical multipliers per state per enforcement category (IL boosts discovery 1.3x, MI boosts income 1.3x, etc.)
+  - Recommender uses state weights × base priority to produce confidence_score
+- **High Variation Risk Matrix — COMPLETE (2026-02-13)**
+  - 4-tier classification: Universal Core, Universal High Variation, Conditional, Strategic
+  - Each tool tagged with variation tier and strictness level
+- **Strongest Tools Per State profiles — COMPLETE (2026-02-13)**
+  - IL: Discovery strongest (Citation to Discover Assets)
+  - MI: Broad enforcement, charging order allows foreclosure
+  - WI: Standard Midwest, 90-day garnishment renewal
+  - IN: Traditional execution, Proceedings Supplemental
+  - MN: Strong creditor protections, simultaneous service required
 
 ### GLRS Website (Live)
 - Full Lovable site as default preview
