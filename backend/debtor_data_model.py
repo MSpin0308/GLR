@@ -358,7 +358,7 @@ def get_enforcement_readiness(known_fields: dict) -> dict:
     score = int((len(available) + len(conditional) * 0.5) / max(total, 1) * 100)
 
     # Analyze unlock paths
-    have = set(k for k, v in known_fields.items() if v is not None and v != "" and v is not False)
+    have = set(k for k, v in known_fields.items() if v is not None and v != "")
     unlock_status = {}
     for path_id, path_def in UNLOCK_PATHS.items():
         path_fields = path_def["fields"]
