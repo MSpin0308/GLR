@@ -56,6 +56,7 @@ from court_tools import court_tools_router
 from enforcement_pipeline import enforcement_pipeline as enforcement_pipeline_router
 from workflow_engine import workflow_engine as workflow_engine_router
 from intelligence_bridge_api import intelligence_bridge as intelligence_bridge_router
+from case_status_flags import case_status_api as case_status_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
