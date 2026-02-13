@@ -758,6 +758,173 @@ STATE_STRENGTH = {
 }
 
 
+# ============================================================
+# VARIATION TIER LOOKUP — Maps every method to its tier
+# HIGH = strict gate, MEDIUM = standard, LOW = minimal
+# ============================================================
+
+def _get_variation_tier(method_id: str) -> dict:
+    """Look up variation tier for a method from TOOL_CLASSIFICATIONS"""
+    for tier_key, tier_data in TOOL_CLASSIFICATIONS.items():
+        if method_id in tier_data["tools"]:
+            return {
+                "tier": tier_key,
+                "label": tier_data["label"],
+                "variation": tier_data["variation"],
+                "strictness": tier_data["compliance_strictness"],
+            }
+    return {"tier": "unknown", "label": "Unknown", "variation": "medium", "strictness": "standard"}
+
+
+# ============================================================
+# STATE STRATEGY WEIGHTS — Numerical multipliers for recommender
+# Higher weight = stronger tool effectiveness in that state
+# ============================================================
+
+STATE_STRATEGY_WEIGHTS = {
+    "IL": {"discovery": 1.3, "income_seizure": 1.2, "property_seizure": 1.0,
+           "real_estate": 1.0, "business": 1.0, "non_compliance": 1.1,
+           "administrative": 0.9, "strategic": 1.0, "judgment_expansion": 1.0},
+    "MI": {"discovery": 1.0, "income_seizure": 1.3, "property_seizure": 1.1,
+           "real_estate": 1.1, "business": 1.2, "non_compliance": 1.0,
+           "administrative": 0.9, "strategic": 1.0, "judgment_expansion": 1.0},
+    "IN": {"discovery": 1.0, "income_seizure": 1.3, "property_seizure": 1.1,
+           "real_estate": 1.0, "business": 0.9, "non_compliance": 1.1,
+           "administrative": 0.7, "strategic": 1.0, "judgment_expansion": 1.2},
+    "WI": {"discovery": 1.1, "income_seizure": 1.3, "property_seizure": 1.1,
+           "real_estate": 1.1, "business": 1.0, "non_compliance": 1.0,
+           "administrative": 0.9, "strategic": 1.0, "judgment_expansion": 1.0},
+    "MN": {"discovery": 1.0, "income_seizure": 1.2, "property_seizure": 1.0,
+           "real_estate": 1.1, "business": 1.0, "non_compliance": 1.0,
+           "administrative": 0.9, "strategic": 1.0, "judgment_expansion": 1.0},
+}
+
+
+# ============================================================
+# EXEMPTION CALCULATION ENGINE (SCG-3)
+# Actual math — not just text descriptions
+# ============================================================
+
+# 2026 federal minimum wage (used as fallback)
+FEDERAL_MIN_WAGE_HOURLY = 7.25
+# State minimum wages (2026 values)
+STATE_MIN_WAGES = {
+    "WI": 7.25,   # Follows federal
+    "MI": 10.56,  # State min
+    "IN": 7.25,   # Follows federal
+    "IL": 14.00,  # State min
+    "MN": 11.13,  # State min (large employer)
+}
+
+def calculate_wage_exemption(state: str, gross_weekly: float) -> dict:
+    """Calculate actual exempt amount for wage garnishment.
+    Returns max garnishable and exempt amounts."""
+    state = state.upper()
+    federal_min = FEDERAL_MIN_WAGE_HOURLY
+
+    if state == "WI":
+        # 75% of disposable earnings OR 30x federal min wage, whichever protects debtor more
+        threshold_30x = 30 * federal_min  # $217.50/week
+        exempt_75pct = gross_weekly * 0.75
+        exempt_amount = max(exempt_75pct, threshold_30x)
+        max_garnishable = max(0, gross_weekly - exempt_amount)
+        return {"exempt_amount": round(exempt_amount, 2), "max_garnishable": round(max_garnishable, 2),
+                "rule": "Greater of 75% disposable or 30x federal min wage ($217.50/wk)",
+                "threshold_30x": threshold_30x, "exempt_75pct": round(exempt_75pct, 2)}
+
+    elif state == "MI":
+        # 40x federal min wage per pay period (weekly)
+        threshold_40x = 40 * federal_min  # $290.00/week
+        exempt_amount = threshold_40x
+        max_garnishable = max(0, gross_weekly - exempt_amount)
+        return {"exempt_amount": round(exempt_amount, 2), "max_garnishable": round(max_garnishable, 2),
+                "rule": "40x federal min wage per pay period ($290.00/wk)",
+                "threshold_40x": threshold_40x}
+
+    elif state == "IN":
+        # 75% of disposable earnings OR 30x federal min wage
+        threshold_30x = 30 * federal_min
+        exempt_75pct = gross_weekly * 0.75
+        exempt_amount = max(exempt_75pct, threshold_30x)
+        max_garnishable = max(0, gross_weekly - exempt_amount)
+        return {"exempt_amount": round(exempt_amount, 2), "max_garnishable": round(max_garnishable, 2),
+                "rule": "Greater of 75% disposable or 30x federal min wage ($217.50/wk)",
+                "threshold_30x": threshold_30x, "exempt_75pct": round(exempt_75pct, 2)}
+
+    elif state == "IL":
+        # Greater of 85% of gross OR 45x state minimum wage per week
+        state_min = STATE_MIN_WAGES.get("IL", 14.00)
+        threshold_45x = 45 * state_min  # $630.00/week
+        exempt_85pct = gross_weekly * 0.85
+        exempt_amount = max(exempt_85pct, threshold_45x)
+        max_garnishable = max(0, gross_weekly - exempt_amount)
+        return {"exempt_amount": round(exempt_amount, 2), "max_garnishable": round(max_garnishable, 2),
+                "rule": f"Greater of 85% gross or 45x IL min wage (${threshold_45x:.2f}/wk)",
+                "threshold_45x": threshold_45x, "exempt_85pct": round(exempt_85pct, 2)}
+
+    elif state == "MN":
+        # 75% of disposable earnings OR 40x federal min wage
+        threshold_40x = 40 * federal_min  # $290.00/week
+        exempt_75pct = gross_weekly * 0.75
+        exempt_amount = max(exempt_75pct, threshold_40x)
+        max_garnishable = max(0, gross_weekly - exempt_amount)
+        return {"exempt_amount": round(exempt_amount, 2), "max_garnishable": round(max_garnishable, 2),
+                "rule": "Greater of 75% disposable or 40x federal min wage ($290.00/wk)",
+                "threshold_40x": threshold_40x, "exempt_75pct": round(exempt_75pct, 2)}
+
+    return {"exempt_amount": 0, "max_garnishable": gross_weekly,
+            "rule": "State not configured — use federal CCPA default (25% max)",
+            "warning": "State-specific calculation not available"}
+
+
+# Judgment enforceable periods per state
+JUDGMENT_LIFE_YEARS = {
+    "WI": {"initial": 20, "renewable": True, "renewal_years": 20},
+    "MI": {"initial": 10, "renewable": True, "renewal_years": 10},
+    "IN": {"initial": 10, "renewable": True, "renewal_years": 10, "max_renewals": 3},
+    "IL": {"initial": 7, "renewable": True, "renewal_years": 7, "max_total": 27},
+    "MN": {"initial": 10, "renewable": True, "renewal_years": 10},
+}
+
+
+def check_judgment_timeline(state: str, judgment_date_str: str) -> dict:
+    """SCG-7: Check if judgment is within enforceable period"""
+    state = state.upper()
+    life = JUDGMENT_LIFE_YEARS.get(state)
+    if not life:
+        return {"status": "unknown", "message": "State not configured for timeline check"}
+
+    try:
+        jd = datetime.fromisoformat(judgment_date_str.replace("Z", "+00:00"))
+        if jd.tzinfo is None:
+            jd = jd.replace(tzinfo=timezone.utc)
+    except (ValueError, AttributeError):
+        return {"status": "warning", "message": "Invalid judgment date format"}
+
+    now = datetime.now(timezone.utc)
+    age_days = (now - jd).days
+    age_years = age_days / 365.25
+    initial_years = life["initial"]
+    expires_at = jd + timedelta(days=int(initial_years * 365.25))
+    days_remaining = (expires_at - now).days
+
+    if days_remaining <= 0:
+        return {"status": "expired", "message": f"Judgment expired {abs(days_remaining)} days ago in {state}",
+                "age_years": round(age_years, 1), "initial_period": initial_years,
+                "renewable": life.get("renewable", False),
+                "action_needed": "File renewal/revival motion immediately" if life.get("renewable") else "Judgment is dead"}
+
+    if days_remaining <= 180:
+        return {"status": "expiring_soon", "message": f"Judgment expires in {days_remaining} days — renewal recommended",
+                "age_years": round(age_years, 1), "days_remaining": days_remaining,
+                "renewable": life.get("renewable", False),
+                "action_needed": "File renewal motion before expiration"}
+
+    return {"status": "active", "message": f"Judgment active — {days_remaining} days remaining ({round(age_years, 1)} yrs old)",
+            "age_years": round(age_years, 1), "days_remaining": days_remaining,
+            "initial_period": initial_years}
+
+
 @strategy_engine.get("/classifications")
 async def get_tool_classifications():
     """Get tool classification tiers"""
@@ -777,6 +944,26 @@ async def get_all_state_strengths():
     return {"states": STATE_STRENGTH}
 
 
+@strategy_engine.get("/state-weights")
+async def get_state_strategy_weights():
+    """Get numerical strategy weights per state — used by recommender"""
+    return {"weights": STATE_STRATEGY_WEIGHTS}
+
+
+@strategy_engine.get("/exemption-calc/{state}")
+async def calculate_exemption(state: str, gross_weekly: float = 0):
+    """Calculate actual wage garnishment exemption for a state"""
+    if gross_weekly <= 0:
+        return {"error": "Provide gross_weekly earnings (positive number)"}
+    return calculate_wage_exemption(state, gross_weekly)
+
+
+@strategy_engine.get("/judgment-timeline/{state}")
+async def check_timeline(state: str, judgment_date: str):
+    """Check if a judgment is still enforceable in a state"""
+    return check_judgment_timeline(state, judgment_date)
+
+
 # ============================================================
 # COMPLIANCE AUDIT LOG
 # ============================================================
@@ -785,24 +972,39 @@ AUDIT_LOG_FILE = os.path.expanduser("~/.clawdbot/compliance_audit.json")
 
 
 def _log_compliance_check(case_id: str, method: str, state: str, gate_result: str,
-                          reason: str, requirements: list, blockers: list):
-    """Log every compliance gate check for defensibility"""
+                          reason: str, requirements: list, blockers: list,
+                          variation_tier: str = "", exemption_calc: dict = None,
+                          timeline_check: dict = None):
+    """Log every compliance gate check for defensibility.
+    Full audit trail per ChatGPT compliance architecture."""
+    os.makedirs(os.path.dirname(AUDIT_LOG_FILE), exist_ok=True)
     log = []
     if os.path.exists(AUDIT_LOG_FILE):
-        with open(AUDIT_LOG_FILE, 'r') as f:
-            log = json.load(f)
+        try:
+            with open(AUDIT_LOG_FILE, 'r') as f:
+                log = json.load(f)
+        except (json.JSONDecodeError, IOError):
+            log = []
 
-    log.append({
+    entry = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "case_id": case_id,
         "method": method,
         "state": state,
+        "variation_tier": variation_tier,
         "gate_result": gate_result,
         "reason": reason,
         "requirements_checked": len(requirements),
         "blockers": blockers,
         "verified_by": "system_compliance_gate",
-    })
+        "system_version": "SCG-2.0",
+    }
+    if exemption_calc:
+        entry["exemption_calculation"] = exemption_calc
+    if timeline_check:
+        entry["timeline_check"] = timeline_check
+
+    log.append(entry)
 
     with open(AUDIT_LOG_FILE, 'w') as f:
         json.dump(log[-1000:], f, indent=2)
@@ -813,8 +1015,11 @@ async def get_compliance_audit(case_id: Optional[str] = None, limit: int = 50):
     """Get compliance audit log — proof that every enforcement action was verified"""
     log = []
     if os.path.exists(AUDIT_LOG_FILE):
-        with open(AUDIT_LOG_FILE, 'r') as f:
-            log = json.load(f)
+        try:
+            with open(AUDIT_LOG_FILE, 'r') as f:
+                log = json.load(f)
+        except (json.JSONDecodeError, IOError):
+            log = []
     if case_id:
         log = [e for e in log if e.get("case_id") == case_id]
     log.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
