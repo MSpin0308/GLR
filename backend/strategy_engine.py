@@ -1,0 +1,393 @@
+"""Enforcement Strategy Engine — Sequencing levels, unlock triggers,
+parallel action tracking, and escalation clocks.
+This is the 'Enforcement Brain' that routes decisions."""
+
+import os
+import json
+import logging
+from datetime import datetime, timezone, timedelta
+from typing import Optional, List
+from fastapi import APIRouter
+from pydantic import BaseModel
+
+logger = logging.getLogger(__name__)
+
+strategy_engine = APIRouter(prefix="/api/glrs/strategy")
+
+STRATEGY_FILE = os.path.expanduser("~/.clawdbot/case_strategies.json")
+
+# ============================================================
+# 8-LEVEL ENFORCEMENT SEQUENCING
+# ============================================================
+
+ENFORCEMENT_LEVELS = [
+    {"level": 1, "name": "Passive Pressure", "description": "Low cost, low friction — establish position",
+     "cost": "low", "friction": "low",
+     "methods": ["abstract_of_judgment", "judgment_lien_real_property", "judgment_lien_commercial",
+                 "rental_property_lien", "ucc1_filing", "sos_filings", "public_record_reporting",
+                 "credit_bureau_reporting", "interest_accrual_enforcement"],
+     "purpose": "Establish liens and public record pressure with minimal spend"},
+
+    {"level": 2, "name": "Information Acquisition", "description": "Turn unknown into known",
+     "cost": "low-medium", "friction": "medium",
+     "methods": ["post_judgment_interrogatories", "requests_for_production", "subpoena_debtor",
+                 "subpoena_third_party", "debtor_examination", "mandatory_asset_disclosure",
+                 "sworn_financial_statement", "court_ordered_asset_declaration",
+                 "subpoena_payment_processors", "subpoena_landlords", "subpoena_utilities",
+                 "employment_verification_court", "business_record_examination",
+                 "skip_tracing_court", "deposition_debtor", "deposition_business_officers",
+                 "subpoena_tax_records", "ownership_interest_discovery"],
+     "purpose": "Discover assets, income, and accounts through court-compelled disclosure"},
+
+    {"level": 3, "name": "Income Attack", "description": "Ongoing cash flow capture",
+     "cost": "medium", "friction": "medium",
+     "methods": ["wage_garnishment", "earnings_garnishment_1099", "assignment_orders",
+                 "accounts_receivable_garnishment", "rent_garnishment", "royalty_garnishment",
+                 "commission_garnishment", "third_party_debt_garnishment"],
+     "purpose": "Establish recurring payment streams from verified income sources"},
+
+    {"level": 4, "name": "Liquidity Strike", "description": "Immediate fund recovery",
+     "cost": "medium", "friction": "high",
+     "methods": ["bank_levy", "repeated_bank_levy", "settlement_proceeds_intercept",
+                 "safe_deposit_box_levy"],
+     "purpose": "Seize liquid assets for immediate recovery"},
+
+    {"level": 5, "name": "Asset Seizure", "description": "High pressure physical seizure",
+     "cost": "high", "friction": "high",
+     "methods": ["writ_of_execution", "personal_property_levy", "vehicle_seizure",
+                 "boat_rv_seizure", "business_equipment_seizure", "inventory_seizure",
+                 "jewelry_seizure", "turnover_order", "sheriffs_sale"],
+     "purpose": "Physical seizure of non-exempt assets — creates maximum pressure"},
+
+    {"level": 6, "name": "Business Pressure", "description": "Corporate structure attacks",
+     "cost": "high", "friction": "high",
+     "methods": ["charging_order", "alter_ego_discovery", "alter_ego_enforcement",
+                 "successor_liability_discovery", "successor_enforcement",
+                 "corporate_standing_interference", "till_tap", "keeper_levy"],
+     "purpose": "Destabilize business operations to force compliance"},
+
+    {"level": 7, "name": "Administrative Pressure", "description": "License and regulatory leverage",
+     "cost": "low", "friction": "high",
+     "methods": ["professional_license_enforcement", "contractor_license_interference",
+                 "liquor_license_pressure", "franchise_license_pressure",
+                 "state_tax_intercept"],
+     "purpose": "Threaten operational survival through regulatory channels"},
+
+    {"level": 8, "name": "Court Power", "description": "Force compliance through court authority",
+     "cost": "medium", "friction": "very high",
+     "methods": ["motion_to_compel", "motion_for_sanctions", "civil_contempt",
+                 "bench_warrant", "coercive_monetary_sanctions", "court_ordered_compliance"],
+     "purpose": "Last resort — invoke court's contempt and sanction powers"},
+]
+
+# Sequencing rules
+SEQUENCING_RULES = [
+    {"rule": "no_seizure_before_confirmation", "description": "Do not attempt seizure (Level 5) without asset confirmation from Level 2",
+     "blocked_levels": [5], "requires_levels": [2], "exception": "Asset already confirmed by client or OSINT"},
+    {"rule": "no_contempt_before_service", "description": "Do not attempt contempt (Level 8) without proof of prior service",
+     "blocked_levels": [8], "requires_levels": [2]},
+    {"rule": "parallel_1_and_3", "description": "Levels 1 (liens) and 3 (garnishment) can run simultaneously",
+     "parallel_allowed": [1, 3]},
+    {"rule": "parallel_1_and_2", "description": "Levels 1 (liens) and 2 (discovery) can run simultaneously",
+     "parallel_allowed": [1, 2]},
+    {"rule": "admin_requires_statute", "description": "Administrative pressure (Level 7) only if state statute allows",
+     "blocked_levels": [7], "requires": "state_statute_check"},
+]
+
+# ============================================================
+# ENHANCED ENFORCEMENT OBJECTS WITH UNLOCKS
+# ============================================================
+
+# Unlock mappings: when method X completes or discovers data, what becomes available
+UNLOCK_MAP = {
+    # Discovery unlocks enforcement
+    "debtor_examination": {
+        "discovers": ["employer_name", "bank_name", "property_address", "business_legal_name", "vehicles", "income_source"],
+        "unlocks_if_employer_found": ["wage_garnishment", "earnings_garnishment_1099"],
+        "unlocks_if_bank_found": ["bank_levy", "repeated_bank_levy", "safe_deposit_box_levy"],
+        "unlocks_if_property_found": ["judgment_lien_real_property", "forced_sale"],
+        "unlocks_if_business_found": ["charging_order", "ucc1_filing", "accounts_receivable_garnishment", "till_tap"],
+        "unlocks_if_noncompliant": ["motion_to_compel", "civil_contempt", "bench_warrant"],
+    },
+    "post_judgment_interrogatories": {
+        "discovers": ["employer_name", "bank_name", "income_source", "property_address"],
+        "unlocks_if_employer_found": ["wage_garnishment"],
+        "unlocks_if_bank_found": ["bank_levy"],
+        "unlocks_if_noncompliant": ["motion_to_compel", "motion_for_sanctions"],
+    },
+    "subpoena_third_party": {
+        "discovers": ["bank_name", "employer_name", "accounts_receivable"],
+        "unlocks_if_bank_found": ["bank_levy"],
+        "unlocks_if_employer_found": ["wage_garnishment"],
+    },
+
+    # Enforcement completion unlocks next steps
+    "wage_garnishment": {
+        "on_completion": ["post_judgment_cost_capitalization", "interest_accrual_enforcement"],
+        "on_noncompliant_employer": ["motion_to_compel", "motion_for_sanctions"],
+        "on_expiration": ["wage_garnishment"],  # Re-file
+    },
+    "bank_levy": {
+        "on_completion": ["post_judgment_cost_capitalization"],
+        "on_insufficient": ["repeated_bank_levy", "debtor_examination"],
+        "on_exemption_claimed": ["motion_to_compel"],
+    },
+    "abstract_of_judgment": {
+        "unlocks": ["judgment_lien_real_property", "forced_sale", "equity_capture"],
+    },
+    "judgment_domestication": {
+        "unlocks": ["wage_garnishment", "bank_levy", "writ_of_execution", "abstract_of_judgment"],
+        "note": "All enforcement tools now available in new state",
+    },
+
+    # Non-compliance escalation
+    "motion_to_compel": {
+        "on_granted": ["court_ordered_compliance"],
+        "on_continued_noncompliance": ["civil_contempt", "coercive_monetary_sanctions"],
+    },
+    "civil_contempt": {
+        "on_found_contempt": ["bench_warrant", "coercive_monetary_sanctions"],
+        "on_compliance": ["wage_garnishment", "bank_levy"],  # Now have the info
+    },
+}
+
+# Risk/Cost/Speed ratings per method
+METHOD_RATINGS = {
+    "debtor_examination": {"risk": "low", "cost": "low", "speed": "slow", "level": 2},
+    "post_judgment_interrogatories": {"risk": "low", "cost": "low", "speed": "slow", "level": 2},
+    "wage_garnishment": {"risk": "low", "cost": "medium", "speed": "medium", "level": 3},
+    "bank_levy": {"risk": "medium", "cost": "medium", "speed": "fast", "level": 4},
+    "writ_of_execution": {"risk": "medium", "cost": "high", "speed": "slow", "level": 5},
+    "abstract_of_judgment": {"risk": "low", "cost": "low", "speed": "fast", "level": 1},
+    "judgment_lien_real_property": {"risk": "low", "cost": "low", "speed": "fast", "level": 1},
+    "charging_order": {"risk": "medium", "cost": "high", "speed": "slow", "level": 6},
+    "ucc1_filing": {"risk": "low", "cost": "low", "speed": "fast", "level": 1},
+    "civil_contempt": {"risk": "high", "cost": "medium", "speed": "slow", "level": 8},
+    "motion_to_compel": {"risk": "low", "cost": "medium", "speed": "medium", "level": 8},
+    "till_tap": {"risk": "medium", "cost": "high", "speed": "fast", "level": 6},
+    "keeper_levy": {"risk": "medium", "cost": "very_high", "speed": "fast", "level": 6},
+    "vehicle_seizure": {"risk": "medium", "cost": "high", "speed": "medium", "level": 5},
+    "forced_sale": {"risk": "high", "cost": "high", "speed": "very_slow", "level": 5},
+    "judgment_domestication": {"risk": "low", "cost": "medium", "speed": "slow", "level": 7},
+    "judgment_renewal": {"risk": "low", "cost": "low", "speed": "medium", "level": 7},
+    "professional_license_enforcement": {"risk": "medium", "cost": "low", "speed": "slow", "level": 7},
+    "settlement_pressure": {"risk": "low", "cost": "low", "speed": "fast", "level": 9},
+}
+
+
+# ============================================================
+# ESCALATION CLOCK
+# ============================================================
+
+ESCALATION_TIMERS = {
+    "employer_response": {"days": 20, "if_expired": "motion_to_compel", "description": "Employer has 20 days to respond to garnishment"},
+    "debtor_appearance": {"days": 14, "if_expired": "bench_warrant", "description": "Debtor must appear within notice period"},
+    "bank_disclosure": {"days": 14, "if_expired": "motion_to_compel", "description": "Bank must disclose within 14 days"},
+    "garnishment_renewal_wi": {"days": 90, "if_expired": "wage_garnishment", "description": "WI garnishment expires — re-file"},
+    "garnishment_renewal_mn": {"days": 70, "if_expired": "wage_garnishment", "description": "MN garnishment expires — re-file"},
+    "garnishment_renewal_il": {"days": 56, "if_expired": "wage_garnishment", "description": "IL garnishment may need re-service"},
+    "exemption_challenge": {"days": 10, "if_expired": "motion_to_compel", "description": "Debtor exemption challenge period"},
+    "discovery_compliance": {"days": 30, "if_expired": "motion_for_sanctions", "description": "Discovery compliance deadline"},
+}
+
+
+# ============================================================
+# API ENDPOINTS
+# ============================================================
+
+@strategy_engine.get("/levels")
+async def get_enforcement_levels():
+    """Get the 8-level enforcement sequencing framework"""
+    return {"levels": ENFORCEMENT_LEVELS, "rules": SEQUENCING_RULES}
+
+
+@strategy_engine.get("/unlocks/{method_id}")
+async def get_method_unlocks(method_id: str):
+    """Get what a specific method unlocks when completed"""
+    unlocks = UNLOCK_MAP.get(method_id, {})
+    ratings = METHOD_RATINGS.get(method_id, {})
+    return {"method": method_id, "unlocks": unlocks, "ratings": ratings}
+
+
+@strategy_engine.get("/ratings")
+async def get_all_ratings():
+    """Get risk/cost/speed ratings for all methods"""
+    return {"ratings": METHOD_RATINGS}
+
+
+@strategy_engine.get("/timers")
+async def get_escalation_timers():
+    """Get all escalation clock definitions"""
+    return {"timers": ESCALATION_TIMERS}
+
+
+class StrategyRequest(BaseModel):
+    case_id: str
+    known_fields: dict  # What we know about the debtor
+    current_actions: list = []  # Active enforcement methods
+    completed_actions: list = []  # Completed methods
+    state: str = ""
+    debtor_type: str = "individual"  # individual or business
+
+
+@strategy_engine.post("/recommend")
+async def recommend_strategy(req: StrategyRequest):
+    """Given current case state, recommend the optimal enforcement sequence.
+    This is the 'Enforcement Brain' — routes decisions based on what's known."""
+
+    known = req.known_fields
+    current = set(req.current_actions)
+    completed = set(req.completed_actions)
+    state = req.state.upper()
+    is_business = req.debtor_type == "business"
+
+    recommendations = []
+    parallel_opportunities = []
+    escalations = []
+    unlocked_by_completed = []
+
+    # Check what completed actions have unlocked
+    for method in completed:
+        unlock_info = UNLOCK_MAP.get(method, {})
+        for key, methods in unlock_info.items():
+            if key.startswith("unlocks") and isinstance(methods, list):
+                for m in methods:
+                    if m not in current and m not in completed:
+                        unlocked_by_completed.append({"method": m, "unlocked_by": method, "reason": key})
+
+    # Stage 1: Entry point checks
+    if not known.get("current_address") and not known.get("employer_name") and not known.get("bank_name"):
+        # Nothing known — start with discovery
+        recommendations.append({
+            "level": 2, "priority": 1, "method": "debtor_examination",
+            "reason": "No asset information known — start with court-compelled discovery",
+            "cost": "low", "risk": "low"})
+
+    # Level 1: Always recommend liens if property known
+    if known.get("property_address") and "abstract_of_judgment" not in completed and "abstract_of_judgment" not in current:
+        recommendations.append({
+            "level": 1, "priority": 2, "method": "abstract_of_judgment",
+            "reason": "Property identified — file lien immediately (passive, low cost)",
+            "cost": "low", "risk": "low"})
+
+    if is_business and "ucc1_filing" not in completed and "ucc1_filing" not in current:
+        recommendations.append({
+            "level": 1, "priority": 2, "method": "ucc1_filing",
+            "reason": "Business debtor — file UCC lien against business assets",
+            "cost": "low", "risk": "low"})
+
+    # Level 3: Income if employer known
+    if known.get("employer_name") and "wage_garnishment" not in current:
+        recommendations.append({
+            "level": 3, "priority": 3, "method": "wage_garnishment",
+            "reason": f"Employer known ({known['employer_name']}) — initiate wage garnishment",
+            "cost": "medium", "risk": "low"})
+
+    # Level 4: Bank levy if bank known
+    if known.get("bank_name") and "bank_levy" not in current:
+        recommendations.append({
+            "level": 4, "priority": 4, "method": "bank_levy",
+            "reason": f"Bank known ({known['bank_name']}) — execute bank levy",
+            "cost": "medium", "risk": "medium"})
+
+    # Parallel opportunities
+    if known.get("employer_name") and known.get("property_address"):
+        parallel_opportunities.append({
+            "actions": ["wage_garnishment", "abstract_of_judgment"],
+            "reason": "Run garnishment + lien simultaneously (Levels 1+3 parallel allowed)",
+        })
+
+    if known.get("bank_name") and known.get("employer_name"):
+        parallel_opportunities.append({
+            "actions": ["wage_garnishment", "bank_levy"],
+            "reason": "Garnishment for ongoing income + levy for immediate recovery",
+        })
+
+    # Business-specific
+    if is_business and known.get("business_legal_name"):
+        if known.get("officers_members") and "charging_order" not in current:
+            recommendations.append({
+                "level": 6, "priority": 6, "method": "charging_order",
+                "reason": "LLC/partnership interest identified — charging order captures distributions",
+                "cost": "high", "risk": "medium"})
+
+        if known.get("business_address") and "till_tap" not in current:
+            recommendations.append({
+                "level": 6, "priority": 7, "method": "till_tap",
+                "reason": "Business location known — till tap for immediate cash seizure",
+                "cost": "high", "risk": "medium"})
+
+    # Escalation checks for active actions
+    for action in current:
+        timers = {k: v for k, v in ESCALATION_TIMERS.items()}
+        if action == "wage_garnishment" and state == "WI":
+            escalations.append({
+                "action": action, "timer": "garnishment_renewal_wi",
+                "days": 90, "escalate_to": "wage_garnishment",
+                "description": "WI garnishment expires in 90 days — re-file needed"})
+
+    # Sort by priority
+    recommendations.sort(key=lambda x: x.get("priority", 99))
+
+    return {
+        "case_id": req.case_id,
+        "recommendations": recommendations,
+        "parallel_opportunities": parallel_opportunities,
+        "unlocked_by_completed": unlocked_by_completed,
+        "escalations": escalations,
+        "active_count": len(current),
+        "completed_count": len(completed),
+        "strategy_summary": {
+            "primary": recommendations[0]["method"] if recommendations else "no_recommendation",
+            "total_recommended": len(recommendations),
+            "parallel_available": len(parallel_opportunities),
+            "escalations_pending": len(escalations),
+        }
+    }
+
+
+# ============================================================
+# PARALLEL ACTION TRACKER
+# ============================================================
+
+PARALLEL_TRACKER_FILE = os.path.expanduser("~/.clawdbot/parallel_actions.json")
+
+
+@strategy_engine.post("/parallel/start")
+async def start_parallel_actions(case_id: str, methods: list):
+    """Start multiple enforcement actions simultaneously on a case"""
+    tracker = {}
+    if os.path.exists(PARALLEL_TRACKER_FILE):
+        with open(PARALLEL_TRACKER_FILE, 'r') as f:
+            tracker = json.load(f)
+
+    key = f"case_{case_id}"
+    if key not in tracker:
+        tracker[key] = {"case_id": case_id, "tracks": [], "started_at": datetime.now(timezone.utc).isoformat()}
+
+    for method in methods:
+        tracker[key]["tracks"].append({
+            "method": method,
+            "status": "active",
+            "started_at": datetime.now(timezone.utc).isoformat(),
+            "ratings": METHOD_RATINGS.get(method, {}),
+        })
+
+    with open(PARALLEL_TRACKER_FILE, 'w') as f:
+        json.dump(tracker, f, indent=2)
+
+    return {"ok": True, "case_id": case_id, "active_tracks": len(tracker[key]["tracks"])}
+
+
+@strategy_engine.get("/parallel/{case_id}")
+async def get_parallel_actions(case_id: str):
+    """Get all active enforcement tracks for a case"""
+    tracker = {}
+    if os.path.exists(PARALLEL_TRACKER_FILE):
+        with open(PARALLEL_TRACKER_FILE, 'r') as f:
+            tracker = json.load(f)
+
+    key = f"case_{case_id}"
+    data = tracker.get(key, {"case_id": case_id, "tracks": []})
+    active = [t for t in data.get("tracks", []) if t.get("status") == "active"]
+    return {"case_id": case_id, "active_tracks": active, "total": len(active)}
