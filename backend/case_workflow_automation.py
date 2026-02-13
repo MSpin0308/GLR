@@ -147,18 +147,65 @@ async def pre_qualify_case(req: CasePreQualifyRequest):
                         "blocking": False})
         warnings.append("no_case_number")
 
-    # 5. Bankruptcy Check (from our data)
+    # 5. Bankruptcy Check (from our data + PACER if available)
     if req.has_bankruptcy_filing is True or req.debtor_bankruptcy_status == "yes":
         checks.append({"check": "bankruptcy", "status": "fail",
-                        "message": "Debtor flagged for ACTIVE BANKRUPTCY", "blocking": True})
+                        "message": "Debtor flagged for ACTIVE BANKRUPTCY (client-reported)", "blocking": True})
         blockers.append("bankruptcy_active")
-    elif req.debtor_bankruptcy_status == "unknown" or req.has_bankruptcy_filing is None:
-        checks.append({"check": "bankruptcy", "status": "warning",
-                        "message": "Bankruptcy status unknown — verify before proceeding", "blocking": False})
-        warnings.append("bankruptcy_unknown")
     else:
-        checks.append({"check": "bankruptcy", "status": "pass",
-                        "message": "No bankruptcy flagged", "blocking": False})
+        # Try PACER search (deduplicates automatically)
+        pacer_result = None
+        debtor_name = req.debtor_name or f"{req.debtor_first_name or ''} {req.debtor_last_name or ''}".strip()
+        debtor_parts = debtor_name.split()
+        if len(debtor_parts) >= 2:
+            try:
+                import httpx as httpx_sync
+                pacer_resp = httpx_sync.post(
+                    "http://localhost:8001/api/tools/pacer/bankruptcy-check",
+                    params={
+                        "last_name": debtor_parts[-1],
+                        "first_name": debtor_parts[0],
+                        "state": state,
+                        "case_id": req.case_id,
+                        "requesting_agent": "prequalify"
+                    },
+                    timeout=20
+                )
+                if pacer_resp.status_code == 200:
+                    pacer_result = pacer_resp.json()
+            except:
+                pass
+
+        if pacer_result and pacer_result.get("bankruptcy_active"):
+            checks.append({"check": "bankruptcy_pacer", "status": "fail",
+                            "message": f"PACER: Active bankruptcy found — {pacer_result.get('bankruptcy_count', 0)} filing(s)",
+                            "blocking": True, "details": pacer_result.get("details", [])})
+            blockers.append("bankruptcy_active_pacer")
+        elif pacer_result and pacer_result.get("bankruptcy_found"):
+            # Has bankruptcy history but not currently active
+            checks.append({"check": "bankruptcy_pacer", "status": "warning",
+                            "message": f"PACER: Previous bankruptcy found (discharged/dismissed) — {pacer_result.get('bankruptcy_count', 0)} filing(s)",
+                            "blocking": False, "details": pacer_result.get("details", [])})
+            warnings.append("bankruptcy_history")
+        elif pacer_result and pacer_result.get("status") == "pacer_unavailable":
+            checks.append({"check": "bankruptcy_pacer", "status": "warning",
+                            "message": "PACER search unavailable — manual bankruptcy check recommended",
+                            "blocking": False})
+            warnings.append("pacer_unavailable")
+        elif pacer_result and pacer_result.get("from_cache"):
+            checks.append({"check": "bankruptcy_pacer", "status": "pass",
+                            "message": "PACER: No bankruptcy found (cached result)", "blocking": False})
+        elif pacer_result:
+            checks.append({"check": "bankruptcy_pacer", "status": "pass",
+                            "message": "PACER: No bankruptcy filings found", "blocking": False})
+        elif req.debtor_bankruptcy_status == "unknown" or req.has_bankruptcy_filing is None:
+            checks.append({"check": "bankruptcy", "status": "warning",
+                            "message": "Bankruptcy status unknown — PACER search failed, verify manually",
+                            "blocking": False})
+            warnings.append("bankruptcy_unknown")
+        else:
+            checks.append({"check": "bankruptcy", "status": "pass",
+                            "message": "No bankruptcy flagged (client-reported)", "blocking": False})
 
     # 6. Debtor Conflict Check (check our database for previous rejections)
     debtor_name = req.debtor_name or f"{req.debtor_first_name or ''} {req.debtor_last_name or ''}".strip()
