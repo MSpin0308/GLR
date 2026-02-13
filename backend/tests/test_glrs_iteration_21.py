@@ -434,7 +434,7 @@ class TestBooleanFieldPropagation:
         print(f"military_status value: {military.get('value')}")
     
     def test_enforcement_readiness_with_boolean_fields(self):
-        """POST /api/glrs/enforcement-readiness — readiness score > 0 when bankruptcy and military answered"""
+        """POST /api/glrs/enforcement-readiness — readiness score > 0 when required fields + booleans provided"""
         payload = {
             "case_data": {
                 "debtor_name": "Test Debtor",
@@ -444,8 +444,9 @@ class TestBooleanFieldPropagation:
                 "original_judgment_amount": 50000,
                 "debtor_address_line1": "123 Main St",
                 "debtor_state": "WI",
-                "has_bankruptcy_filing": False,
-                "is_military_service_member": False
+                "status": "active",  # Required for enforcement readiness
+                "has_bankruptcy_filing": False,  # Boolean false = "no" (not missing)
+                "is_military_service_member": False  # Boolean false = "none" (not missing)
             }
         }
         
@@ -455,12 +456,15 @@ class TestBooleanFieldPropagation:
         data = response.json()
         score = data.get("enforcement_readiness_score", 0)
         
-        # Score should be > 0 because bankruptcy and military are answered (not missing)
+        # Score should be > 0 with all critical fields provided
         assert score > 0, f"Expected readiness score > 0, got {score}"
         
         # Check summary
         summary = data.get("summary", {})
         available_count = summary.get("available_count", 0)
+        
+        # Should have available methods now
+        assert available_count > 0, f"Expected available_count > 0, got {available_count}"
         
         print(f"Enforcement readiness score: {score}%")
         print(f"Available methods: {available_count}")
