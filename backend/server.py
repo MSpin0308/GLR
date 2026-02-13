@@ -1209,32 +1209,6 @@ app.include_router(enforcement_pipeline_router)
 app.include_router(workflow_engine_router)
 app.include_router(intelligence_bridge_router)
 
-# ============================================================
-# GLRS Site — Serve as default for all non-API paths
-# This makes the GLRS site accessible from the root URL
-# ============================================================
-GLRS_STATIC_ROOT = os.path.join(os.path.dirname(__file__), "static", "glrs")
-
-@app.get("/{path:path}")
-async def serve_glrs_catchall(path: str = ""):
-    """Catch-all: serve GLRS site for any path not handled by API routes"""
-    if path.startswith("api/"):
-        raise HTTPException(status_code=404, detail="API endpoint not found")
-    filepath = os.path.join(GLRS_STATIC_ROOT, path) if path else os.path.join(GLRS_STATIC_ROOT, "index.html")
-    if os.path.exists(filepath) and os.path.isfile(filepath):
-        ext = os.path.splitext(filepath)[1]
-        content_types = {'.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css',
-                         '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
-                         '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json',
-                         '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf'}
-        return FileResponse(filepath, media_type=content_types.get(ext, 'application/octet-stream'))
-    # SPA fallback — serve index.html for client-side routing
-    index_path = os.path.join(GLRS_STATIC_ROOT, "index.html")
-    if os.path.exists(index_path):
-        return FileResponse(index_path, media_type="text/html")
-    raise HTTPException(status_code=404, detail="Not found")
-
-
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
