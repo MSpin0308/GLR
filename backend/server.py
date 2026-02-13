@@ -51,6 +51,7 @@ from client_followup import client_followup as client_followup_router
 from case_workflow_automation import case_workflow_automation as case_workflow_router
 from pacer_tool import pacer_router
 from archive_automation import archive_automation as archive_router
+from strategy_engine import strategy_engine as strategy_router
 from court_tools import court_tools_router
 from enforcement_pipeline import enforcement_pipeline as enforcement_pipeline_router
 from workflow_engine import workflow_engine as workflow_engine_router
@@ -1201,6 +1202,7 @@ app.include_router(client_followup_router)
 app.include_router(case_workflow_router)
 app.include_router(pacer_router)
 app.include_router(archive_router)
+app.include_router(strategy_router)
 app.include_router(court_tools_router)
 app.include_router(enforcement_pipeline_router)
 app.include_router(workflow_engine_router)
