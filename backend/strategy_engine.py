@@ -513,13 +513,18 @@ class ComplianceCheckRequest(BaseModel):
     method_id: str
     state: str
     case_data: dict = {}
+    case_id: str = ""
+    gross_weekly_earnings: float = 0
+    judgment_date: str = ""
+    requested_amount: float = 0
 
 
 @strategy_engine.post("/compliance-gate")
 async def check_state_compliance(req: ComplianceCheckRequest):
-    """Pre-execution compliance check. Verifies state-specific requirements
-    are met before allowing an enforcement action to proceed.
-    Returns PROCEED / BLOCKED / WARNING with specific reasons."""
+    """Full State Compliance Gate (SCG-1 through SCG-7).
+    Pre-execution check that BLOCKS enforcement if state requirements aren't met.
+    Gate depth adjusts by variation tier (HIGH=deep, MEDIUM=standard, LOW=minimal).
+    Every check is audit-logged for legal defensibility."""
 
     state = req.state.upper()
     method = req.method_id
@@ -529,113 +534,209 @@ async def check_state_compliance(req: ComplianceCheckRequest):
     blockers = []
     warnings = []
     requirements = []
+    exemption_calc = None
+    timeline_result = None
 
-    # 1. Check if method is available in this state
+    # Resolve variation tier — controls gate depth
+    tier_info = _get_variation_tier(method)
+    variation_tier = tier_info["variation"]
+    strictness = tier_info["strictness"]
+
+    checks.append({"check": "SCG-0_variation_tier", "status": "info",
+                   "message": f"Tool classified as {tier_info['label']} (strictness: {strictness})",
+                   "tier": tier_info})
+
+    # ── SCG-1: State Validity ──────────────────────────────
     conditional = CONDITIONAL_TOOLS.get(method)
     if conditional:
         if state in conditional.get("not_available", []):
-            checks.append({"check": "state_availability", "status": "blocked",
+            checks.append({"check": "SCG-1_state_validity", "status": "blocked",
                            "message": f"{method} is NOT available in {state}"})
             blockers.append("not_available_in_state")
         elif state in conditional.get("conditional_in", []):
-            checks.append({"check": "state_availability", "status": "warning",
+            checks.append({"check": "SCG-1_state_validity", "status": "warning",
                            "message": f"{method} is conditionally available in {state} — verify statute before proceeding"})
             warnings.append("conditional_availability")
         else:
-            checks.append({"check": "state_availability", "status": "pass",
+            checks.append({"check": "SCG-1_state_validity", "status": "pass",
                            "message": f"{method} is available in {state}"})
     else:
-        checks.append({"check": "state_availability", "status": "pass",
+        checks.append({"check": "SCG-1_state_validity", "status": "pass",
                        "message": f"{method} is a standard tool available in all states"})
 
-    # 2. Check state-specific rules
+    # ── SCG-2: Judgment Status Check ──────────────────────
+    if req.judgment_date:
+        timeline_result = check_judgment_timeline(state, req.judgment_date)
+        if timeline_result["status"] == "expired":
+            checks.append({"check": "SCG-2_judgment_status", "status": "blocked",
+                           "message": timeline_result["message"],
+                           "detail": timeline_result})
+            blockers.append("judgment_expired")
+        elif timeline_result["status"] == "expiring_soon":
+            checks.append({"check": "SCG-2_judgment_status", "status": "warning",
+                           "message": timeline_result["message"],
+                           "detail": timeline_result})
+            warnings.append("judgment_expiring_soon")
+        else:
+            checks.append({"check": "SCG-2_judgment_status", "status": "pass",
+                           "message": timeline_result["message"],
+                           "detail": timeline_result})
+    else:
+        checks.append({"check": "SCG-2_judgment_status", "status": "info",
+                       "message": "No judgment date provided — timeline check skipped"})
+
+    # ── SCG-3: Exemption Calculation Check (HIGH variation only) ──
+    income_methods = {"wage_garnishment", "earnings_garnishment_1099", "bank_levy",
+                      "repeated_bank_levy", "commission_garnishment", "rent_garnishment"}
+    if method in income_methods and (variation_tier == "high" or strictness in ("strict", "maximum")):
+        if req.gross_weekly_earnings > 0:
+            exemption_calc = calculate_wage_exemption(state, req.gross_weekly_earnings)
+            if req.requested_amount > 0 and req.requested_amount > exemption_calc.get("max_garnishable", 0):
+                checks.append({"check": "SCG-3_exemption_calculation", "status": "blocked",
+                               "message": f"Requested ${req.requested_amount:.2f} exceeds max garnishable ${exemption_calc['max_garnishable']:.2f} in {state}",
+                               "calculation": exemption_calc})
+                blockers.append("exemption_violation")
+            else:
+                checks.append({"check": "SCG-3_exemption_calculation", "status": "pass",
+                               "message": f"Max garnishable: ${exemption_calc['max_garnishable']:.2f}/wk in {state}",
+                               "calculation": exemption_calc})
+        else:
+            checks.append({"check": "SCG-3_exemption_calculation", "status": "warning",
+                           "message": "No gross earnings provided — cannot verify exemption compliance. Provide gross_weekly_earnings.",
+                           "note": "HIGH variation tool requires exemption verification"})
+            if variation_tier == "high":
+                warnings.append("exemption_not_verified")
+
+    # ── SCG-4: Notice Requirement Check ───────────────────
     state_rules = STATE_COMPLIANCE_RULES.get(method, {}).get(state, {})
     if state_rules:
-        # Notice requirements
         if state_rules.get("notice_to_debtor_required"):
             requirements.append({"type": "notice", "detail": "Debtor must be served with notice",
                                 "timing": state_rules.get("notice_days_before_employer_service") or
                                           state_rules.get("notice_days_after_employer_service") or "concurrent"})
-
         if state_rules.get("simultaneous_service_required"):
             requirements.append({"type": "service", "detail": "Must serve debtor and third party simultaneously"})
-
         if state_rules.get("personal_service_required"):
             requirements.append({"type": "service", "detail": "Personal service required (no mail)"})
 
-        if state_rules.get("hearing_required"):
-            requirements.append({"type": "hearing", "detail": "Court hearing required before enforcement"})
-
-        if state_rules.get("citation_required"):
-            requirements.append({"type": "citation", "detail": "Must file citation with the court"})
-
-        # Exemption info
-        if state_rules.get("exempt_amount"):
-            requirements.append({"type": "exemption", "detail": f"Exempt amount: {state_rules['exempt_amount']}"})
-
-        # Forms
-        if state_rules.get("forms_required"):
-            requirements.append({"type": "forms", "detail": f"Required forms: {', '.join(state_rules['forms_required'])}"})
-
-        # Filing location
-        if state_rules.get("filing_location"):
-            requirements.append({"type": "filing", "detail": f"File at: {state_rules['filing_location']}"})
-
-        # Renewal
-        if state_rules.get("renewal_required"):
-            requirements.append({"type": "renewal",
-                                "detail": f"Must re-file every {state_rules.get('renewal_period_days')} days"})
-
-        checks.append({"check": "state_rules", "status": "info",
-                       "message": f"{len(requirements)} state-specific requirements for {state}",
-                       "requirements": requirements})
+        checks.append({"check": "SCG-4_notice_requirements", "status": "info",
+                       "message": f"{sum(1 for r in requirements if r['type'] in ('notice','service'))} notice/service requirements for {state}"})
     else:
-        checks.append({"check": "state_rules", "status": "info",
-                       "message": f"No state-specific rules mapped for {method} in {state} — use standard procedure"})
+        checks.append({"check": "SCG-4_notice_requirements", "status": "info",
+                       "message": "No specific notice rules mapped — use standard procedure"})
 
-    # 3. Data sufficiency for this specific method
-    from enforcement_registry import get_method
-    method_info = get_method(method)
+    # ── SCG-5: Service Method / Hearing Check ─────────────
+    if state_rules.get("hearing_required"):
+        requirements.append({"type": "hearing", "detail": "Court hearing required before enforcement"})
+        checks.append({"check": "SCG-5_service_method", "status": "warning",
+                       "message": f"{state} requires a court hearing before this enforcement action"})
+        warnings.append("hearing_required")
+    elif state_rules.get("citation_required"):
+        requirements.append({"type": "citation", "detail": "Must file citation with the court"})
+        checks.append({"check": "SCG-5_service_method", "status": "info",
+                       "message": f"{state} requires filing a citation"})
+    else:
+        checks.append({"check": "SCG-5_service_method", "status": "pass",
+                       "message": "Standard service method applies"})
+
+    # ── SCG-6: Statutory Eligibility (Conditional tools only) ──
+    if strictness == "maximum" or conditional:
+        statute_info = state_rules.get("statute") or ""
+        if state_rules.get("requires_specific_statute") and not statute_info:
+            checks.append({"check": "SCG-6_statutory_eligibility", "status": "blocked",
+                           "message": f"Statutory citation required for {method} in {state} but not verified"})
+            blockers.append("statute_not_verified")
+        elif statute_info:
+            checks.append({"check": "SCG-6_statutory_eligibility", "status": "pass",
+                           "message": f"Statute verified: {statute_info}"})
+        else:
+            checks.append({"check": "SCG-6_statutory_eligibility", "status": "info",
+                           "message": "No specific statutory citation mapped — verify manually for conditional tools"})
+    else:
+        checks.append({"check": "SCG-6_statutory_eligibility", "status": "pass",
+                       "message": "Not a conditional tool — no specific statute required"})
+
+    # ── SCG-7: Timeline Check (handled in SCG-2 above) ────
+    # Add remaining state rule details to requirements
+    if state_rules.get("exempt_amount"):
+        requirements.append({"type": "exemption", "detail": f"Exempt amount: {state_rules['exempt_amount']}"})
+    if state_rules.get("forms_required"):
+        requirements.append({"type": "forms", "detail": f"Required forms: {', '.join(state_rules['forms_required'])}"})
+    if state_rules.get("filing_location"):
+        requirements.append({"type": "filing", "detail": f"File at: {state_rules['filing_location']}"})
+    if state_rules.get("renewal_required"):
+        requirements.append({"type": "renewal",
+                            "detail": f"Must re-file every {state_rules.get('renewal_period_days')} days"})
+
+    if requirements:
+        checks.append({"check": "state_requirements_summary", "status": "info",
+                       "message": f"{len(requirements)} total requirements for {method} in {state}",
+                       "requirements": requirements})
+
+    # ── Data sufficiency for this specific method ─────────
+    from enforcement_registry import get_method as _get_method
+    method_info = _get_method(method)
     if method_info:
         prereqs = method_info.get("prerequisites", [])
         missing_prereqs = []
         for prereq in prereqs:
             if prereq == "active_judgment":
-                continue  # Always checked elsewhere
+                continue
             field_value = case.get(prereq) or case.get(prereq.replace("_", ""))
             if not field_value:
                 missing_prereqs.append(prereq)
 
         if missing_prereqs:
-            checks.append({"check": "prerequisites", "status": "warning",
+            checks.append({"check": "data_sufficiency", "status": "warning",
                            "message": f"Missing prerequisites: {', '.join(missing_prereqs)}",
                            "missing": missing_prereqs})
             warnings.append("missing_prerequisites")
         else:
-            checks.append({"check": "prerequisites", "status": "pass",
+            checks.append({"check": "data_sufficiency", "status": "pass",
                            "message": "All prerequisites met"})
 
-    # Overall gate decision
+    # ── OVERALL GATE DECISION ─────────────────────────────
     if blockers:
         gate = "BLOCKED"
         reason = f"Cannot execute {method} in {state}: {', '.join(blockers)}"
+    elif warnings and strictness in ("strict", "maximum"):
+        gate = "APPROVED_WITH_WARNING"
+        reason = f"Proceed with caution — {len(warnings)} warning(s): {', '.join(warnings)}"
     elif warnings:
-        gate = "PROCEED_WITH_CAUTION"
-        reason = f"Can proceed but review warnings: {', '.join(warnings)}"
+        gate = "APPROVED_WITH_WARNING"
+        reason = f"Can proceed but review {len(warnings)} warning(s): {', '.join(warnings)}"
     else:
-        gate = "PROCEED"
+        gate = "APPROVED"
         reason = f"All compliance checks passed for {method} in {state}"
+
+    # ── AUDIT LOG (every check logged for defensibility) ──
+    _log_compliance_check(
+        case_id=req.case_id or "unknown",
+        method=method,
+        state=state,
+        gate_result=gate,
+        reason=reason,
+        requirements=requirements,
+        blockers=blockers,
+        variation_tier=tier_info["label"],
+        exemption_calc=exemption_calc,
+        timeline_check=timeline_result,
+    )
 
     return {
         "gate": gate,
         "method": method,
         "state": state,
+        "variation_tier": tier_info,
         "reason": reason,
         "checks": checks,
         "blockers": blockers,
         "warnings": warnings,
         "requirements": requirements,
         "state_rules": state_rules,
+        "exemption_calculation": exemption_calc,
+        "timeline_check": timeline_result,
+        "audit_logged": True,
     }
 
 
