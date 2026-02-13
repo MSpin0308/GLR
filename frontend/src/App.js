@@ -30,6 +30,13 @@ import SubagentsPage from "@/pages/mission/SubagentsPage";
 
 // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
 
+function GlrsRedirect() {
+  React.useEffect(() => {
+    window.location.href = `${process.env.REACT_APP_BACKEND_URL}/api/cockpit/glrs/`;
+  }, []);
+  return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'#666'}}>Redirecting to GLRS...</div>;
+}
+
 function AppRouter() {
   const location = useLocation();
   
