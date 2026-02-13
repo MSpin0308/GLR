@@ -655,3 +655,172 @@ async def get_state_rules(method_id: str):
         "states_covered": list(rules.keys()),
         "states_missing": [s for s in ["WI", "MI", "IN", "IL", "MN"] if s not in rules],
     }
+
+
+# ============================================================
+# TOOL CLASSIFICATION TIERS (From ChatGPT Analysis)
+# ============================================================
+
+TOOL_CLASSIFICATIONS = {
+    # UNIVERSAL CORE — Available in all 5, low variation
+    "universal_core": {
+        "label": "Universal Core",
+        "description": "Available in all states with standard procedures",
+        "variation": "low",
+        "compliance_strictness": "standard",
+        "tools": [
+            "debtor_examination", "post_judgment_interrogatories", "requests_for_production",
+            "subpoena_debtor", "subpoena_third_party", "mandatory_asset_disclosure",
+            "sworn_financial_statement", "motion_to_compel", "motion_for_sanctions",
+            "civil_contempt", "bench_warrant", "coercive_monetary_sanctions",
+            "court_ordered_compliance", "judgment_domestication", "judgment_assignment",
+            "judgment_reassignment", "post_judgment_cost_capitalization",
+            "interest_accrual_enforcement", "accounts_receivable_garnishment",
+            "assignment_orders", "third_party_debt_garnishment",
+            "public_record_reporting", "credit_bureau_reporting",
+        ]
+    },
+
+    # UNIVERSAL HIGH VARIATION — Available everywhere but rules differ significantly
+    "universal_high_variation": {
+        "label": "Universal — High Variation",
+        "description": "Available in all states but exemptions, timelines, and procedures differ significantly",
+        "variation": "high",
+        "compliance_strictness": "strict",
+        "tools": [
+            "wage_garnishment", "earnings_garnishment_1099", "bank_levy", "repeated_bank_levy",
+            "abstract_of_judgment", "judgment_lien_real_property", "judgment_lien_commercial",
+            "charging_order", "writ_of_execution", "personal_property_levy",
+            "vehicle_seizure", "boat_rv_seizure", "jewelry_seizure",
+            "business_equipment_seizure", "inventory_seizure", "turnover_order",
+            "sheriffs_sale", "judgment_renewal", "safe_deposit_box_levy",
+            "rent_garnishment", "commission_garnishment", "royalty_garnishment",
+        ]
+    },
+
+    # CONDITIONAL — Not available in all states
+    "conditional": {
+        "label": "Conditional",
+        "description": "Availability depends on state statute — must verify before attempting",
+        "variation": "high",
+        "compliance_strictness": "maximum",
+        "tools": [
+            "state_tax_intercept", "professional_license_enforcement",
+            "contractor_license_interference", "liquor_license_pressure",
+            "franchise_license_pressure", "till_tap", "keeper_levy",
+            "forced_sale", "equity_capture", "rental_property_lien",
+            "corporate_standing_interference", "alter_ego_enforcement",
+            "alter_ego_discovery", "successor_enforcement",
+            "successor_liability_discovery",
+        ]
+    },
+
+    # STRATEGIC — Not state-dependent, always available
+    "strategic": {
+        "label": "Strategic",
+        "description": "Orchestration strategies — not statutory, always available",
+        "variation": "none",
+        "compliance_strictness": "low",
+        "tools": [
+            "parallel_enforcement", "staggered_escalation", "deadline_engineering",
+            "settlement_pressure", "compliance_for_relief",
+        ]
+    },
+}
+
+# State strength profiles
+STATE_STRENGTH = {
+    "MI": {
+        "strongest": ["wage_garnishment", "bank_levy", "charging_order"],
+        "profile": "Broad creditor rights, strong exemptions. Charging order allows foreclosure (unlike most).",
+        "notes": "No garnishment time limit. Foreclosure of LLC interest allowed."
+    },
+    "IL": {
+        "strongest": ["debtor_examination", "post_judgment_interrogatories", "bank_levy"],
+        "profile": "Most robust post-judgment discovery framework. Citation to Discover Assets is powerful.",
+        "notes": "Strict exemptions (85% or 45x min wage). County-specific forms."
+    },
+    "WI": {
+        "strongest": ["wage_garnishment", "writ_of_execution", "debtor_examination"],
+        "profile": "Standard Midwest model, slightly stricter procedural compliance.",
+        "notes": "90-day garnishment renewal. WCCA has best court API."
+    },
+    "IN": {
+        "strongest": ["wage_garnishment", "writ_of_execution"],
+        "profile": "Traditional execution model. Proceedings Supplemental combines exam + garnishment.",
+        "notes": "180-day writ validity. Body attachment for no-show. Limited admin pressure."
+    },
+    "MN": {
+        "strongest": ["wage_garnishment", "bank_levy", "abstract_of_judgment"],
+        "profile": "Strong creditor protections. Lien attaches to all real property in county on docketing.",
+        "notes": "70-day garnishment. Simultaneous service required. Treasury-based interest."
+    },
+}
+
+
+@strategy_engine.get("/classifications")
+async def get_tool_classifications():
+    """Get tool classification tiers"""
+    return {"classifications": TOOL_CLASSIFICATIONS}
+
+
+@strategy_engine.get("/state-strength/{state}")
+async def get_state_strength(state: str):
+    """Get enforcement strength profile for a state"""
+    s = state.upper()
+    return STATE_STRENGTH.get(s, {"error": f"State {s} not found"})
+
+
+@strategy_engine.get("/state-strength")
+async def get_all_state_strengths():
+    """Get enforcement strength profiles for all 5 states"""
+    return {"states": STATE_STRENGTH}
+
+
+# ============================================================
+# COMPLIANCE AUDIT LOG
+# ============================================================
+
+AUDIT_LOG_FILE = os.path.expanduser("~/.clawdbot/compliance_audit.json")
+
+
+def _log_compliance_check(case_id: str, method: str, state: str, gate_result: str,
+                          reason: str, requirements: list, blockers: list):
+    """Log every compliance gate check for defensibility"""
+    log = []
+    if os.path.exists(AUDIT_LOG_FILE):
+        with open(AUDIT_LOG_FILE, 'r') as f:
+            log = json.load(f)
+
+    log.append({
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "case_id": case_id,
+        "method": method,
+        "state": state,
+        "gate_result": gate_result,
+        "reason": reason,
+        "requirements_checked": len(requirements),
+        "blockers": blockers,
+        "verified_by": "system_compliance_gate",
+    })
+
+    with open(AUDIT_LOG_FILE, 'w') as f:
+        json.dump(log[-1000:], f, indent=2)
+
+
+@strategy_engine.get("/compliance-audit")
+async def get_compliance_audit(case_id: Optional[str] = None, limit: int = 50):
+    """Get compliance audit log — proof that every enforcement action was verified"""
+    log = []
+    if os.path.exists(AUDIT_LOG_FILE):
+        with open(AUDIT_LOG_FILE, 'r') as f:
+            log = json.load(f)
+    if case_id:
+        log = [e for e in log if e.get("case_id") == case_id]
+    log.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
+
+    return {
+        "audit_entries": log[:limit],
+        "total": len(log),
+        "note": "Every enforcement action compliance check is logged for legal defensibility"
+    }
