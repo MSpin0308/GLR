@@ -1174,10 +1174,34 @@ async def check_timeline(state: str, judgment_date: str):
 
 
 # ============================================================
-# COMPLIANCE AUDIT LOG
+# COMPLIANCE AUDIT LOG — MongoDB-backed for immutability
 # ============================================================
 
 AUDIT_LOG_FILE = os.path.expanduser("~/.clawdbot/compliance_audit.json")
+
+# MongoDB audit log (primary store — append-only)
+_mongo_audit_db = None
+
+def _get_audit_db():
+    """Lazy init MongoDB connection for audit logging"""
+    global _mongo_audit_db
+    if _mongo_audit_db is None:
+        from motor.motor_asyncio import AsyncIOMotorClient
+        mongo_url = os.environ.get('MONGO_URL')
+        db_name = os.environ.get('DB_NAME', 'glrs')
+        if mongo_url:
+            _mongo_audit_db = AsyncIOMotorClient(mongo_url)[db_name]
+    return _mongo_audit_db
+
+
+async def _log_compliance_check_async(entry: dict):
+    """Write audit entry to MongoDB (append-only, immutable)"""
+    db = _get_audit_db()
+    if db is not None:
+        try:
+            await db.compliance_audit_log.insert_one({**entry})
+        except Exception as e:
+            logger.warning(f"MongoDB audit write failed: {e}")
 
 
 def _log_compliance_check(case_id: str, method: str, state: str, gate_result: str,
@@ -1186,15 +1210,8 @@ def _log_compliance_check(case_id: str, method: str, state: str, gate_result: st
                           timeline_check: dict = None, user_id: str = "anonymous",
                           triggered_by: str = "user"):
     """Log every compliance gate check for defensibility.
-    Full audit trail per ChatGPT compliance architecture."""
+    Writes to both MongoDB (primary, append-only) and JSON file (backup)."""
     os.makedirs(os.path.dirname(AUDIT_LOG_FILE), exist_ok=True)
-    log = []
-    if os.path.exists(AUDIT_LOG_FILE):
-        try:
-            with open(AUDIT_LOG_FILE, 'r') as f:
-                log = json.load(f)
-        except (json.JSONDecodeError, IOError):
-            log = []
 
     entry = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
