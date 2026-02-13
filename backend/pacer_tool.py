@@ -97,7 +97,7 @@ def _log_cost(case_id: str, charged: bool):
 async def _get_pacer_token() -> Optional[str]:
     """Authenticate with PACER and get token"""
     try:
-        async with httpx.AsyncClient(verify=False, timeout=15) as client:
+        async with httpx.AsyncClient(verify=False, timeout=8) as client:
             resp = await client.post(PACER_AUTH_URL,
                 json=PACER_CREDENTIALS,
                 headers={"Content-Type": "application/json", "Accept": "application/json"})
