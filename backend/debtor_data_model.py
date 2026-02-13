@@ -320,8 +320,8 @@ def get_enforcement_readiness(known_fields: dict) -> dict:
             if method_id in field_def.get("required_for", []) or "all" in field_def.get("required_for", []):
                 required_fields.add(field_id)
 
-        # Check what we have
-        have = set(k for k, v in known_fields.items() if v is not None and v != "" and v is not False)
+        # Check what we have — treat "no"/"none"/"false" string values as KNOWN (they answer the question)
+        have = set(k for k, v in known_fields.items() if v is not None and v != "")
         missing = required_fields - have
         critical_missing = [f for f in missing if DEBTOR_DATA_FIELDS.get(f, {}).get("priority") == "critical"]
 
