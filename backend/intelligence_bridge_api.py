@@ -66,8 +66,8 @@ def _build_unified_profile(req: UnifiedProfileRequest) -> dict:
         "employer_address": lambda c: c.get("employer_address"),
         "employer_phone": lambda c: c.get("employer_phone"),
         "bank_name": lambda c: c.get("known_bank_name"),
-        "military_status": lambda c: "active" if c.get("is_military_service_member") else None,
-        "bankruptcy_history": lambda c: c.get("has_bankruptcy_filing"),
+        "military_status": lambda c: "active" if c.get("is_military_service_member") else ("none" if c.get("is_military_service_member") is False else None),
+        "bankruptcy_history": lambda c: "yes" if c.get("has_bankruptcy_filing") else ("no" if c.get("has_bankruptcy_filing") is False else None),
         "vehicles": lambda c: c.get("vehicle_description") or c.get("vehicle_license_plate"),
         "business_legal_name": lambda c: c.get("debtor_business_name") if c.get("judgment_against_business") else None,
     }
@@ -75,7 +75,7 @@ def _build_unified_profile(req: UnifiedProfileRequest) -> dict:
     case = req.case_data
     for field_id, extractor in client_mapping.items():
         val = extractor(case)
-        if val is not None and val != "" and val is not False:
+        if val is not None and val != "":
             profile[field_id] = {
                 "value": val,
                 "source_type": "client",
