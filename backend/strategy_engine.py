@@ -100,54 +100,150 @@ SEQUENCING_RULES = [
 
 # Unlock mappings: when method X completes or discovers data, what becomes available
 UNLOCK_MAP = {
-    # Discovery unlocks enforcement
+    # ── Discovery unlocks enforcement ──
     "debtor_examination": {
         "discovers": ["employer_name", "bank_name", "property_address", "business_legal_name", "vehicles", "income_source"],
         "unlocks_if_employer_found": ["wage_garnishment", "earnings_garnishment_1099"],
         "unlocks_if_bank_found": ["bank_levy", "repeated_bank_levy", "safe_deposit_box_levy"],
-        "unlocks_if_property_found": ["judgment_lien_real_property", "forced_sale"],
-        "unlocks_if_business_found": ["charging_order", "ucc1_filing", "accounts_receivable_garnishment", "till_tap"],
+        "unlocks_if_property_found": ["judgment_lien_real_property", "forced_sale", "equity_capture"],
+        "unlocks_if_business_found": ["charging_order", "ucc1_filing", "accounts_receivable_garnishment", "till_tap", "keeper_levy"],
+        "unlocks_if_vehicle_found": ["vehicle_seizure", "boat_rv_seizure"],
         "unlocks_if_noncompliant": ["motion_to_compel", "civil_contempt", "bench_warrant"],
     },
     "post_judgment_interrogatories": {
-        "discovers": ["employer_name", "bank_name", "income_source", "property_address"],
+        "discovers": ["employer_name", "bank_name", "income_source", "property_address", "business_legal_name"],
         "unlocks_if_employer_found": ["wage_garnishment"],
         "unlocks_if_bank_found": ["bank_levy"],
+        "unlocks_if_property_found": ["judgment_lien_real_property"],
         "unlocks_if_noncompliant": ["motion_to_compel", "motion_for_sanctions"],
     },
     "subpoena_third_party": {
         "discovers": ["bank_name", "employer_name", "accounts_receivable"],
         "unlocks_if_bank_found": ["bank_levy"],
         "unlocks_if_employer_found": ["wage_garnishment"],
+        "unlocks_if_receivables_found": ["accounts_receivable_garnishment", "third_party_debt_garnishment"],
+    },
+    "requests_for_production": {
+        "discovers": ["bank_name", "property_address", "business_legal_name", "accounts_receivable"],
+        "unlocks_if_noncompliant": ["motion_to_compel"],
+    },
+    "deposition_debtor": {
+        "discovers": ["employer_name", "bank_name", "property_address", "vehicles", "income_source"],
+        "unlocks_if_employer_found": ["wage_garnishment"],
+        "unlocks_if_bank_found": ["bank_levy"],
     },
 
-    # Enforcement completion unlocks next steps
+    # ── Income & Funds: completion unlocks next steps ──
     "wage_garnishment": {
         "on_completion": ["post_judgment_cost_capitalization", "interest_accrual_enforcement"],
         "on_noncompliant_employer": ["motion_to_compel", "motion_for_sanctions"],
-        "on_expiration": ["wage_garnishment"],  # Re-file
+        "on_expiration": ["wage_garnishment"],
+    },
+    "earnings_garnishment_1099": {
+        "on_completion": ["post_judgment_cost_capitalization"],
+        "on_noncompliant": ["motion_to_compel"],
     },
     "bank_levy": {
         "on_completion": ["post_judgment_cost_capitalization"],
         "on_insufficient": ["repeated_bank_levy", "debtor_examination"],
         "on_exemption_claimed": ["motion_to_compel"],
     },
-    "abstract_of_judgment": {
-        "unlocks": ["judgment_lien_real_property", "forced_sale", "equity_capture"],
+    "repeated_bank_levy": {
+        "on_completion": ["post_judgment_cost_capitalization"],
     },
-    "judgment_domestication": {
-        "unlocks": ["wage_garnishment", "bank_levy", "writ_of_execution", "abstract_of_judgment"],
-        "note": "All enforcement tools now available in new state",
+    "safe_deposit_box_levy": {
+        "on_completion": ["post_judgment_cost_capitalization"],
+    },
+    "assignment_orders": {
+        "on_completion": ["post_judgment_cost_capitalization"],
+        "on_noncompliant": ["motion_to_compel"],
+    },
+    "accounts_receivable_garnishment": {
+        "on_completion": ["post_judgment_cost_capitalization"],
+    },
+    "rent_garnishment": {
+        "on_completion": ["post_judgment_cost_capitalization"],
+    },
+    "commission_garnishment": {
+        "on_completion": ["post_judgment_cost_capitalization"],
+    },
+    "royalty_garnishment": {
+        "on_completion": ["post_judgment_cost_capitalization"],
+    },
+    "settlement_proceeds_intercept": {
+        "on_completion": ["post_judgment_cost_capitalization"],
     },
 
-    # Non-compliance escalation
+    # ── Property: seizure chain ──
+    "writ_of_execution": {
+        "unlocks": ["personal_property_levy", "vehicle_seizure", "business_equipment_seizure",
+                     "inventory_seizure", "jewelry_seizure", "sheriffs_sale"],
+    },
+    "personal_property_levy": {
+        "on_completion": ["sheriffs_sale", "post_judgment_cost_capitalization"],
+    },
+    "vehicle_seizure": {
+        "on_completion": ["sheriffs_sale", "post_judgment_cost_capitalization"],
+    },
+    "business_equipment_seizure": {
+        "on_completion": ["sheriffs_sale"],
+    },
+    "sheriffs_sale": {
+        "on_completion": ["post_judgment_cost_capitalization"],
+    },
+    "turnover_order": {
+        "on_noncompliant": ["civil_contempt", "coercive_monetary_sanctions"],
+    },
+
+    # ── Real Estate chain ──
+    "abstract_of_judgment": {
+        "unlocks": ["judgment_lien_real_property", "judgment_lien_commercial",
+                     "rental_property_lien", "forced_sale", "equity_capture"],
+    },
+    "judgment_lien_real_property": {
+        "unlocks": ["forced_sale", "equity_capture"],
+    },
+    "forced_sale": {
+        "on_completion": ["post_judgment_cost_capitalization"],
+    },
+
+    # ── Business chain ──
+    "charging_order": {
+        "on_completion": ["post_judgment_cost_capitalization"],
+        "on_noncompliant": ["civil_contempt"],
+    },
+    "ucc1_filing": {
+        "unlocks": ["corporate_standing_interference"],
+    },
+    "alter_ego_discovery": {
+        "on_completion": ["alter_ego_enforcement"],
+    },
+    "successor_liability_discovery": {
+        "on_completion": ["successor_enforcement"],
+    },
+
+    # ── Judgment expansion ──
+    "judgment_domestication": {
+        "unlocks": ["wage_garnishment", "bank_levy", "writ_of_execution", "abstract_of_judgment",
+                     "debtor_examination", "post_judgment_interrogatories"],
+        "note": "All enforcement tools now available in new state",
+    },
+    "judgment_renewal": {
+        "unlocks": ["wage_garnishment", "bank_levy", "writ_of_execution"],
+        "note": "Judgment renewed — enforcement period extended",
+    },
+
+    # ── Non-compliance escalation ──
     "motion_to_compel": {
         "on_granted": ["court_ordered_compliance"],
         "on_continued_noncompliance": ["civil_contempt", "coercive_monetary_sanctions"],
     },
     "civil_contempt": {
         "on_found_contempt": ["bench_warrant", "coercive_monetary_sanctions"],
-        "on_compliance": ["wage_garnishment", "bank_levy"],  # Now have the info
+        "on_compliance": ["wage_garnishment", "bank_levy"],
+    },
+    "motion_for_sanctions": {
+        "on_granted": ["coercive_monetary_sanctions"],
     },
 }
 
