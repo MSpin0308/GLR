@@ -368,3 +368,110 @@ async def batch_check_followups(clients: list):
         "emails_pending": len(results["emails_to_send"]),
         "archives_pending": len(results["archives"]),
     }
+
+
+# ============================================================
+# PARTNER APPLICATION FOLLOW-UP
+# ============================================================
+
+PARTNER_FOLLOWUP_SEQUENCE = [
+    {"hours": 0, "email_id": "partner_received",
+     "subject": "We've Received Your Partner Application — Great Lakes Recovery Services",
+     "template": "partner_received"},
+    {"hours": 48, "email_id": "partner_review",
+     "subject": "Your Partner Application is Under Review",
+     "template": "partner_review"},
+    {"days": 7, "email_id": "partner_followup",
+     "subject": "Following Up on Your Partner Application",
+     "template": "partner_followup"},
+]
+
+
+def _partner_email(template: str, name: str) -> dict:
+    first = name.split()[0] if name else "there"
+    templates = {
+        "partner_received": {
+            "subject": "We've Received Your Partner Application",
+            "body": f"""Hi {first},
+
+Thank you for applying to the Great Lakes Recovery Services Partner Program.
+
+We've received your application and our team will review it within 1-2 business days. We'll reach out to schedule a brief call to discuss the partnership details and answer any questions.
+
+In the meantime, if you have any urgent questions, feel free to reply to this email.
+
+Best regards,
+Great Lakes Recovery Services — Partner Program"""
+        },
+        "partner_review": {
+            "subject": "Your Partner Application is Under Review",
+            "body": f"""Hi {first},
+
+Just a quick update — your partner application is currently being reviewed by our team. We want to make sure we set up the right partnership structure for your needs.
+
+One of our team members will be reaching out shortly to discuss:
+- Your preferred partnership type (client partner, referral, or both)
+- Commission structure options
+- Volume expectations and onboarding timeline
+
+We look forward to speaking with you soon.
+
+Best regards,
+Great Lakes Recovery Services"""
+        },
+        "partner_followup": {
+            "subject": "Following Up on Your Partner Application",
+            "body": f"""Hi {first},
+
+We wanted to follow up on your partner application submitted last week. We've been reviewing your information and would love to connect.
+
+Would you be available for a brief 15-minute call this week? Just reply with a few times that work for you, or call us directly.
+
+If you're no longer interested, no worries at all — just let us know.
+
+Best regards,
+Great Lakes Recovery Services"""
+        },
+    }
+    return templates.get(template, {"subject": "Update", "body": "We'll be in touch."})
+
+
+@client_followup.post("/partner-check")
+async def check_partner_followup(partner_id: str, partner_name: str, email: str,
+                                  applied_at: str, status: str = "pending"):
+    """Check what follow-up is needed for a partner application"""
+    if status != "pending":
+        return {"action": "none", "reason": f"Application status is {status} — no follow-up needed"}
+
+    log = _load_followup_log()
+    now = datetime.now(timezone.utc)
+
+    try:
+        applied = datetime.fromisoformat(applied_at.replace("Z", "+00:00"))
+    except:
+        applied = now
+
+    hours_since = (now - applied).total_seconds() / 3600
+    sent = [e["email_id"] for e in log if e.get("client_id") == partner_id]
+
+    for step in PARTNER_FOLLOWUP_SEQUENCE:
+        trigger_hours = step.get("hours", step.get("days", 0) * 24)
+        if step["email_id"] not in sent and hours_since >= trigger_hours:
+            email_content = _partner_email(step["template"], partner_name)
+            log.append({
+                "client_id": partner_id,
+                "client_name": partner_name,
+                "email_id": step["email_id"],
+                "email_subject": email_content["subject"],
+                "sent_at": now.isoformat(),
+                "type": "partner",
+            })
+            _save_followup_log(log)
+            return {
+                "action": "send_email",
+                "email_id": step["email_id"],
+                "email": email_content,
+                "hours_since_application": round(hours_since, 1),
+            }
+
+    return {"action": "none", "reason": "All partner follow-ups sent or not yet due"}
