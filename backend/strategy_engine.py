@@ -543,6 +543,8 @@ class ComplianceCheckRequest(BaseModel):
     gross_weekly_earnings: float = 0
     judgment_date: str = ""
     requested_amount: float = 0
+    user_id: str = ""
+    triggered_by: str = "user"  # "user" | "agent" | "system"
 
 
 @strategy_engine.post("/compliance-gate")
