@@ -805,6 +805,13 @@ TOOL_CLASSIFICATIONS = {
             "interest_accrual_enforcement", "accounts_receivable_garnishment",
             "assignment_orders", "third_party_debt_garnishment",
             "public_record_reporting", "credit_bureau_reporting",
+            # Previously unclassified discovery/subpoena methods
+            "court_ordered_asset_declaration", "deposition_debtor", "deposition_business_officers",
+            "subpoena_tax_records", "subpoena_payment_processors", "subpoena_landlords",
+            "subpoena_utilities", "skip_tracing_court", "employment_verification_court",
+            "business_record_examination", "ownership_interest_discovery",
+            # Previously unclassified business methods
+            "ucc1_filing", "sos_filings",
         ]
     },
 
@@ -822,6 +829,8 @@ TOOL_CLASSIFICATIONS = {
             "business_equipment_seizure", "inventory_seizure", "turnover_order",
             "sheriffs_sale", "judgment_renewal", "safe_deposit_box_levy",
             "rent_garnishment", "commission_garnishment", "royalty_garnishment",
+            # Previously unclassified income method
+            "settlement_proceeds_intercept",
         ]
     },
 
