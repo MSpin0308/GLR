@@ -142,11 +142,15 @@ class TestComplianceGate:
     """POST /compliance-gate — Full SCG-1 through SCG-7 checks"""
 
     def test_compliance_gate_approved_standard_tool(self):
-        """Standard tool like debtor_examination should be APPROVED"""
+        """Standard tool like debtor_examination should be APPROVED when prerequisites are met"""
         payload = {
             "method_id": "debtor_examination",
             "state": "WI",
-            "case_id": "TEST_case_001"
+            "case_id": "TEST_case_001",
+            "case_data": {
+                "debtor_identified": True,
+                "active_judgment": True
+            }
         }
         response = requests.post(f"{API_PREFIX}/compliance-gate", json=payload)
         assert response.status_code == 200
