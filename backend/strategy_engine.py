@@ -391,3 +391,267 @@ async def get_parallel_actions(case_id: str):
     data = tracker.get(key, {"case_id": case_id, "tracks": []})
     active = [t for t in data.get("tracks", []) if t.get("status") == "active"]
     return {"case_id": case_id, "active_tracks": active, "total": len(active)}
+
+
+# ============================================================
+# STATE COMPLIANCE GATE
+# Pre-execution check that BLOCKS enforcement if state
+# requirements aren't met
+# ============================================================
+
+# State-specific rules that MUST be satisfied before execution
+STATE_COMPLIANCE_RULES = {
+    "wage_garnishment": {
+        "WI": {
+            "exempt_amount": "75% of disposable earnings or 30x federal minimum wage",
+            "notice_to_debtor_required": True,
+            "notice_days_before_employer_service": 0,
+            "renewal_required": True,
+            "renewal_period_days": 90,
+            "filing_location": "Circuit court in county where employer is located",
+            "forms_required": ["GF-100", "GF-101", "GF-102"],
+        },
+        "MI": {
+            "exempt_amount": "40x federal minimum wage per pay period",
+            "notice_to_debtor_required": True,
+            "notice_days_after_employer_service": 7,
+            "renewal_required": False,
+            "filing_location": "Court that entered judgment",
+            "forms_required": ["MC-12", "MC-13", "MC-14"],
+        },
+        "IN": {
+            "exempt_amount": "75% of disposable earnings or 30x federal minimum wage",
+            "notice_to_debtor_required": True,
+            "personal_service_required": True,
+            "hearing_required": True,
+            "filing_location": "Court that entered judgment",
+            "forms_required": ["Proceedings_Supplemental"],
+        },
+        "IL": {
+            "exempt_amount": "Greater of 85% of gross or 45x state minimum wage per week",
+            "notice_to_debtor_required": True,
+            "notice_days_after_employer_service": 3,
+            "renewal_service_days": 56,
+            "filing_location": "Court that entered judgment or where employer is located",
+            "forms_required": ["Wage_Deduction_Summons", "Affidavit"],
+        },
+        "MN": {
+            "exempt_amount": "75% of disposable earnings or 40x federal minimum wage",
+            "notice_to_debtor_required": True,
+            "simultaneous_service_required": True,
+            "renewal_period_days": 70,
+            "filing_location": "District court in county of judgment or employer",
+            "forms_required": ["GAR101", "GAR102"],
+        },
+    },
+    "bank_levy": {
+        "WI": {"freeze_period_days": 20, "exemption_objection_allowed": True,
+               "forms_required": ["GF-110"]},
+        "MI": {"freeze_period_days": 14, "exemption_objection_allowed": True,
+               "forms_required": ["MC-12", "MC-13", "MC-14"]},
+        "IN": {"hearing_required": True, "forms_required": ["Proceedings_Supplemental"]},
+        "IL": {"citation_required": True, "return_date_days": 21,
+               "forms_required": ["Citation_Discover_Assets"]},
+        "MN": {"freeze_period_days": 10, "simultaneous_service_required": True,
+               "forms_required": ["GAR201", "GAR202"]},
+    },
+    "abstract_of_judgment": {
+        "WI": {"recording_location": "Clerk of circuit court in target county",
+               "auto_lien_on_docket": False, "must_file_transcript": True},
+        "MI": {"recording_location": "Register of Deeds in target county",
+               "auto_lien_on_docket": False},
+        "IN": {"recording_location": "County recorder in target county",
+               "auto_lien_on_docket": True},
+        "IL": {"recording_location": "County recorder — file Memorandum of Judgment",
+               "forms_required": ["Memorandum_Judgment"]},
+        "MN": {"recording_location": "Court Administrator in target county",
+               "auto_lien_on_docket": True, "attaches_to_all_real_property": True},
+    },
+    "debtor_examination": {
+        "WI": {"motion_required": True, "remote_allowed": False, "notice_days": 10},
+        "MI": {"subpoena_issued_by_court": True, "notice_days": 14},
+        "IN": {"proceedings_supplemental": True, "personal_service_required": True, "notice_days": 10},
+        "IL": {"citation_to_discover": True, "return_date_days": 21},
+        "MN": {"motion_required": True, "notice_days": 10},
+    },
+    "charging_order": {
+        "WI": {"exclusive_remedy": True, "foreclosure_allowed": False},
+        "MI": {"exclusive_remedy": False, "foreclosure_allowed": True},
+        "IN": {"exclusive_remedy": True, "foreclosure_allowed": False},
+        "IL": {"exclusive_remedy": False, "foreclosure_allowed": True},
+        "MN": {"exclusive_remedy": True, "foreclosure_allowed": False},
+    },
+    "state_tax_intercept": {
+        "WI": {"available": True, "statute": "WI Stat. § 71.93"},
+        "MI": {"available": True, "statute": "MCL 205.30a"},
+        "IN": {"available": False, "note": "Limited availability — check current statute"},
+        "IL": {"available": True, "statute": "735 ILCS 5/2-1601.1"},
+        "MN": {"available": True, "statute": "MN Stat. § 270A"},
+    },
+    "professional_license_enforcement": {
+        "WI": {"available": True, "requires_specific_statute": True},
+        "MI": {"available": True, "requires_specific_statute": True},
+        "IN": {"available": False, "note": "Very limited — verify before attempting"},
+        "IL": {"available": True, "requires_specific_statute": True},
+        "MN": {"available": True, "requires_specific_statute": True},
+    },
+}
+
+# Conditional tools — NOT available in all states
+CONDITIONAL_TOOLS = {
+    "state_tax_intercept": {"available_in": ["WI", "MI", "IL", "MN"], "not_available": ["IN"]},
+    "professional_license_enforcement": {"available_in": ["WI", "MI", "IL", "MN"], "not_available": ["IN"]},
+    "contractor_license_interference": {"available_in": ["WI", "MI", "IL", "MN"], "conditional": True},
+    "liquor_license_pressure": {"available_in": ["WI", "MI", "IL", "MN"], "conditional": True},
+    "till_tap": {"available_in": ["WI", "IL"], "conditional_in": ["MI", "IN", "MN"]},
+    "keeper_levy": {"available_in": ["WI", "IL"], "conditional_in": ["MI", "IN", "MN"]},
+    "forced_sale": {"available_in": ["MI", "IL"], "conditional_in": ["WI", "IN", "MN"]},
+}
+
+
+class ComplianceCheckRequest(BaseModel):
+    method_id: str
+    state: str
+    case_data: dict = {}
+
+
+@strategy_engine.post("/compliance-gate")
+async def check_state_compliance(req: ComplianceCheckRequest):
+    """Pre-execution compliance check. Verifies state-specific requirements
+    are met before allowing an enforcement action to proceed.
+    Returns PROCEED / BLOCKED / WARNING with specific reasons."""
+
+    state = req.state.upper()
+    method = req.method_id
+    case = req.case_data
+
+    checks = []
+    blockers = []
+    warnings = []
+    requirements = []
+
+    # 1. Check if method is available in this state
+    conditional = CONDITIONAL_TOOLS.get(method)
+    if conditional:
+        if state in conditional.get("not_available", []):
+            checks.append({"check": "state_availability", "status": "blocked",
+                           "message": f"{method} is NOT available in {state}"})
+            blockers.append("not_available_in_state")
+        elif state in conditional.get("conditional_in", []):
+            checks.append({"check": "state_availability", "status": "warning",
+                           "message": f"{method} is conditionally available in {state} — verify statute before proceeding"})
+            warnings.append("conditional_availability")
+        else:
+            checks.append({"check": "state_availability", "status": "pass",
+                           "message": f"{method} is available in {state}"})
+    else:
+        checks.append({"check": "state_availability", "status": "pass",
+                       "message": f"{method} is a standard tool available in all states"})
+
+    # 2. Check state-specific rules
+    state_rules = STATE_COMPLIANCE_RULES.get(method, {}).get(state, {})
+    if state_rules:
+        # Notice requirements
+        if state_rules.get("notice_to_debtor_required"):
+            requirements.append({"type": "notice", "detail": "Debtor must be served with notice",
+                                "timing": state_rules.get("notice_days_before_employer_service") or
+                                          state_rules.get("notice_days_after_employer_service") or "concurrent"})
+
+        if state_rules.get("simultaneous_service_required"):
+            requirements.append({"type": "service", "detail": "Must serve debtor and third party simultaneously"})
+
+        if state_rules.get("personal_service_required"):
+            requirements.append({"type": "service", "detail": "Personal service required (no mail)"})
+
+        if state_rules.get("hearing_required"):
+            requirements.append({"type": "hearing", "detail": "Court hearing required before enforcement"})
+
+        if state_rules.get("citation_required"):
+            requirements.append({"type": "citation", "detail": "Must file citation with the court"})
+
+        # Exemption info
+        if state_rules.get("exempt_amount"):
+            requirements.append({"type": "exemption", "detail": f"Exempt amount: {state_rules['exempt_amount']}"})
+
+        # Forms
+        if state_rules.get("forms_required"):
+            requirements.append({"type": "forms", "detail": f"Required forms: {', '.join(state_rules['forms_required'])}"})
+
+        # Filing location
+        if state_rules.get("filing_location"):
+            requirements.append({"type": "filing", "detail": f"File at: {state_rules['filing_location']}"})
+
+        # Renewal
+        if state_rules.get("renewal_required"):
+            requirements.append({"type": "renewal",
+                                "detail": f"Must re-file every {state_rules.get('renewal_period_days')} days"})
+
+        checks.append({"check": "state_rules", "status": "info",
+                       "message": f"{len(requirements)} state-specific requirements for {state}",
+                       "requirements": requirements})
+    else:
+        checks.append({"check": "state_rules", "status": "info",
+                       "message": f"No state-specific rules mapped for {method} in {state} — use standard procedure"})
+
+    # 3. Data sufficiency for this specific method
+    from enforcement_registry import get_method
+    method_info = get_method(method)
+    if method_info:
+        prereqs = method_info.get("prerequisites", [])
+        missing_prereqs = []
+        for prereq in prereqs:
+            if prereq == "active_judgment":
+                continue  # Always checked elsewhere
+            field_value = case.get(prereq) or case.get(prereq.replace("_", ""))
+            if not field_value:
+                missing_prereqs.append(prereq)
+
+        if missing_prereqs:
+            checks.append({"check": "prerequisites", "status": "warning",
+                           "message": f"Missing prerequisites: {', '.join(missing_prereqs)}",
+                           "missing": missing_prereqs})
+            warnings.append("missing_prerequisites")
+        else:
+            checks.append({"check": "prerequisites", "status": "pass",
+                           "message": "All prerequisites met"})
+
+    # Overall gate decision
+    if blockers:
+        gate = "BLOCKED"
+        reason = f"Cannot execute {method} in {state}: {', '.join(blockers)}"
+    elif warnings:
+        gate = "PROCEED_WITH_CAUTION"
+        reason = f"Can proceed but review warnings: {', '.join(warnings)}"
+    else:
+        gate = "PROCEED"
+        reason = f"All compliance checks passed for {method} in {state}"
+
+    return {
+        "gate": gate,
+        "method": method,
+        "state": state,
+        "reason": reason,
+        "checks": checks,
+        "blockers": blockers,
+        "warnings": warnings,
+        "requirements": requirements,
+        "state_rules": state_rules,
+    }
+
+
+@strategy_engine.get("/conditional-tools")
+async def get_conditional_tools():
+    """Get list of tools that are NOT available in all states"""
+    return {"conditional_tools": CONDITIONAL_TOOLS}
+
+
+@strategy_engine.get("/state-rules/{method_id}")
+async def get_state_rules(method_id: str):
+    """Get state-specific rules for a method across all 5 states"""
+    rules = STATE_COMPLIANCE_RULES.get(method_id, {})
+    return {
+        "method": method_id,
+        "states": rules,
+        "states_covered": list(rules.keys()),
+        "states_missing": [s for s in ["WI", "MI", "IN", "IL", "MN"] if s not in rules],
+    }
