@@ -55,6 +55,7 @@ from strategy_engine import strategy_engine as strategy_router
 from court_tools import court_tools_router
 from enforcement_pipeline import enforcement_pipeline as enforcement_pipeline_router
 from workflow_engine import workflow_engine as workflow_engine_router
+from intelligence_bridge_api import intelligence_bridge as intelligence_bridge_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -1206,6 +1207,7 @@ app.include_router(strategy_router)
 app.include_router(court_tools_router)
 app.include_router(enforcement_pipeline_router)
 app.include_router(workflow_engine_router)
+app.include_router(intelligence_bridge_router)
 
 app.add_middleware(
     CORSMiddleware,
