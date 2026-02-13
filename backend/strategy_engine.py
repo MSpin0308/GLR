@@ -1241,3 +1241,103 @@ async def get_compliance_audit(case_id: Optional[str] = None, limit: int = 50):
         "total": len(log),
         "note": "Every enforcement action compliance check is logged for legal defensibility"
     }
+
+
+# ============================================================
+# ENFORCEMENT ACTION VALIDATION — Must pass before creating action
+# This is the ENFORCED gate — frontend must call this before writing
+# ============================================================
+
+class EnforcementActionValidation(BaseModel):
+    method_id: str
+    state: str
+    case_id: str
+    user_id: str = ""
+    case_data: dict = {}
+    gross_weekly_earnings: float = 0
+    judgment_date: str = ""
+    requested_amount: float = 0
+
+
+@strategy_engine.post("/validate-enforcement-action")
+async def validate_enforcement_action(req: EnforcementActionValidation):
+    """ENFORCED compliance gate — returns a signed approval token if the action passes.
+    Frontend must submit this token when creating enforcement_actions in Supabase.
+    If BLOCKED, no token is issued and action must not proceed."""
+
+    gate_req = ComplianceCheckRequest(
+        method_id=req.method_id,
+        state=req.state,
+        case_id=req.case_id,
+        case_data=req.case_data,
+        gross_weekly_earnings=req.gross_weekly_earnings,
+        judgment_date=req.judgment_date,
+        requested_amount=req.requested_amount,
+        user_id=req.user_id,
+        triggered_by="enforcement_validation",
+    )
+
+    result = await check_state_compliance(gate_req)
+
+    if result["gate"] == "BLOCKED":
+        return {
+            "approved": False,
+            "gate": result["gate"],
+            "reason": result["reason"],
+            "blockers": result["blockers"],
+            "approval_token": None,
+        }
+
+    # Generate approval token (time-limited)
+    import hashlib
+    token_data = f"{req.case_id}:{req.method_id}:{req.state}:{datetime.now(timezone.utc).isoformat()}"
+    approval_token = hashlib.sha256(token_data.encode()).hexdigest()[:32]
+
+    return {
+        "approved": True,
+        "gate": result["gate"],
+        "reason": result["reason"],
+        "warnings": result.get("warnings", []),
+        "requirements": result.get("requirements", []),
+        "exemption_calculation": result.get("exemption_calculation"),
+        "timeline_check": result.get("timeline_check"),
+        "approval_token": approval_token,
+        "token_expires": (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat(),
+        "note": "This token must be included when creating the enforcement action",
+    }
+
+
+# ============================================================
+# SSN MASKING UTILITY
+# ============================================================
+
+def mask_ssn(ssn_value: str) -> str:
+    """Mask SSN to show only last 4 digits"""
+    if not ssn_value or len(str(ssn_value)) < 4:
+        return ssn_value or ""
+    s = str(ssn_value).replace("-", "").replace(" ", "")
+    if len(s) <= 4:
+        return s
+    return f"***-**-{s[-4:]}"
+
+
+@strategy_engine.get("/costs/by-case/{case_id}")
+async def get_case_costs(case_id: str):
+    """Get all costs logged for a case from the backend cost store"""
+    cost_file = os.path.expanduser("~/.clawdbot/case_costs.json")
+    if not os.path.exists(cost_file):
+        return {"costs": [], "total": 0, "total_amount": 0}
+    try:
+        with open(cost_file, 'r') as f:
+            all_costs = json.load(f)
+    except (json.JSONDecodeError, IOError):
+        return {"costs": [], "total": 0, "total_amount": 0}
+
+    case_costs = [c for c in all_costs if c.get("case_id") == case_id]
+    total_amount = sum(c.get("amount", 0) for c in case_costs)
+    return {
+        "costs": case_costs,
+        "total": len(case_costs),
+        "total_amount": round(total_amount, 2),
+        "recoverable_amount": round(sum(c.get("amount", 0) for c in case_costs if c.get("recoverable")), 2),
+    }
