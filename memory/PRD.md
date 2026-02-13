@@ -65,3 +65,44 @@
 13. Rolodex auto-fill from cached county data
 14. Client portal improvements (case tracking, payment plans)
 15. Debtor portal improvements (dispute flow, payment arrangements)
+
+## BACKLOG — OpenClaw Upgrade (Saved 2026-02-13)
+
+### Current Version: 2026.1.24-3
+### Latest Version: 2026.2.2
+### Breaking Change: Clawdbot → OpenClaw rebrand (v2026.1.29)
+
+### HIGH PRIORITY upgrades for GLRS:
+1. Native Voyage AI memory support (better embeddings for Wednesday)
+2. Session caps to prevent overflow (fixes stale session issues)
+3. Improved cron/scheduling reliability (daily briefs, heartbeat)
+4. Token usage dashboard (built-in cost tracking per agent)
+5. Agents dashboard (manage files/tools/skills/models per agent)
+6. Configurable memory counts (replaces manual memory governor)
+7. QMD memory backend (opt-in, better retrieval)
+
+### CONSIDER:
+8. xAI/Grok provider (may improve accuracy for legal/financial reasoning)
+9. Edge TTS fallback (voice chat reliability)
+10. Improved Ollama support (local models for cost reduction)
+
+### MIGRATION RISKS:
+- Package scope: @moltbot/* → @openclaw/*
+- Config paths: .clawdbot → .openclaw
+- Daemon reinstall: openclaw onboard --install-daemon
+- All 27 agent workspace paths need updating
+- Skill path migrations
+
+### WHEN TO DO:
+After current build-out complete + end-to-end tested.
+Plan a dedicated upgrade session.
+Backup everything before migrating.
+
+### PAGE DELETION BACKLOG (Saved earlier):
+11 pages identified for potential deletion:
+- Enforcement Rules Manager, Enforcement Forms Manager, Enforcement Procedures
+- Asset Discovery (standalone), Sheriff Directory (standalone)
+- Cost Analysis (standalone), Leads Analytics (standalone)
+- SEO Metrics (standalone), Email Templates (standalone)
+- Debtor Users (standalone), Audit Log (standalone)
+Decision pending user review.
