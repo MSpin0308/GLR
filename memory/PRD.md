@@ -1,5 +1,5 @@
 # GLRS System — Current State & Roadmap
-# Updated: 2026-02-13
+# Updated: 2026-02-13 (Session 2)
 
 ## What's Built & Working
 
@@ -62,10 +62,22 @@
 - Debtor payment history page
 
 ### Data Models
-- Master debtor data model (60+ fields mapped to enforcement methods)
-- OSINT intelligence model (79 pre-skiptrace fields)
+- Master debtor data model (94 enforcement fields + 71 OSINT fields, mapped to enforcement methods)
+- Per-field source/confidence tracking (value, source_type, confidence, last_verified)
+- 6 enforcement unlock paths (income, banking, property, business, asset, administrative)
+- OSINT intelligence model (71 fields across 10 categories: digital, phone, relationships, location, employment signals, business signals, asset signals, legal signals, identity, triangulation)
+- Third-party service coverage mapping (Tracers, LexisNexis, Work Number)
+- 4-layer intake architecture (Minimum/Unlock/Discovery Prep/Strategic)
 - Sierra vault structure v1.1 (clients/cases/batches)
 - Commission governance (snapshot at activation)
+
+### Intelligence Bridge (NEW - 2026-02-13)
+- Unified Debtor Profile Builder — merges all data sources with source priority:
+  third_party > court_discovery > intelligence_lead > osint > client
+- Gap Analysis API — identifies missing fields, recommends OSINT (free) > third-party (paid) > court discovery
+- Enforcement readiness now shows unlock path status per enforcement category
+- Blocked methods show recommended third-party services that can fill missing fields
+- Military/SCRA status tracked as critical field for all enforcement actions
 
 ## What's Next (Priority Order)
 
