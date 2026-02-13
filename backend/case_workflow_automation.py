@@ -169,7 +169,7 @@ async def pre_qualify_case(req: CasePreQualifyRequest):
                         "case_id": req.case_id,
                         "requesting_agent": "prequalify"
                     },
-                    timeout=20
+                    timeout=8
                 )
                 if pacer_resp.status_code == 200:
                     pacer_result = pacer_resp.json()
