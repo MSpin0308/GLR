@@ -244,35 +244,37 @@ def generate_follow_up_email(email_type: str, lead: dict, scoring: dict) -> dict
 
     templates = {
         "qualification_invite": {
-            "subject": "Great News — We Can Help with Your Judgment Recovery",
+            "subject": "Next Steps — Your Judgment Recovery Case Submission",
             "body": f"""Hi {first_name},
 
 Thank you for submitting your case information to Great Lakes Recovery Services.
 
-After reviewing your submission, we believe your case is a strong candidate for our judgment recovery services. 
-
-Your next step is simple — create your free account and submit your case details so we can get started:
+Based on your initial submission, we believe your case may be a strong candidate for our judgment recovery services. To move forward, we invite you to create your free account and submit your full case details for our review:
 
 [CREATE YOUR ACCOUNT]
 
-Once your account is set up, you can submit your case documents and we'll begin the recovery process. There's no upfront cost to you — we only get paid when we collect.
+Once submitted, our team will conduct a thorough review of your case to determine if it meets our recovery criteria. This includes verifying the judgment, assessing the debtor's situation, and evaluating the likelihood of successful recovery.
 
-If you have any questions, feel free to reply to this email or call us directly.
+Please note that while your initial submission looks promising, our formal case acceptance is subject to this detailed review. There is no cost or obligation to submit your case for review.
+
+If you have any questions in the meantime, feel free to reply to this email.
 
 Best regards,
 Great Lakes Recovery Services"""
         },
         "high_value_acknowledgment": {
-            "subject": "We've Received Your Case — A Specialist Will Contact You",
+            "subject": "We'd Like to Discuss Your Case — Great Lakes Recovery Services",
             "body": f"""Hi {first_name},
 
 Thank you for reaching out to Great Lakes Recovery Services about your judgment recovery.
 
-Given the details of your case, we'd like to have a brief conversation to discuss the best recovery strategy for your situation. One of our specialists will be reaching out to you within 1 business day.
+Given the details of your case, we'd like to schedule a brief call to discuss your situation and determine the best path forward. One of our recovery specialists will be reaching out to you within 1 business day.
 
-In the meantime, feel free to create your account and begin submitting your case information:
+In the meantime, you're welcome to create your free account and begin submitting your case details for our review:
 
 [CREATE YOUR ACCOUNT]
+
+Please note that all cases go through our formal review process before acceptance. This call is to better understand your situation and answer any questions you may have about our services.
 
 We look forward to speaking with you soon.
 
@@ -280,33 +282,31 @@ Best regards,
 Great Lakes Recovery Services"""
         },
         "review_acknowledgment": {
-            "subject": "We've Received Your Submission — Review in Progress",
+            "subject": "We've Received Your Submission — Under Review",
             "body": f"""Hi {first_name},
 
 Thank you for submitting your information to Great Lakes Recovery Services.
 
-Our team is currently reviewing your case details. We typically complete our initial review within 1-2 business days and will reach out with next steps.
+Our team is currently reviewing your submission to determine if your case falls within our recovery criteria. We typically complete our initial review within 1-2 business days and will reach out with next steps.
 
-If you haven't already, you can create your free account to get a head start:
+If your case meets our criteria, we'll invite you to create an account and submit your full case details for a more thorough evaluation.
 
-[CREATE YOUR ACCOUNT]
-
-We'll be in touch shortly.
+If you have any questions, feel free to reply to this email.
 
 Best regards,
 Great Lakes Recovery Services"""
         },
         "rejection_notice": {
-            "subject": "Update on Your Submission to Great Lakes Recovery Services",
+            "subject": "Update on Your Submission — Great Lakes Recovery Services",
             "body": f"""Hi {first_name},
 
 Thank you for reaching out to Great Lakes Recovery Services.
 
 After reviewing your submission, we've determined that we're unable to take on this particular case at this time. {scoring.get('reason', '')}
 
-This doesn't necessarily mean your judgment is unrecoverable — we'd recommend consulting with a local attorney who specializes in collections in your area.
+This doesn't necessarily mean your judgment is unrecoverable. We'd recommend consulting with a local attorney who specializes in judgment enforcement in your area.
 
-We wish you the best in resolving this matter.
+If your situation changes, you're always welcome to resubmit.
 
 Regards,
 Great Lakes Recovery Services"""
