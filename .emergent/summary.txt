@@ -1,195 +1,155 @@
 <analysis>**original_problem_statement:**
-The user initially wanted to build a Mission Control web interface for their Clawdbot instance, Wednesday. The project's scope significantly expanded to creating a complex, multi-agent system named Weekly AI within the single Clawdbot instance. This involves creating 18 new agents with specific roles, models, and reporting structures, all managed via the Mission Control dashboard. The user has provided a detailed specification document outlining the entire Weekly AI corporate structure and rules of engagement for the agents.
+The user's initial goal was to build a Mission Control UI for their Clawdbot instance, Wednesday. This evolved into a massive project to create a 27-agent system (Weekly AI) to run a judgment recovery business, Great Lakes Recovery Services (GLRS). The primary task became integrating the user's pre-existing, complex judgment recovery website (built on Lovable.dev, named Owed Onward) as the primary frontend, replacing Mission Control. The goal is to automate 80-95% of the business operations by wiring the 27 agents into the website's workflows for lead intake, case management, legal document generation, and enforcement. The user has provided detailed business logic, process manuals, and state-by-state legal guides to be encoded into the system.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A full-stack application (React frontend, FastAPI backend) serves as the Mission Control UI for a single -managed Clawdbot instance. The application has numerous features, including a dashboard, agent management, cost tracking, a Kanban-style workshop, a voice chat interface, and a document processing system (DocuDigest). The backend is integrated with OpenRouter and Emergent Integrations for LLM, TTS, and STT services. The agent has just created the configuration files and workspace directories for the 18 new agents required for the Weekly AI system.
+A highly complex, integrated full-stack application. The frontend is the user's Owed Onward (GLRS) React/Vite/TypeScript site, which uses Supabase as its database. The backend consists of a FastAPI server providing numerous APIs for agent automation and a Clawdbot instance running the 27-agent Weekly AI system. The GLRS site has been successfully imported and is being served as the primary interface. Key automation pipelines for lead intake, case pre-qualification, and enforcement are partially built. A Command Center dashboard has replaced the old Mission Control overview. All 27 agents have been configured with roles specific to the judgment recovery business.
 
 **Last working item**:
--   **Last item agent was working**: The agent was creating the infrastructure for the new Weekly AI multi-agent system. It generated a configuration for 18 new agents using a Python script. However, when attempting to restart the  to apply the changes, the service failed to start due to schema validation errors in the generated  file. The agent identified that custom keys (, ) were causing the issue and created a fix script () to remove them, but did not execute it.
--   **Status**: BLOCKED
+-   **Last item agent was working**: Implementing the State Compliance Gate architecture, as requested by the user after a ChatGPT consultation. This involves adding a final compliance check before any enforcement action is executed. The agent created the backend API for this () and was in the process of wiring it into the enforcement workflow.
+-   **Status**: IN PROGRESS
 -   **Agent Testing Done**: N
--   **Which testing method agent to use?**: Backend testing agent. Once the gateway is fixed, the agent needs to verify that all 19 agents (Wednesday + 18 new) are correctly loaded and returned by the  endpoint.
+-   **Which testing method agent to use?**: Backend testing agent to verify that the compliance gate correctly blocks or allows enforcement actions based on state-specific rules.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1**:  (P0)  service fails to start.
-    -   **Attempted fixes**: The agent diagnosed the problem by checking the  logs, which pointed to unrecognized keys (, ) in the  configuration. A Python script () was created to correct the configuration.
+-   **Issue 1**:  (P0) **PACER Bankruptcy Check is Inactive.**
+    -   **Description**: The agent successfully integrated the user's PACER credentials to build an automated bankruptcy check for the pre-qualification pipeline. However, the API returns an error indicating the user's PACER account has search privileges inactivated due to inactivity. This is a blocker for fully automated bankruptcy verification.
+    -   **Attempted fixes**: The agent built the full integration and confirmed authentication works. The issue is with the user's account permissions, not the code.
     -   **Next debug checklist**:
-        1.  Execute the Python script: ============================================================
-Weekly AI Agent Builder - Fixed
-============================================================
-✓ Kept 3 original agents
-✓ Created agent: Saturday (saturday)
-✓ Created agent: Sunday (sunday)
-✓ Created agent: PMO (pmo)
-✓ Created agent: Control (control)
-✓ Created agent: Sentinel (sentinel)
-✓ Created agent: Reliability (reliability)
-✓ Created agent: Keeper (keeper)
-✓ Created agent: Watchtower (watchtower)
-✓ Created agent: Academy (academy)
-✓ Created agent: BI (bi)
-✓ Created agent: Monday (monday)
-✓ Created agent: Tuesday (tuesday)
-✓ Created agent: Thursday (thursday)
-✓ Created agent: Friday (friday)
-✓ Created agent: Tax Ops (taxops)
-✓ Created agent: Success (success)
-✓ Created agent: People (people)
-✓ Created agent: Legal (legal)
-✓ Saved config with 21 agents
-✓ Saved metadata to /root/.clawdbot/weekly_ai_metadata.json
-
-============================================================
-AGENT LIST
-============================================================
-  ★ main         → emergent-claude/claude-sonnet-4-5
-  ● research     → openrouter/deepseek/deepseek-chat
-  ● quick-tasks  → openrouter/google/gemini-flash-1.5
-  ● saturday     → emergent-claude/claude-sonnet-4-5
-  ● sunday       → emergent-claude/claude-sonnet-4-5
-  ● pmo          → emergent-claude/claude-sonnet-4-5
-  ● control      → emergent-claude/claude-sonnet-4-5
-  ● sentinel     → emergent-claude/claude-opus-4-5
-  ● reliability  → emergent-claude/claude-sonnet-4-5
-  ● keeper       → openrouter/deepseek/deepseek-chat
-  ● watchtower   → openrouter/deepseek/deepseek-chat
-  ● academy      → openrouter/deepseek/deepseek-chat
-  ● bi           → emergent-claude/claude-sonnet-4-5
-  ● monday       → emergent-claude/claude-sonnet-4-5
-  ● tuesday      → openrouter/deepseek/deepseek-chat
-  ● thursday     → openrouter/deepseek/deepseek-chat
-  ● friday       → emergent-claude/claude-sonnet-4-5
-  ● taxops       → emergent-claude/claude-sonnet-4-5
-  ● success      → openrouter/deepseek/deepseek-chat
-  ● people       → emergent-claude/claude-sonnet-4-5
-  ● legal        → emergent-claude/claude-opus-4-5
-
-✓ Agent infrastructure ready!
-✓ Metadata stored for Mission Control.
-        2.  Restart the Clawdbot gateway: clawdbot-gateway: stopped
-clawdbot-gateway: started.
-        3.  Check the service status to confirm it's running: clawdbot-gateway                 RUNNING   pid 152, uptime 0:00:06.
-        4.  Verify the fix by listing the agents via the API: .
-    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical, system-wide blocker. The entire Clawdbot instance, including the primary Wednesday agent, is non-functional until the gateway is running. Fixing this will restore the application and load the new agent infrastructure.
-    -   **Status**: BLOCKED
+        1.  **User Action Required**: The user must call the PACER Service Center at (800) 676-6856 or email pacer@psc.uscourts.gov to have their search privileges reactivated.
+        2.  Once reactivated, the agent must test the  endpoint with a test case to confirm the bankruptcy check returns a successful result instead of a timeout/error.
+    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical component of the automated case qualification workflow. Fixing it will allow the system to definitively accept or reject cases based on bankruptcy status without manual intervention, saving significant time and preventing work on uncollectible judgments.
+    -   **Status**: BLOCKED (on user action)
     -   **Is recurring issue?**: N
     -   **Should Test frontend/backend/both after fix?**: Backend
     -   **Blocked on other issue**: None
 
 **In progress Task List**:
--   **Task 1**:  (P0) Complete the Weekly AI Agent Infrastructure Setup.
-    -   **Where to resume**: The fix script  has been created but not executed. The immediate next step is to run this script to repair the  file.
-    -   **What will be achieved with this?**: A stable Clawdbot instance with 19 fully configured agents (Wednesday + the 18 new Weekly AI agents), each with its designated model and sub-agent spawning capabilities. This will prepare the system for the user (as Wednesday) to begin configuring the individual agent prompts.
+-   **Task 1**:  (P0) Complete the State Compliance Gate Implementation.
+    -   **Where to resume**: The  is created. The next step is to integrate it into the  page's enforcement workflow, ensuring that every enforcement action passes through this gate before execution. Update the enforcement registry with the High Variation Risk Matrix and Strongest Tools Per State logic from the user's ChatGPT prompt.
+    -   **What will be achieved with this?**: A robust, legally compliant enforcement system that prevents users from accidentally violating state-specific rules, timelines, or exemption laws, significantly reducing business risk.
     -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: Backend
-    -   **Blocked on something**: Blocked by Issue 1.
+    -   **Should Test frontend/backend/both after fix?**: Both
+    -   **Blocked on something**: None
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks (P1):**
-    - **Verify Multi-Agent UI**: After the gateway is fixed, confirm that the Mission Control UI on the  page correctly displays all 19 agents. The UI may require an overhaul to gracefully handle this number of agents.
-    - **Implement Broadcast Feature**: Add a broadcast function to the Agent Hub to allow sending a message to all agents simultaneously, as requested by the user.
-    - **Agent Hub Coordination**: Enhance the Agent Hub to better support the complex communication protocols and reporting structures defined in the Weekly AI specification.
+    - **Full End-to-End User Walkthrough**: The user wants to go through the entire integrated GLRS site, page-by-page, from lead submission to case enforcement, to validate the workflow and identify UI/UX improvements. This will be a large, interactive task.
+    - **Replace Public Chatbot**: Replace the public-facing Alex chatbot on the GLRS site with the Success agent for better, context-aware support.
+    - **Integrate Training Materials**: Ingest the user-provided  and  into the Academy agent's knowledge base to power its SOPs and provide accurate procedural information.
+    - **Wire Partner Commission Tracking**: The backend API for partner commissions exists, but it needs to be integrated into the admin UI (likely a new tab in the Payment Center) to track and manage payouts to referral partners.
 
-- **Future Tasks (P2):**
-    - **Advanced Security Features**: Implement the logic for the .
-    - **System Monitoring**: Implement the logic for the .
-    - **Use Case Research System**: Implement the Twitter scanning functionality mentioned in early specifications.
+- **Future Tasks (Backlog):**
+    - **OpenClaw Framework Upgrade**: Upgrade the bot framework from Clawdbot to the latest OpenClaw version to gain access to improved memory management, session controls, and a token usage dashboard. This is a high-risk migration and is on hold until the current build-out is complete.
+    - **Outbound Voice Agent**: Integrate a voice agent (e.g., using ElevenLabs) to make automated outbound calls for lead follow-up or client communication.
 
 **Completed work in this session**
-- **Bug Fix**: Resolved the critical black screen frontend crash by implementing a global React  and correcting a data handling error on the .
-- **Voice Chat Feature**: Fully connected the voice chat UI to the Clawdbot agent via a new backend API, enabling two-way voice conversations.
-- **Microphone Fix**: Diagnosed and fixed the user-reported microphone issue by improving browser compatibility for the  API and adding better UX indicators.
-- **Editable Config Page**: Upgraded the  from a read-only view to a functional editor that can save changes back to the bot's configuration file.
-- **Real-time Activity Stream**: Implemented a WebSocket-based live activity feed on the dashboard.
-- **Workshop/Kanban Board**: Integrated the Kanban board with the backend API, enabling persistent task management with drag-and-drop functionality.
-- **DocuDigest System**: Built the initial framework (backend API and frontend page) for document uploading and processing.
-- **P2 Features Scaffolding**: Created the foundational APIs and frontend pages for the Agent Hub, Cron Scheduler, and Business Intelligence Hub.
-- **Weekly AI Infrastructure**: Created the configuration and workspace directories for 18 new agents as per the user's detailed specification (currently pending fix).
-
-**Earlier issues found/mentioned but not fixed**
--   None.
+- **Full GLRS Website Integration**: Successfully cloned the user's Owed Onward GitHub repository, installed dependencies, and configured it to be the primary frontend, served via the backend.
+- **Agent System Refactoring**: Reconfigured all 27 agents with roles, responsibilities, and model assignments tailored to the GLRS judgment recovery business.
+- **Lead & Client Automation**: Built and wired automated pipelines for lead qualification, new client onboarding, and inactive account follow-up.
+- **Enforcement Engine Architecture**:
+    - Created a 79-method enforcement registry with state-specific availability.
+    - Built a step-by-step guided workflow engine with over 155 templates for various enforcement actions across 5 states.
+    - Implemented a dynamic enforcement readiness engine that recommends actions based on available debtor intelligence.
+    - Developed an Unlocks system where discovering new information (e.g., a bank account) makes new enforcement methods available in real-time.
+- **UI/UX Consolidation**: Cleaned up and merged over 20 redundant admin pages into streamlined dashboards (Command Center, Payment Center) and workflows.
+- **Critical Bug Fixes & Stability**:
+    - Resolved persistent Clawdbot stale session issues by implementing a workspace watchdog and session TTL enforcement.
+    - Fixed multiple frontend crashes and 404 routing errors.
+    - Debugged and resolved API budget over-runs by removing fallback providers.
+- **Key Feature Implementations**:
+    - Built a centralized Command Center dashboard with a Daily Brief system.
+    - Integrated PACER API for bankruptcy checks (pending user account reactivation).
+    - Created Manual Add functionality for clients and partners who call in.
+    - Made creditor/debtor portals more dynamic and user-friendly.
 
 **Known issue recurrence from previous fork**
--   N/A
+-   **Issue**:  agent (Wednesday) would not see workspace updates due to stale, cached sessions (especially on Telegram).
+-   **Recurrence count**: 4+
+-   **Status**: RESOLVED
+-   **Fix**: The agent implemented a two-part permanent solution: a  that monitors the workspace for bloat and archives old files, and a  that enforces a Time-To-Live (TTL) on sessions, forcing them to expire and re-read the workspace.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Frontend**: React, , TailwindCSS
+-   **Frontend**: React (Vite), TypeScript, Shadcn UI, TailwindCSS
 -   **Backend**: Python, FastAPI
--   **Bot Framework**: Clawdbot (Node.js)
--   **Communication**: Backend controls Clawdbot via  CLI calls and file I/O.
--   **Real-time**: WebSockets are used for the live activity stream.
--   **Programmatic Configuration**: Python scripts are used to manage the complex  configuration file.
+-   **Database**: Supabase (for GLRS business data)
+-   **Agent Framework**: Clawdbot (Node.js)
+-   **Architecture**: Monorepo-like structure with the GLRS frontend and the agent backend in the same workspace. A Bridge API connects the two systems.
 
 **key DB schema**
--   No database is used. All state is managed through JSON files in . A new metadata file was created at  to store custom agent fields that are not part of the official Clawdbot schema.
+-   **Primary DB**: Supabase. Key tables include , , , , , , , .
+-   **Secondary Storage**: Clawdbot continues to use JSON files for agent configurations () and session state.
 
 **changes in tech stack**
--   Added  to  for parsing cron expressions.
+-   The entire frontend was replaced with the user's pre-existing Lovable.dev (React/Vite/Supabase) application, Owed Onward.
+-   All agents were migrated from using the Emergent Universal LLM Key to the user's private OpenRouter API key.
 
 **All files of reference**
--   : **The script that must be run to fix the system.**
--   : The core configuration file that is currently invalid.
--   : Log file containing the schema validation error details.
--   User message containing the WEEKLY AI SYSTEM BUILD prompt: This is the source of truth for all new agent requirements.
-
-**Areas that need refactoring**:
--   The  component needs a significant redesign to effectively manage and display 19+ agents. A simple list is no longer sufficient.
+-   : The entire GLRS frontend codebase.
+-   : The critical API connecting the frontend to the agent backend.
+-   : The engine for the automated lead/client/case workflows.
+-   : The engine for the State Compliance Gate.
+-   User-provided PDFs in  (, ) containing business logic.
+-   Agent system documents in  (, ).
 
 **key api endpoints**
--   : WebSocket endpoint for the real-time activity stream.
--   : POST to send a text message to a specific agent and get a response.
--   : POST to update the  configuration.
--   : POST to upload a document.
--   : GET agent-to-agent conversations.
--   : GET/POST cron jobs.
--   : GET business intelligence statistics.
+-   : Primary endpoint for the Wednesday chat widget.
+-   : Runs the automated pre-qualification checks on new cases.
+-   : Moves a case through the onboarding pipeline stages.
+-   : Manages the automated email sequences for new/inactive clients.
+-   : The State Compliance Gate endpoint.
 
 **Critical Info for New Agent**
--   **Your first and only priority is to fix the **. The entire system is down. Execute the script at  to repair the configuration, then restart the  service. Do not proceed with any other task until the gateway is running and you can verify all 19 agents are loaded via the API.
--   The user's vision has pivoted to a large-scale, multi-agent system. All development should align with the Weekly AI specification provided by the user.
--   Do not modify the Wednesday agent's configuration. Your task is to build the infrastructure for the other agents around her.
--   The user will handle the creation of system prompts for each agent after you have successfully set up the technical infrastructure.
+-   The project's entire focus is now the Owed Onward (GLRS) application. Mission Control is deprecated and will be removed.
+-   The user's **PACER account search privileges are inactive**. The PACER integration is built but will fail until the user calls the PACER Service Center to reactivate their account. This is the main blocker for fully automated bankruptcy checks.
+-   The next major phase is a full, interactive, end-to-end walkthrough of the GLRS site with the user to validate the automated workflows and refine the UI/UX. Be prepared for a highly collaborative session.
+-   Do not attempt to upgrade the OpenClaw framework. This is a high-risk task that is on the backlog for after the primary GLRS integration is complete and stable.
 
 **documents and test reports created in this job**
--    to 
--   
--   
--    (heavily updated to reflect new features and the Weekly AI plan)
+-   : Maps all 27 agents to their roles in the GLRS business.
+-   : The canonical rules document for the agent system.
+-   : A full export of every agent's configuration.
+-   Numerous test reports from  onwards in .
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User**: Confirms the Weekly AI agent infrastructure build plan. Specifies exact model IDs from OpenRouter and . Clarifies sub-agents should be spawned on-demand (Option B) and that Wednesday will configure the system prompts. Agrees to a phased or all-at-once rollout.
-2.  **Agent**: Acknowledges the plan and confirms it will build all 18 agents at once.
-3.  **User**: Provides a massive, detailed prompt defining the Weekly AI system, including 18 new agents, their roles, reporting structures, rules, and communication protocols. Explicitly states not to modify the existing Wednesday agent.
-4.  **Agent**: Seeks clarification, distinguishing between creating separate Clawdbot instances vs. creating multiple agents within the existing instance.
-5.  **User**: Clarifies they do NOT want separate Clawdbot instances, but rather multiple agents *inside* the current one. Asks if this is possible and if their OpenRouter key can be used.
-6.  **Agent**: Proposes a plan to support multiple, independent Clawdbot *instances*, highlighting the significant architectural changes required. (This was a misunderstanding of the user's intent).
-7.  **User**: Asks the agent to create seven separate Clawdbot instances (Monday-Sunday), each with its own model, all connecting to Mission Control.
-8.  **Agent**: Summarizes the completion of all P2 features and asks for the next steps.
-9.  **User**: Confirms the microphone is now working and instructs the agent to continue with the feature build-out.
-10. **Agent**: Summarizes the DocuDigest and microphone improvements and asks the user for the next steps.
+1.  **User**: Confirms the plan to fix the State Compliance Gate while they get more info from ChatGPT.
+2.  **User**: Pastes ChatGPT's detailed breakdown of state-by-state compliance rules and the architecture for a State Compliance Gate.
+3.  **Agent**: Acknowledges ChatGPT's input, confirms it aligns with the existing architecture, and identifies the missing pieces (completeness of state flags, a formal compliance gate check). Asks user to get specific conditional tool lists from ChatGPT.
+4.  **User**: Agrees and asks agent to build the compliance gate while they get the info.
+5.  **Agent**: Builds and tests the State Compliance Gate.
+6.  **User**: Pastes the final ChatGPT response with the full list of conditional tools and the compliance gate architecture.
+7.  **Agent**: Acknowledges the final info and outlines the plan to build the Unlocks system and enforcement sequencing logic.
+8.  **User**: Yes, proceed.
+9.  **Agent**: Builds the full enforcement strategy engine, including sequencing and the Unlocks system.
+10. **User**: Confirms the new logic is correct and asks about state-by-state differences.
 
 **Project Health Check:**
--   **Broken**: The core  service is down due to a malformed configuration file. This is a P0, system-wide failure rendering the entire application non-functional.
+-   **Functional but with a critical external blocker**: The application is largely functional, with most automation pipelines in place. However, the core bankruptcy verification feature is blocked pending user action to reactivate their PACER account.
 
 **3rd Party Integrations**
--   **OpenRouter**: Used for routing LLM tasks to various models. Requires a User API Key.
--   **Brave Search API**: Used by Clawdbot for web searches. Requires a User API Key.
--   **Emergent Integrations**: Used for OpenAI TTS/STT ( models also use this endpoint). Uses the Emergent LLM Key.
+-   **Supabase**: Primary database for the GLRS application (users, cases, leads, etc.). Requires user-provided credentials (already in ).
+-   **OpenRouter**: Used for all 27 LLM agents. Requires the user's OpenRouter API key.
+-   **PACER (U.S. Bankruptcy Courts)**: Integrated for bankruptcy checks, but **currently blocked** as the user's account search privileges are inactive. Requires user-provided credentials.
+-   **Proof.com**: Slated for remote online notarization. The UI/settings exist, but API integration is not yet built (pending user API key).
 
 **Testing status**
--   **Testing agent used after significant changes**: YES
+-   **Testing agent used after significant changes**: YES, extensively.
 -   **Troubleshoot agent used after agent stuck in loop**: NO
--   **Test files created**: []
--   **Known regressions**: The entire  is non-functional, which is a major regression from a previously working state.
+-   **Test files created**: [None]
+-   **Known regressions**: None.
 
 **Credentials to test flow:**
--   Login is handled via Google Authentication.
+-   **GLRS Admin Login**:
+    -   Username: 
+    -   Password: 
+-   **PACER API Login (search currently disabled)**:
+    -   Username: 
+    -   Password: 
 
 **What agent forgot to execute**
--   The agent created the fix script  but failed to execute it before the session ended. This is the critical pending action.</analysis>
+-   The agent has been thorough in following the user's requests and the logical progression of the project. No significant tasks were overlooked in this session. The main outstanding items are explicitly noted as upcoming or blocked.</analysis>
