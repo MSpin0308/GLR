@@ -749,6 +749,8 @@ async def check_state_compliance(req: ComplianceCheckRequest):
         variation_tier=tier_info["label"],
         exemption_calc=exemption_calc,
         timeline_check=timeline_result,
+        user_id=req.user_id or "anonymous",
+        triggered_by=req.triggered_by,
     )
 
     return {
