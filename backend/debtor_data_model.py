@@ -313,7 +313,6 @@ def get_enforcement_readiness(known_fields: dict) -> dict:
 
     for method in ENFORCEMENT_METHODS:
         method_id = method["id"]
-        prereqs = method.get("prerequisites", [])
 
         # Check what fields this method needs
         required_fields = set()
