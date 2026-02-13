@@ -217,6 +217,19 @@ async def build_unified_profile(req: UnifiedProfileRequest):
         if conf in confidence_counts:
             confidence_counts[conf] += 1
 
+    # Mask PII fields in response
+    PII_FIELDS = {"ssn_full", "partial_account_number"}
+    for field_id in PII_FIELDS:
+        if field_id in profile and profile[field_id].get("value"):
+            val = str(profile[field_id]["value"])
+            if field_id == "ssn_full":
+                clean = val.replace("-", "").replace(" ", "")
+                profile[field_id]["value"] = f"***-**-{clean[-4:]}" if len(clean) >= 4 else "***"
+                profile[field_id]["masked"] = True
+            elif field_id == "partial_account_number":
+                profile[field_id]["value"] = f"****{val[-4:]}" if len(val) >= 4 else "****"
+                profile[field_id]["masked"] = True
+
     return {
         "profile": profile,
         "field_count": len(profile),
