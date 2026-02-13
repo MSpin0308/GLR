@@ -1371,10 +1371,18 @@ def _get_audit_db():
 
 
 async def _log_compliance_check_async(entry: dict):
-    """Write audit entry to MongoDB (append-only, immutable)"""
+    """Write audit entry to MongoDB (append-only, immutable) with hash chain"""
     db = _get_audit_db()
     if db is not None:
         try:
+            # Hash chaining: include hash of previous entry for integrity
+            import hashlib
+            last_entry = await db.compliance_audit_log.find_one(
+                sort=[("timestamp", -1)], projection={"_id": 0, "entry_hash": 1})
+            prev_hash = last_entry.get("entry_hash", "genesis") if last_entry else "genesis"
+            entry_str = json.dumps({k: v for k, v in entry.items() if k != "entry_hash"}, sort_keys=True)
+            entry["prev_hash"] = prev_hash
+            entry["entry_hash"] = hashlib.sha256(f"{prev_hash}:{entry_str}".encode()).hexdigest()
             await db.compliance_audit_log.insert_one({**entry})
         except Exception as e:
             logger.warning(f"MongoDB audit write failed: {e}")
