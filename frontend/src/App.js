@@ -44,8 +44,11 @@ function AppRouter() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/setup" element={<ProtectedRoute><SetupPage /></ProtectedRoute>} />
       
-      {/* Mission Control Routes - Main Landing (Protected) */}
-      <Route path="/" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+      {/* GLRS Site — Primary interface, redirect root */}
+      <Route path="/" element={<GlrsRedirect />} />
+      
+      {/* Mission Control Routes (Protected) */}
+      <Route path="/mission" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
       <Route path="/workshop" element={<ProtectedRoute><WorkshopPage /></ProtectedRoute>} />
       <Route path="/voice" element={<ProtectedRoute><VoiceChatPage /></ProtectedRoute>} />
       <Route path="/agents" element={<ProtectedRoute><AgentsPage /></ProtectedRoute>} />
@@ -64,11 +67,11 @@ function AppRouter() {
       <Route path="/team" element={<ProtectedRoute><UsersPage /></ProtectedRoute>} />
       <Route path="/subagents" element={<ProtectedRoute><SubagentsPage /></ProtectedRoute>} />
       
-      {/* Legacy routes redirect */}
-      <Route path="/mission" element={<Navigate to="/" replace />} />
-      <Route path="/mission/*" element={<Navigate to="/" replace />} />
+      {/* Mission Control legacy redirect */}
+      <Route path="/mission/*" element={<Navigate to="/mission" replace />} />
       
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* Catch-all: redirect to GLRS site */}
+      <Route path="*" element={<GlrsRedirect />} />
     </Routes>
   );
 }
