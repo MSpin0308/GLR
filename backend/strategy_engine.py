@@ -1114,7 +1114,8 @@ AUDIT_LOG_FILE = os.path.expanduser("~/.clawdbot/compliance_audit.json")
 def _log_compliance_check(case_id: str, method: str, state: str, gate_result: str,
                           reason: str, requirements: list, blockers: list,
                           variation_tier: str = "", exemption_calc: dict = None,
-                          timeline_check: dict = None):
+                          timeline_check: dict = None, user_id: str = "anonymous",
+                          triggered_by: str = "user"):
     """Log every compliance gate check for defensibility.
     Full audit trail per ChatGPT compliance architecture."""
     os.makedirs(os.path.dirname(AUDIT_LOG_FILE), exist_ok=True)
@@ -1136,8 +1137,10 @@ def _log_compliance_check(case_id: str, method: str, state: str, gate_result: st
         "reason": reason,
         "requirements_checked": len(requirements),
         "blockers": blockers,
+        "user_id": user_id,
+        "triggered_by": triggered_by,
         "verified_by": "system_compliance_gate",
-        "system_version": "SCG-2.0",
+        "system_version": "SCG-2.1",
     }
     if exemption_calc:
         entry["exemption_calculation"] = exemption_calc
