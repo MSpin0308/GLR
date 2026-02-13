@@ -287,15 +287,24 @@ class TestEnforcementReadinessUnlockPaths:
     
     def test_enforcement_readiness_has_6_paths(self):
         """Enforcement readiness returns all 6 unlock paths"""
-        payload = {
-            "case_data": {
-                "debtor_name": "Readiness Test",
-                "employer_name": "Test Employer Inc",
-                "employer_address": "100 Work St"
-            }
+        # Note: /api/glrs/enforcement-readiness expects known_fields directly (not wrapped in case_data)
+        # This is different from /api/glrs/intelligence/enforcement-readiness which uses UnifiedProfileRequest
+        known_fields = {
+            "full_legal_name": "Readiness Test",
+            "judgment_case_number": "2025CV999",
+            "current_address": "100 Test St",
+            "employer_name": "Test Employer Inc",
+            "employer_address": "100 Work St",
+            "judgment_amount": 10000,
+            "court_name": "Milwaukee County Circuit",
+            "judgment_date": "2024-01-01",
+            "current_balance": 10000,
+            "judgment_status": "active",
+            "bankruptcy_history": "none",  # Required for all enforcement
+            "military_status": "none"      # SCRA check required for all enforcement
         }
         
-        response = requests.post(f"{BASE_URL}/api/glrs/enforcement-readiness", json=payload)
+        response = requests.post(f"{BASE_URL}/api/glrs/enforcement-readiness", json=known_fields)
         assert response.status_code == 200, f"Enforcement readiness failed: {response.status_code}: {response.text}"
         
         data = response.json()
