@@ -319,18 +319,43 @@ async def recommend_strategy(req: StrategyRequest):
 
     # Escalation checks for active actions
     for action in current:
-        timers = {k: v for k, v in ESCALATION_TIMERS.items()}
         if action == "wage_garnishment" and state == "WI":
             escalations.append({
                 "action": action, "timer": "garnishment_renewal_wi",
                 "days": 90, "escalate_to": "wage_garnishment",
                 "description": "WI garnishment expires in 90 days — re-file needed"})
+        elif action == "wage_garnishment" and state == "MN":
+            escalations.append({
+                "action": action, "timer": "garnishment_renewal_mn",
+                "days": 70, "escalate_to": "wage_garnishment",
+                "description": "MN garnishment expires in 70 days — re-file needed"})
 
-    # Sort by priority
-    recommendations.sort(key=lambda x: x.get("priority", 99))
+    # Apply state strategy weights to confidence scores
+    state_weights = STATE_STRATEGY_WEIGHTS.get(state, {})
+    for rec in recommendations:
+        from enforcement_registry import get_method as _get_method_rec
+        m_info = _get_method_rec(rec["method"])
+        category = m_info["category"] if m_info else "strategic"
+        weight = state_weights.get(category, 1.0)
+        base_score = 10 - rec.get("priority", 5)  # Higher priority = higher base
+        rec["confidence_score"] = round(base_score * weight, 2)
+        rec["state_weight"] = weight
+        rec["category"] = category
+        # Tag variation tier
+        tier = _get_variation_tier(rec["method"])
+        rec["variation_tier"] = tier["variation"]
+        rec["requires_strict_gate"] = tier["strictness"] in ("strict", "maximum")
+
+    # Sort by weighted confidence score (descending), then priority
+    recommendations.sort(key=lambda x: (-x.get("confidence_score", 0), x.get("priority", 99)))
+
+    # State profile context
+    state_profile = STATE_STRENGTH.get(state, {})
 
     return {
         "case_id": req.case_id,
+        "state": state,
+        "state_profile": state_profile,
         "recommendations": recommendations,
         "parallel_opportunities": parallel_opportunities,
         "unlocked_by_completed": unlocked_by_completed,
@@ -342,6 +367,7 @@ async def recommend_strategy(req: StrategyRequest):
             "total_recommended": len(recommendations),
             "parallel_available": len(parallel_opportunities),
             "escalations_pending": len(escalations),
+            "state_weighted": bool(state_weights),
         }
     }
 
