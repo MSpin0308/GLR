@@ -1233,15 +1233,51 @@ def _log_compliance_check(case_id: str, method: str, state: str, gate_result: st
     if timeline_check:
         entry["timeline_check"] = timeline_check
 
+    # Write to JSON file (backup)
+    log = []
+    if os.path.exists(AUDIT_LOG_FILE):
+        try:
+            with open(AUDIT_LOG_FILE, 'r') as f:
+                log = json.load(f)
+        except (json.JSONDecodeError, IOError):
+            log = []
     log.append(entry)
-
     with open(AUDIT_LOG_FILE, 'w') as f:
         json.dump(log[-1000:], f, indent=2)
+
+    # Write to MongoDB (primary — append-only, immutable)
+    import asyncio
+    try:
+        loop = asyncio.get_event_loop()
+        if loop.is_running():
+            asyncio.ensure_future(_log_compliance_check_async(entry))
+        else:
+            loop.run_until_complete(_log_compliance_check_async(entry))
+    except RuntimeError:
+        pass
 
 
 @strategy_engine.get("/compliance-audit")
 async def get_compliance_audit(case_id: Optional[str] = None, limit: int = 50):
-    """Get compliance audit log — proof that every enforcement action was verified"""
+    """Get compliance audit log — reads from MongoDB (primary) with JSON file fallback"""
+    # Try MongoDB first
+    db = _get_audit_db()
+    if db is not None:
+        try:
+            query = {"case_id": case_id} if case_id else {}
+            cursor = db.compliance_audit_log.find(query, {"_id": 0}).sort("timestamp", -1).limit(limit)
+            entries = await cursor.to_list(length=limit)
+            total = await db.compliance_audit_log.count_documents(query)
+            return {
+                "audit_entries": entries,
+                "total": total,
+                "source": "mongodb",
+                "note": "Audit entries stored in append-only MongoDB collection for immutability"
+            }
+        except Exception as e:
+            logger.warning(f"MongoDB audit read failed, falling back to JSON: {e}")
+
+    # Fallback to JSON file
     log = []
     if os.path.exists(AUDIT_LOG_FILE):
         try:
