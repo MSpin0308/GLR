@@ -385,7 +385,6 @@ async def get_workflow_status(case_id: str, method_id: str):
 
     # Find current step and check wait expirations
     current = None
-    next_action = None
     for step in workflow["steps"]:
         # Check if a wait period has expired
         if step["status"] == "waiting" and step.get("wait_expires_at"):
@@ -626,3 +625,180 @@ WORKFLOW_TEMPLATES["requests_for_production"] = {
             "statute": f"Discovery rules ({state})"}
     for state in ["WI", "MI", "IN", "IL", "MN"]
 }
+
+
+# ============================================================
+# DISCOVERY RESULTS CAPTURE
+# After completing a discovery step (debtor exam, interrogatories, etc.),
+# capture what was found and feed it back into the Intelligence system
+# ============================================================
+
+class DiscoveryResultsRequest(BaseModel):
+    case_id: str
+    method_id: str
+    step_num: int
+    # What was discovered
+    employer_name: Optional[str] = None
+    employer_address: Optional[str] = None
+    employer_phone: Optional[str] = None
+    bank_name: Optional[str] = None
+    bank_branch: Optional[str] = None
+    property_address: Optional[str] = None
+    property_value: Optional[str] = None
+    business_name: Optional[str] = None
+    vehicles: Optional[str] = None
+    income_amount: Optional[str] = None
+    other_assets: Optional[str] = None
+    notes: str = ""
+    debtor_appeared: bool = True
+
+
+@workflow_engine.post("/discovery-results")
+async def capture_discovery_results(req: DiscoveryResultsRequest):
+    """Capture results from a discovery step (debtor exam, interrogatories, etc.)
+    and feed them back into the intelligence system via case status flags."""
+
+    results_captured = []
+    flags_set = []
+
+    # Set case status flags based on what was discovered
+    from case_status_flags import get_case_flags, _load_flags, _save_flags, CASE_STATUS_FLAG_DEFINITIONS
+    flags_data = _load_flags()
+    if req.case_id not in flags_data:
+        flags_data[req.case_id] = {}
+
+    now = datetime.now(timezone.utc).isoformat()
+
+    if req.employer_name:
+        results_captured.append({"field": "employer_name", "value": req.employer_name})
+        flags_data[req.case_id]["employer_verified"] = {
+            "value": True, "set_at": now, "set_by": "discovery_results",
+            "source": f"{req.method_id}_step_{req.step_num}",
+            "notes": f"Employer: {req.employer_name} at {req.employer_address or 'address pending'}",
+        }
+        flags_set.append("employer_verified")
+
+    if req.bank_name:
+        results_captured.append({"field": "bank_name", "value": req.bank_name})
+        flags_data[req.case_id]["bank_verified"] = {
+            "value": True, "set_at": now, "set_by": "discovery_results",
+            "source": f"{req.method_id}_step_{req.step_num}",
+            "notes": f"Bank: {req.bank_name} branch: {req.bank_branch or 'unknown'}",
+        }
+        flags_set.append("bank_verified")
+
+    if req.property_address:
+        results_captured.append({"field": "property_address", "value": req.property_address})
+        flags_data[req.case_id]["real_property_verified"] = {
+            "value": True, "set_at": now, "set_by": "discovery_results",
+            "source": f"{req.method_id}_step_{req.step_num}",
+            "notes": f"Property: {req.property_address}",
+        }
+        flags_set.append("real_property_verified")
+
+    if req.business_name:
+        results_captured.append({"field": "business_name", "value": req.business_name})
+        flags_data[req.case_id]["business_verified"] = {
+            "value": True, "set_at": now, "set_by": "discovery_results",
+            "source": f"{req.method_id}_step_{req.step_num}",
+            "notes": f"Business: {req.business_name}",
+        }
+        flags_set.append("business_verified")
+
+    if req.vehicles:
+        results_captured.append({"field": "vehicles", "value": req.vehicles})
+        flags_data[req.case_id]["vehicles_verified"] = {
+            "value": True, "set_at": now, "set_by": "discovery_results",
+            "source": f"{req.method_id}_step_{req.step_num}",
+            "notes": f"Vehicles: {req.vehicles}",
+        }
+        flags_set.append("vehicles_verified")
+
+    if not req.debtor_appeared:
+        flags_data[req.case_id]["debtor_failed_to_appear"] = {
+            "value": True, "set_at": now, "set_by": "discovery_results",
+            "source": f"{req.method_id}_step_{req.step_num}",
+            "notes": "Debtor failed to appear at examination",
+        }
+        flags_set.append("debtor_failed_to_appear")
+
+    # Mark exam as completed
+    flags_data[req.case_id]["debtor_exam_completed"] = {
+        "value": True, "set_at": now, "set_by": "discovery_results",
+        "source": f"{req.method_id}_step_{req.step_num}",
+    }
+    flags_set.append("debtor_exam_completed")
+
+    _save_flags(flags_data)
+
+    # Determine what enforcement methods are now unlocked
+    newly_unlocked = []
+    for flag in flags_set:
+        flag_def = CASE_STATUS_FLAG_DEFINITIONS.get(flag, {})
+        unlocks = flag_def.get("unlocks", [])
+        newly_unlocked.extend(unlocks)
+
+    return {
+        "ok": True,
+        "case_id": req.case_id,
+        "results_captured": len(results_captured),
+        "fields": results_captured,
+        "flags_set": flags_set,
+        "newly_unlocked_methods": list(set(newly_unlocked)),
+        "note": "Discovery results saved. Go to the Enforcement tab to see newly available actions." if newly_unlocked else
+                "Discovery results saved. No new enforcement methods unlocked yet.",
+    }
+
+
+# ============================================================
+# COURT FILING LINKS PER STATE
+# ============================================================
+
+COURT_FILING_LINKS = {
+    "WI": {
+        "name": "Wisconsin Circuit Court eFiling",
+        "url": "https://efiling.wicourts.gov/",
+        "notes": "Log in with your WCCA/eFiling account",
+        "search_url": "https://wcca.wicourts.gov/",
+    },
+    "MI": {
+        "name": "Michigan Courts eFiling",
+        "url": "https://mifile.courts.michigan.gov/",
+        "notes": "MiFile electronic filing system",
+        "search_url": "https://courts.michigan.gov/",
+    },
+    "IN": {
+        "name": "Indiana Courts eFiling",
+        "url": "https://public.courts.in.gov/efilingportal/",
+        "notes": "Odyssey File & Serve",
+        "search_url": "https://public.courts.in.gov/mycase/",
+    },
+    "IL": {
+        "name": "Illinois Circuit Court eFiling",
+        "url": "https://efile.illinoiscourts.gov/",
+        "notes": "File & ServeXpress or Odyssey eFileIL",
+        "search_url": "https://www.illinoiscourts.gov/",
+    },
+    "MN": {
+        "name": "Minnesota Courts eFiling",
+        "url": "https://minnesota.tylerhost.net/ofsweb/",
+        "notes": "Odyssey File & Serve",
+        "search_url": "https://www.mncourts.gov/",
+    },
+}
+
+
+@workflow_engine.get("/court-links/{state}")
+async def get_court_filing_links(state: str):
+    """Get e-filing and court search links for a state"""
+    s = state.upper()
+    links = COURT_FILING_LINKS.get(s)
+    if not links:
+        return {"error": f"No court links for {s}"}
+    return {"state": s, **links}
+
+
+@workflow_engine.get("/court-links")
+async def get_all_court_links():
+    """Get all court filing links"""
+    return {"courts": COURT_FILING_LINKS}
