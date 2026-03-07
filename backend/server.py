@@ -59,6 +59,7 @@ from intelligence_bridge_api import intelligence_bridge as intelligence_bridge_r
 from case_status_flags import case_status_api as case_status_router
 from doc_storage_api import doc_storage_api as doc_storage_router
 from agent_scheduler import agent_scheduler as agent_scheduler_router
+from agent_mgmt_api import agent_mgmt_api as agent_mgmt_router
 from mongodb_core import auth_api as mongo_auth_router, data_api as mongo_data_router, seed_admin_user
 
 ROOT_DIR = Path(__file__).parent
@@ -1215,6 +1216,7 @@ app.include_router(intelligence_bridge_router)
 app.include_router(case_status_router)
 app.include_router(doc_storage_router)
 app.include_router(agent_scheduler_router)
+app.include_router(agent_mgmt_router)
 app.include_router(mongo_auth_router)
 app.include_router(mongo_data_router)
 
