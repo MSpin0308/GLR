@@ -392,7 +392,9 @@ ALLOWED_COLLECTIONS = [
     "team_invitations", "active_sessions", "login_attempts",
     "debtor_alerts", "debtor_monitoring_schedules", "debtor_research_log",
     "trace_runs", "workflow_steps", "collections", "comment_attachments",
-    "payment_plans", "pricing_plans", "user_achievements",
+    "payment_plans", "pricing_plans", "user_achievements", "user_roles",
+    "organization_members", "case_documents", "comment_attachments",
+    "debtor_research_log", "rolodex_sweep_logs", "mfa_secrets",
 ]
 
 
@@ -544,3 +546,17 @@ async def seed_admin_user():
             "created_at": now,
         })
         logger.info("Admin user seeded: myport0308@gmail.com")
+
+    # Always ensure user_roles entry exists for admin
+    if admin is None:
+        admin = await db.profiles.find_one({"email": "myport0308@gmail.com"})
+    if admin is not None:
+        existing_role = await db.user_roles.find_one({"user_id": admin["id"]})
+        if not existing_role:
+            await db.user_roles.insert_one({
+                "id": f"role_{admin['id'][:16]}",
+                "user_id": admin["id"],
+                "role": admin.get("role", "admin"),
+                "created_at": datetime.now(timezone.utc).isoformat(),
+            })
+            logger.info("Admin user_roles entry created")
