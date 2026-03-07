@@ -57,6 +57,7 @@ from enforcement_pipeline import enforcement_pipeline as enforcement_pipeline_ro
 from workflow_engine import workflow_engine as workflow_engine_router
 from intelligence_bridge_api import intelligence_bridge as intelligence_bridge_router
 from case_status_flags import case_status_api as case_status_router
+from doc_storage_api import doc_storage_api as doc_storage_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -1210,6 +1211,7 @@ app.include_router(enforcement_pipeline_router)
 app.include_router(workflow_engine_router)
 app.include_router(intelligence_bridge_router)
 app.include_router(case_status_router)
+app.include_router(doc_storage_router)
 
 app.add_middleware(
     CORSMiddleware,

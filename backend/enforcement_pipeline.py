@@ -46,7 +46,7 @@ async def _call_agent(message: str, agent: str, timeout: int = 45):
             if payloads:
                 return "\n".join(p.get("text", "") for p in payloads if p.get("text"))
         return text if not text.startswith('{') else ""
-    except:
+    except Exception:
         return ""
 
 
@@ -377,6 +377,42 @@ async def generate_enforcement_package(request: Request):
     })
     with open(cost_file, 'w') as f:
         json.dump(costs[-1000:], f, indent=2)
+
+    # Step 5: Save documents to MongoDB for persistence
+    try:
+        from doc_storage_api import _get_db
+        db = _get_db()
+        if db is not None:
+            for doc in package["documents"]:
+                await db.enforcement_documents.insert_one({
+                    "case_id": req.case_id,
+                    "method_id": req.method_id,
+                    "doc_type": doc.get("type", "unknown"),
+                    "title": doc.get("form_name") or doc.get("type", "").replace("_", " ").title(),
+                    "content": doc.get("content", "")[:5000],
+                    "file_path": doc.get("filled_pdf") or doc.get("pdf_path") or "",
+                    "source_url": doc.get("source_url", ""),
+                    "form_id": doc.get("form_id", ""),
+                    "source": "enforcement_pipeline",
+                    "status": doc.get("status", "draft"),
+                    "fields_filled": doc.get("fields_filled", 0),
+                    "note": doc.get("note", ""),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                })
+            # Also save cost to MongoDB
+            await db.enforcement_costs.insert_one({
+                "case_id": req.case_id,
+                "method_id": req.method_id,
+                "cost_type": "ai_drafting",
+                "vendor": "internal_ai",
+                "description": f"Enforcement package: {method['name']} ({len(package['documents'])} docs)",
+                "amount": 2.00 + (1.00 * len(method.get("supplementary_docs", []))),
+                "billable_to_client": True,
+                "recoverable": True,
+                "created_at": datetime.now(timezone.utc).isoformat(),
+            })
+    except Exception as e:
+        logger.warning(f"Failed to save docs/costs to MongoDB: {e}")
 
     return package
 
