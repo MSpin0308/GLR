@@ -296,8 +296,9 @@ class WorkflowStartRequest(BaseModel):
     case_id: str
     method_id: str
     state: str
-    county: str
-    case_data: dict
+    county: str = ""
+    case_data: dict = {}
+    approval_token: str = ""
 
 
 class StepCompleteRequest(BaseModel):
@@ -329,6 +330,15 @@ def _save_workflow(case_id: str, method_id: str, workflow: dict):
 @workflow_engine.post("/start")
 async def start_workflow(req: WorkflowStartRequest):
     """Start a new enforcement workflow for a case"""
+    # Log approval token if provided
+    if req.approval_token:
+        try:
+            from mongodb_core import get_db as get_main_db
+            adb = get_main_db()
+            if adb is not None:
+                await adb.audit_log.insert_one({"entity_type": "enforcement", "entity_id": req.case_id, "action": "workflow_started_with_approval", "details": {"method": req.method_id, "approval_token": req.approval_token[:8]}, "created_at": datetime.now(timezone.utc).isoformat()})
+        except Exception:
+            pass
     state = req.state.upper()
     template = WORKFLOW_TEMPLATES.get(req.method_id, {}).get(state)
     if not template:
