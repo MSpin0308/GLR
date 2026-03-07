@@ -1578,3 +1578,109 @@ async def get_case_costs(case_id: str):
         "total_amount": round(total_amount, 2),
         "recoverable_amount": round(sum(c.get("amount", 0) for c in case_costs if c.get("recoverable")), 2),
     }
+
+
+# ============================================================
+# CROSS-CASE DEADLINE NOTIFICATIONS (Command Center)
+# ============================================================
+
+@strategy_engine.get("/dashboard/deadlines")
+async def get_all_case_deadlines():
+    """Get enforcement deadlines and alerts across ALL active cases.
+    Used by the Command Center dashboard for cross-case visibility."""
+    import glob
+
+    workflows_dir = "/root/clawd/vault-data/workflows"
+    alerts = []
+
+    if not os.path.exists(workflows_dir):
+        return {"alerts": [], "total": 0, "urgent": 0, "warning": 0}
+
+    now = datetime.now(timezone.utc)
+
+    for case_dir in os.listdir(workflows_dir):
+        case_path = os.path.join(workflows_dir, case_dir)
+        if not os.path.isdir(case_path):
+            continue
+
+        case_id = case_dir.replace("CASE-", "")
+
+        for wf_file in os.listdir(case_path):
+            if not wf_file.endswith('.json'):
+                continue
+            try:
+                with open(os.path.join(case_path, wf_file)) as f:
+                    wf = json.load(f)
+            except (json.JSONDecodeError, IOError):
+                continue
+
+            if wf.get("status") != "active":
+                continue
+
+            method_name = wf.get("name", wf.get("method_id", "Unknown"))
+
+            for step in wf.get("steps", []):
+                if step.get("status") == "completed":
+                    continue
+
+                # Waiting steps with expiring deadlines
+                if step.get("status") == "waiting" and step.get("wait_expires_at"):
+                    try:
+                        expires = datetime.fromisoformat(step["wait_expires_at"].replace("Z", "+00:00"))
+                        days_left = (expires - now).days
+                        if days_left <= 3:
+                            alerts.append({
+                                "case_id": case_id, "method": wf.get("method_id"),
+                                "method_name": method_name,
+                                "type": "wait_expiring", "severity": "urgent" if days_left <= 0 else "warning",
+                                "message": f"{method_name} Step {step['step']}: Wait period {'expired' if days_left <= 0 else f'expires in {days_left} days'}",
+                                "days_left": days_left,
+                                "step": step["step"], "action": step.get("action"),
+                            })
+                    except (ValueError, TypeError):
+                        pass
+
+                # Ready steps that haven't been acted on (stale)
+                if step.get("status") == "ready":
+                    # Check if there's a previous completed step to measure staleness
+                    prev_completed = None
+                    for s in wf.get("steps", []):
+                        if s.get("status") == "completed" and s.get("completed_at"):
+                            prev_completed = s
+                    if prev_completed and prev_completed.get("completed_at"):
+                        try:
+                            completed_at = datetime.fromisoformat(prev_completed["completed_at"].replace("Z", "+00:00"))
+                            days_stale = (now - completed_at).days
+                            if days_stale >= 7:
+                                alerts.append({
+                                    "case_id": case_id, "method": wf.get("method_id"),
+                                    "method_name": method_name,
+                                    "type": "step_stale", "severity": "warning" if days_stale < 14 else "urgent",
+                                    "message": f"{method_name} Step {step['step']}: '{step.get('action')}' ready for {days_stale} days — take action",
+                                    "days_left": -days_stale,
+                                    "step": step["step"], "action": step.get("action"),
+                                })
+                        except (ValueError, TypeError):
+                            pass
+
+                # Renewal alerts
+                if step.get("renewal_alert") and step.get("status") != "completed":
+                    alerts.append({
+                        "case_id": case_id, "method": wf.get("method_id"),
+                        "method_name": method_name,
+                        "type": "renewal_needed", "severity": "warning",
+                        "message": f"{method_name}: Renewal required — {step.get('renewal_note', 'check deadline')}",
+                        "days_left": 0,
+                        "step": step["step"], "action": step.get("action"),
+                    })
+
+    # Sort by severity then days_left
+    severity_order = {"urgent": 0, "warning": 1, "info": 2}
+    alerts.sort(key=lambda a: (severity_order.get(a["severity"], 2), a.get("days_left", 0)))
+
+    return {
+        "alerts": alerts,
+        "total": len(alerts),
+        "urgent": sum(1 for a in alerts if a["severity"] == "urgent"),
+        "warning": sum(1 for a in alerts if a["severity"] == "warning"),
+    }
