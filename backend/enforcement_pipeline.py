@@ -161,6 +161,70 @@ async def get_required_documents_for_method(method_id: str, state: str):
     }
 
 
+@enforcement_pipeline.post("/download-forms")
+async def download_court_forms_only(req: EnforcementPackageRequest):
+    """Fast endpoint — downloads and fills court forms only (no agent calls).
+    Returns immediately with form PDFs. Use /generate-package for full doc package."""
+    method = get_method(req.method_id)
+    if not method:
+        raise HTTPException(status_code=404, detail=f"Method '{req.method_id}' not found")
+
+    state = req.state.upper()
+    forms = []
+    known_forms = get_court_forms_for_method(state, req.method_id)
+
+    if known_forms:
+        for form_info in known_forms:
+            form_doc = {
+                "form_id": form_info["form_id"],
+                "form_name": form_info["name"],
+                "source_url": form_info["url"],
+                "status": "pending",
+            }
+            pdf_path = await download_pdf(form_info["url"], state, form_info["form_id"])
+            if pdf_path:
+                form_doc["status"] = "downloaded"
+                form_doc["pdf_path"] = pdf_path
+                form_doc["pdf_cached"] = True
+                # Try to auto-fill
+                fields = get_pdf_form_fields(pdf_path)
+                if fields:
+                    field_data = map_case_data_to_form_fields(req.case_data, fields)
+                    if field_data:
+                        filled_dir = os.path.join(CASES_ROOT, f"CASE-{req.case_id}", "05_enforcement", "filled_forms")
+                        os.makedirs(filled_dir, exist_ok=True)
+                        filled_path = os.path.join(filled_dir, f"{form_info['form_id']}_filled.pdf")
+                        success = fill_pdf_form(pdf_path, field_data, filled_path)
+                        if success:
+                            form_doc["status"] = "filled"
+                            form_doc["filled_pdf"] = filled_path
+                            form_doc["fields_filled"] = len(field_data)
+                        else:
+                            form_doc["note"] = "Downloaded but auto-fill failed. Fill manually."
+                    else:
+                        form_doc["note"] = "Downloaded. No matching fields for auto-fill."
+                else:
+                    form_doc["note"] = "Not a fillable PDF. Print and hand-fill."
+            else:
+                form_doc["status"] = "download_failed"
+                form_doc["note"] = f"Could not download. Get it from: {form_info['url']}"
+
+            forms.append(form_doc)
+    else:
+        forms.append({"status": "no_forms_registered",
+                      "note": f"No court forms registered for {req.method_id} in {state}. Check the court website."})
+
+    return {
+        "method": req.method_id,
+        "state": state,
+        "forms": forms,
+        "total": len(forms),
+        "downloaded": sum(1 for f in forms if f["status"] in ("downloaded", "filled")),
+        "filled": sum(1 for f in forms if f["status"] == "filled"),
+    }
+
+
+
 @enforcement_pipeline.post("/generate-package")
 async def generate_enforcement_package(req: EnforcementPackageRequest):
     """Generate the full document package for an enforcement action.

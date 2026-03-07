@@ -40,8 +40,8 @@ WI_COURT_FORMS = {
          "url": "https://www.wicourts.gov/forms/CV-401.PDF", "type": "writ"},
     ],
     "debtor_examination": [
-        {"form_id": "CV-410", "name": "Supplementary Proceedings — Order for Appearance",
-         "url": "https://www.wicourts.gov/forms/CV-410.PDF", "type": "order"},
+        {"form_id": "CUSTOM-MOTION", "name": "Motion for Supplementary Examination (custom draft)",
+         "url": "", "type": "motion", "note": "No standard form — DocForge generates this document"},
     ],
     "judgment_renewal": [
         {"form_id": "CV-406", "name": "Renewal of Judgment",

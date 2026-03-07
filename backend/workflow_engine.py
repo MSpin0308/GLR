@@ -258,7 +258,8 @@ WORKFLOW_TEMPLATES = {
             "statute": "WI Stat. § 816.03",
             "steps": [
                 {"step": 1, "action": "File Motion for Supplementary Examination",
-                 "forms_needed": ["CV-410"], "docs_to_generate": ["cover_sheet"],
+                 "description": "Draft and file a Motion for Order to Appear for Supplementary Examination under WI Stat. § 816.03. Wisconsin does not have a standard form — file a custom motion with the circuit court clerk.",
+                 "forms_needed": [], "docs_to_generate": ["motion_for_examination", "proposed_order_to_appear", "cover_sheet"],
                  "wait_days": 0, "guardrail": None, "cost_type": "filing_fee", "estimated_cost": 20.00},
                 {"step": 2, "action": "Serve Debtor with Order to Appear",
                  "forms_needed": ["CV-410"], "docs_to_generate": ["debtor_notice_letter", "proof_of_service"],
