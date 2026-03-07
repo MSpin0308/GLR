@@ -272,6 +272,33 @@ async def pre_qualify_case(req: CasePreQualifyRequest):
         reason = "All checks passed — ready for contract"
         auto_advance = True
 
+    # Log pre-qualification to audit trail and costs
+    try:
+        from mongodb_core import get_db as get_main_db
+        adb = get_main_db()
+        if adb is not None:
+            now_ts = datetime.now(timezone.utc).isoformat()
+            await adb.audit_log.insert_one({
+                "entity_type": "case", "entity_id": req.case_id,
+                "action": f"pre_qualification_{recommendation}",
+                "details": {"recommendation": recommendation, "reason": reason,
+                            "checks_count": len(checks), "blockers": blockers, "warnings": warnings},
+                "created_at": now_ts,
+            })
+            pacer_ran = any(c.get("check") == "bankruptcy_pacer" for c in checks)
+            court_verify_ran = any(c.get("check") == "court_verification" and c.get("status") == "pass" for c in checks)
+            total_cost = (0.10 if pacer_ran else 0) + (0.05 if court_verify_ran else 0)
+            if total_cost > 0:
+                await adb.enforcement_costs.insert_one({
+                    "case_id": req.case_id, "method_id": "pre_qualification",
+                    "cost_type": "pre_qualification_checks", "vendor": "internal",
+                    "description": f"Pre-qualification checks",
+                    "amount": total_cost, "billable_to_client": False, "recoverable": False,
+                    "created_at": now_ts,
+                })
+    except Exception:
+        pass
+
     return {
         "case_id": req.case_id,
         "checks": checks,
