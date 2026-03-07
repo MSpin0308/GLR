@@ -355,3 +355,137 @@ async def get_research_queue(status: Optional[str] = None):
     if status:
         queue = [e for e in queue if e.get("status") == status]
     return {"entries": queue, "total": len(queue)}
+
+
+# ============================================================
+# AGENT RESEARCH SCHEDULER
+# Seeds unmapped methods into the queue and triggers agent research
+# ============================================================
+
+# The Top 25 methods that should be fully mapped first
+TOP_25_METHODS = [
+    "debtor_examination", "post_judgment_interrogatories", "requests_for_production",
+    "subpoena_debtor", "subpoena_third_party", "deposition_debtor",
+    "subpoena_payment_processors", "motion_to_compel", "civil_contempt",
+    "wage_garnishment", "bank_levy", "accounts_receivable_garnishment",
+    "assignment_orders", "turnover_order",
+    "writ_of_execution", "personal_property_levy", "vehicle_seizure",
+    "sheriffs_sale", "forced_sale",
+    "abstract_of_judgment", "judgment_lien_real_property", "rent_garnishment",
+    "charging_order", "judgment_domestication", "judgment_renewal",
+]
+
+STATES = ["WI", "MI", "IN", "IL", "MN"]
+
+
+@case_status_api.post("/research-queue/seed-unmapped")
+async def seed_unmapped_methods():
+    """Seed the research queue with all unmapped method+state combinations.
+    Only adds entries that don't already exist in the queue."""
+    from enforcement_registry import ENFORCEMENT_METHODS
+    from strategy_engine import STATE_COMPLIANCE_RULES
+
+    queue = _load_research_queue()
+    existing = {(e["method_id"], e["state"]) for e in queue}
+
+    added = 0
+    for method in ENFORCEMENT_METHODS:
+        method_id = method["id"]
+        for state in STATES:
+            # Skip if already in queue
+            if (method_id, state) in existing:
+                continue
+            # Skip if already has detailed state rules
+            if method_id in STATE_COMPLIANCE_RULES and state in STATE_COMPLIANCE_RULES[method_id]:
+                continue
+            # Skip if method has explicit states mapping with this state
+            if method.get("states", {}).get(state, {}).get("available") is not None:
+                continue
+
+            is_top25 = method_id in TOP_25_METHODS
+            queue.append({
+                "id": f"rq_{method_id}_{state}_{int(datetime.now().timestamp())}_{added}",
+                "method_id": method_id,
+                "state": state,
+                "status": "unmapped",
+                "priority": "high" if is_top25 else "low",
+                "authority_refs": [],
+                "forms_refs": [],
+                "filing_court_level": "",
+                "notice_requirements": "",
+                "service_requirements": "",
+                "waiting_periods_deadlines": "",
+                "exemptions_key": "",
+                "estimated_cost_band": "",
+                "risk_band": "",
+                "notes": "",
+                "research_confidence": 0,
+                "researched_by": "",
+                "submitted_at": datetime.now(timezone.utc).isoformat(),
+                "approved_at": None,
+                "approved_by": None,
+            })
+            added += 1
+
+    _save_research_queue(queue)
+    high_priority = sum(1 for e in queue if e.get("priority") == "high" and e.get("status") == "unmapped")
+    return {
+        "ok": True,
+        "added": added,
+        "total_queue": len(queue),
+        "high_priority_unmapped": high_priority,
+        "note": f"Seeded {added} unmapped method+state combinations. {high_priority} are Top 25 priority."
+    }
+
+
+@case_status_api.get("/research-queue/next")
+async def get_next_research_item(priority: str = "high"):
+    """Get the next unmapped item for an agent to research.
+    Returns the highest priority unmapped entry."""
+    queue = _load_research_queue()
+    unmapped = [e for e in queue if e.get("status") == "unmapped"]
+
+    if priority:
+        priority_items = [e for e in unmapped if e.get("priority") == priority]
+        if priority_items:
+            return {"item": priority_items[0], "remaining": len(priority_items) - 1}
+
+    if unmapped:
+        return {"item": unmapped[0], "remaining": len(unmapped) - 1}
+
+    return {"item": None, "remaining": 0, "note": "All methods mapped or in progress"}
+
+
+@case_status_api.post("/research-queue/start-research/{entry_id}")
+async def start_research(entry_id: str, agent_id: str = "research"):
+    """Mark a queue entry as in-progress (agent is researching it)"""
+    queue = _load_research_queue()
+    entry = next((e for e in queue if e["id"] == entry_id), None)
+    if not entry:
+        return {"error": "Entry not found"}
+
+    entry["status"] = "in_progress"
+    entry["researched_by"] = agent_id
+    entry["research_started_at"] = datetime.now(timezone.utc).isoformat()
+    _save_research_queue(queue)
+
+    return {"ok": True, "id": entry_id, "method": entry["method_id"],
+            "state": entry["state"], "status": "in_progress"}
+
+
+@case_status_api.get("/research-queue/stats")
+async def get_research_stats():
+    """Get research queue statistics"""
+    queue = _load_research_queue()
+    stats = {
+        "total": len(queue),
+        "unmapped": sum(1 for e in queue if e.get("status") == "unmapped"),
+        "in_progress": sum(1 for e in queue if e.get("status") == "in_progress"),
+        "draft": sum(1 for e in queue if e.get("status") == "draft"),
+        "approved": sum(1 for e in queue if e.get("status") == "approved"),
+        "high_priority_remaining": sum(1 for e in queue if e.get("status") == "unmapped" and e.get("priority") == "high"),
+        "low_priority_remaining": sum(1 for e in queue if e.get("status") == "unmapped" and e.get("priority") == "low"),
+    }
+    coverage = stats["approved"] / max(stats["total"], 1) * 100
+    stats["coverage_percent"] = round(coverage, 1)
+    return stats
