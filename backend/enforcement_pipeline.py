@@ -104,24 +104,114 @@ Output as JSON."""
 
 
 async def _generate_supplementary_doc(doc_type: str, case_data: dict, state: str, county: str, method_name: str):
-    """Use DocForge to generate a supplementary document"""
+    """Use DocForge to generate a supplementary document — clean, professional output"""
     fields = "\n".join(f"- {k}: {v}" for k, v in case_data.items() if v)
 
-    prompt = f"""Generate a {doc_type} for {method_name} in {county} County, {state}.
+    STATE_FULL = {"WI": "Wisconsin", "MI": "Michigan", "IN": "Indiana", "IL": "Illinois", "MN": "Minnesota"}.get(state, state)
 
-Case data:
+    # State-specific proof of service methods
+    SERVICE_METHODS = {
+        "WI": "Personal service, substituted service, or certified mail with return receipt (Wis. Stat. § 801.11)",
+        "MI": "Personal service or registered mail (MCR 2.105)",
+        "IN": "Personal service, service by mail, or service on agent (Ind. Trial Rule 4.1)",
+        "IL": "Personal service or abode service (735 ILCS 5/2-203). Wage deduction requires mail notice to debtor before filing.",
+        "MN": "Personal service or first class mail (Minn. R. Civ. P. 4.03). Garnishment requires simultaneous service on debtor.",
+    }
+    service_method = SERVICE_METHODS.get(state, "Personal service or certified mail")
+
+    if doc_type == "cover_letter":
+        prompt = f"""Write a professional cover letter for filing a {method_name} in {county} County, {STATE_FULL}.
+
+Case Information:
 {fields}
 
-Requirements:
-1. Follow {state} pleading format
-2. Include all required statutory citations
-3. Use [PLACEHOLDER] for missing fields
-4. Mark as DRAFT
-5. Include signature lines where required
+Instructions:
+- Address it to the Clerk of Court, {county} County Circuit Court, {STATE_FULL}
+- Reference the case number and parties
+- List the enclosed documents
+- Request filing and issuance
+- Include a signature block for "Great Lakes Recovery Services" as creditor's representative
+- Do NOT include any notes, commentary, instructions, or metadata
+- Do NOT include "DRAFT" labels or "Key Features" sections
+- Output ONLY the letter text, ready to print and sign"""
 
-Generate the complete document text."""
+    elif doc_type == "proof_of_service":
+        prompt = f"""Write a Proof of Service / Affidavit of Service document for {method_name} in {county} County, {STATE_FULL}.
 
-    return await _call_agent(prompt, "docforge", timeout=45)
+Case Information:
+{fields}
+
+Service Method for {STATE_FULL}: {service_method}
+
+Instructions:
+- Include the case caption ({STATE_FULL} format)
+- Include blank fields for: date served, time served, person served, address served
+- Include checkboxes for service method: [ ] Personal Service, [ ] Certified Mail (Return Receipt #___), [ ] Substituted Service
+- Include the server's affidavit/declaration under penalty of perjury
+- Include signature and notary lines
+- Do NOT include any notes, commentary, or instructions
+- Output ONLY the document text, ready to print"""
+
+    elif doc_type == "motion_for_examination":
+        prompt = f"""Write a Motion for Order to Appear for Supplementary Examination in {county} County, {STATE_FULL}.
+
+Case Information:
+{fields}
+
+Instructions:
+- Use {STATE_FULL} pleading format with proper case caption
+- Cite the applicable statute (WI: § 816.03, MI: MCR 2.621, IN: IC 34-25-3, IL: 735 ILCS 5/2-1402, MN: § 550.011)
+- State that judgment creditor requests the court order the judgment debtor to appear for examination
+- Include a proposed Order to Appear with date/time blanks
+- Include signature block for movant
+- Do NOT include any notes, commentary, or "DRAFT" labels
+- Output ONLY the motion text, ready to file"""
+
+    elif doc_type == "proposed_order_to_appear":
+        prompt = f"""Write a Proposed Order for Debtor to Appear for Supplementary Examination in {county} County, {STATE_FULL}.
+
+Case Information:
+{fields}
+
+Instructions:
+- Use {STATE_FULL} court order format
+- Order the judgment debtor to appear at [DATE] at [TIME] at the {county} County Courthouse
+- Include warning that failure to appear may result in contempt and bench warrant
+- Include signature line for the Judge
+- Do NOT include any notes or commentary
+- Output ONLY the order text"""
+
+    else:
+        prompt = f"""Write a professional {doc_type.replace('_', ' ')} document for {method_name} in {county} County, {STATE_FULL}.
+
+Case Information:
+{fields}
+
+Instructions:
+- Use {STATE_FULL} legal document format
+- Include all required statutory citations for {STATE_FULL}
+- Leave blank lines for dates, signatures, and any unknown information
+- Do NOT include any notes, commentary, instructions, or "DRAFT" labels
+- Output ONLY the document text, ready to use"""
+
+    content = await _call_agent(prompt, "docforge", timeout=45)
+
+    # Post-process: strip any AI commentary that slipped through
+    if content:
+        import re
+        # Remove common AI artifacts
+        patterns = [
+            r'\*\*DRAFT.*?\*\*\s*', r'\*\*Key Features:?\*\*[\s\S]*?(?=\n\n[A-Z]|\Z)',
+            r'\*\*Missing (?:Fields|Information):?\*\*[\s\S]*?(?=\n\n[A-Z]|\Z)',
+            r'\*\*Note:?\*\*[\s\S]*?(?=\n\n[A-Z]|\Z)', r'Would you like.*?\?',
+            r'Here is the properly formatted.*?:\n+---\n+', r'\*\*Statutory Compliance:?\*\*[\s\S]*?(?=\n\n[A-Z]|\Z)',
+            r'---\s*$', r'^\s*---\s*\n',
+        ]
+        for p in patterns:
+            content = re.sub(p, '', content, flags=re.MULTILINE)
+        content = content.strip()
+
+    return content
 
 
 # ============================================================
