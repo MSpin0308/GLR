@@ -252,8 +252,15 @@ async def create_organization(org: dict):
     org["id"] = org_id
     org["created_at"] = org.get("created_at", now)
     org["updated_at"] = now
+    # Defaults that Supabase had
+    org.setdefault("account_status", "new_signup")
+    org.setdefault("is_individual", False)
+    org.setdefault("is_partner", False)
+    org.setdefault("partner_type", None)
     await db.organizations.insert_one(org)
-    return {"ok": True, "id": org_id}
+    # Return full object (needed for .insert().select().single() pattern)
+    created = await db.organizations.find_one({"id": org_id}, {"_id": 0})
+    return {"ok": True, "id": org_id, **(created or {})}
 
 
 @data_api.patch("/organizations/{org_id}")
@@ -326,6 +333,9 @@ async def create_case(case: dict):
     case["created_at"] = case.get("created_at", now)
     case["updated_at"] = now
     case["status"] = case.get("status", "pending_review")
+    # Defaults
+    case.setdefault("onboarding_stage", "case_review")
+    case.setdefault("case_number", f"CASE-{case_id[:8].upper()}")
     await db.cases.insert_one(case)
 
     # Audit log
@@ -334,7 +344,9 @@ async def create_case(case: dict):
         "action": "case_created", "details": {"case_number": case.get("case_number"), "status": case["status"]},
         "created_at": now,
     })
-    return {"ok": True, "id": case_id}
+    # Return full object for .insert().select().single() pattern
+    created = await db.cases.find_one({"id": case_id}, {"_id": 0})
+    return {"ok": True, "id": case_id, **(created or {})}
 
 
 @data_api.patch("/cases/{case_id}")
@@ -455,7 +467,9 @@ async def create_collection_doc(collection_name: str, doc: dict):
     doc["id"] = doc_id
     doc["created_at"] = doc.get("created_at", now)
     await db[collection_name].insert_one(doc)
-    return {"ok": True, "id": doc_id}
+    # Return full object for .insert().select().single() pattern
+    created = await db[collection_name].find_one({"id": doc_id}, {"_id": 0})
+    return {"ok": True, "id": doc_id, **(created or {})}
 
 
 @data_api.patch("/collection/{collection_name}/{doc_id}")
