@@ -8,7 +8,7 @@ import httpx
 import logging
 from datetime import datetime, timezone
 from typing import Optional
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 from enforcement_registry import get_method, get_required_documents, get_available_methods_for_state, get_methods_by_category, ENFORCEMENT_CATEGORIES
 from pdf_engine import get_court_forms_for_method, download_pdf, get_pdf_form_fields, fill_pdf_form, map_case_data_to_form_fields
@@ -162,9 +162,21 @@ async def get_required_documents_for_method(method_id: str, state: str):
 
 
 @enforcement_pipeline.post("/download-forms")
-async def download_court_forms_only(req: EnforcementPackageRequest):
-    """Fast endpoint — downloads and fills court forms only (no agent calls).
-    Returns immediately with form PDFs. Use /generate-package for full doc package."""
+async def download_court_forms_only(request: Request):
+    """Fast endpoint — downloads and fills court forms only (no agent calls)."""
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON body")
+
+    req = EnforcementPackageRequest(
+        case_id=body.get("case_id", ""),
+        method_id=body.get("method_id", ""),
+        state=body.get("state", ""),
+        county=body.get("county", ""),
+        case_data=body.get("case_data") or {},
+    )
+
     method = get_method(req.method_id)
     if not method:
         raise HTTPException(status_code=404, detail=f"Method '{req.method_id}' not found")
@@ -226,9 +238,27 @@ async def download_court_forms_only(req: EnforcementPackageRequest):
 
 
 @enforcement_pipeline.post("/generate-package")
-async def generate_enforcement_package(req: EnforcementPackageRequest):
+async def generate_enforcement_package(request: Request):
     """Generate the full document package for an enforcement action.
     This is the main pipeline: court forms + supplementary docs + case data fill."""
+    # Parse request body manually to handle edge cases
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON body")
+
+    logger.info(f"generate-package received: {list(body.keys()) if isinstance(body, dict) else type(body)}")
+
+    req = EnforcementPackageRequest(
+        case_id=body.get("case_id", ""),
+        method_id=body.get("method_id", ""),
+        state=body.get("state", ""),
+        county=body.get("county", ""),
+        case_data=body.get("case_data") or {},
+    )
+
+    if not req.method_id:
+        raise HTTPException(status_code=400, detail=f"method_id is required. Received keys: {list(body.keys())}")
 
     method = get_method(req.method_id)
     if not method:
