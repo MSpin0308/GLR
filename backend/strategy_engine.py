@@ -600,7 +600,7 @@ STATE_COMPLIANCE_RULES = {
             "renewal_required": True,
             "renewal_period_days": 90,
             "filing_location": "Circuit court in county where employer is located",
-            "forms_required": ["GF-100", "GF-101", "GF-102"],
+            "forms_required": ["CV-421", "CV-422", "GF-106"],
         },
         "MI": {
             "exempt_amount": "40x federal minimum wage per pay period",
@@ -637,7 +637,7 @@ STATE_COMPLIANCE_RULES = {
     },
     "bank_levy": {
         "WI": {"freeze_period_days": 20, "exemption_objection_allowed": True,
-               "forms_required": ["GF-110"]},
+               "forms_required": ["CV-425", "CV-426"]},
         "MI": {"freeze_period_days": 14, "exemption_objection_allowed": True,
                "forms_required": ["MC-12", "MC-13", "MC-14"]},
         "IN": {"hearing_required": True, "forms_required": ["Proceedings_Supplemental"]},

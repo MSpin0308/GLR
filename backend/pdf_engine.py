@@ -20,16 +20,20 @@ os.makedirs(PDF_CACHE, exist_ok=True)
 # Wisconsin court form URLs (known, verified)
 WI_COURT_FORMS = {
     "wage_garnishment": [
-        {"form_id": "GF-100", "name": "Earnings Garnishment — Complaint, Summons and Writ",
-         "url": "https://www.wicourts.gov/forms/GF-100.PDF", "type": "petition"},
-        {"form_id": "GF-101", "name": "Earnings Garnishment — Answer of Garnishee",
-         "url": "https://www.wicourts.gov/forms/GF-101.PDF", "type": "answer"},
-        {"form_id": "GF-102", "name": "Earnings Garnishment — Exemption Worksheet",
-         "url": "https://www.wicourts.gov/forms/GF-102.PDF", "type": "worksheet"},
+        {"form_id": "CV-421", "name": "Earnings Garnishment Notice",
+         "url": "https://www.wicourts.gov/forms/CV-421.PDF", "type": "notice"},
+        {"form_id": "CV-422", "name": "Earnings Garnishment",
+         "url": "https://www.wicourts.gov/forms/CV-422.PDF", "type": "garnishment"},
+        {"form_id": "CV-424", "name": "Earnings Garnishment — Debtor's Answer",
+         "url": "https://www.wicourts.gov/forms/CV-424.PDF", "type": "answer"},
+        {"form_id": "GF-106", "name": "Earnings Garnishment Order to Garnishee / Release",
+         "url": "https://www.wicourts.gov/forms/GF-106.PDF", "type": "order"},
     ],
     "bank_levy": [
-        {"form_id": "GF-110", "name": "Non-Earnings Garnishment — Summons, Complaint, and Writ",
-         "url": "https://www.wicourts.gov/forms/GF-110.PDF", "type": "petition"},
+        {"form_id": "CV-425", "name": "Non-Earnings Garnishment Notice",
+         "url": "https://www.wicourts.gov/forms/CV-425.PDF", "type": "notice"},
+        {"form_id": "CV-426", "name": "Non-Earnings Garnishment",
+         "url": "https://www.wicourts.gov/forms/CV-426.PDF", "type": "garnishment"},
     ],
     "writ_of_execution": [
         {"form_id": "CV-401", "name": "Writ of Execution",
@@ -114,19 +118,29 @@ async def download_pdf(url: str, state: str, form_id: str) -> Optional[str]:
     if os.path.exists(cache_path) and os.path.getsize(cache_path) > 100:
         return cache_path
 
+    # Use subprocess curl as it handles court site TLS better than Python HTTP libs
     try:
-        async with httpx.AsyncClient(timeout=30, follow_redirects=True, verify=False) as client:
-            resp = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
-            if resp.status_code == 200 and len(resp.content) > 100:
-                with open(cache_path, 'wb') as f:
-                    f.write(resp.content)
-                logger.info(f"Downloaded PDF: {form_id} from {state} ({len(resp.content)} bytes)")
-                return cache_path
-            else:
-                logger.warning(f"PDF download failed: {url} -> {resp.status_code}")
-                return None
+        import subprocess
+        result = subprocess.run(
+            ["curl", "-sL", "-o", cache_path, "-w", "%{size_download}",
+             "-H", "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+             "--max-time", "20", url],
+            capture_output=True, text=True, timeout=25
+        )
+        size = int(result.stdout.strip() or "0")
+        if size > 100:
+            logger.info(f"Downloaded PDF: {form_id} from {state} ({size} bytes)")
+            return cache_path
+        else:
+            # Remove empty file
+            if os.path.exists(cache_path):
+                os.remove(cache_path)
+            logger.warning(f"PDF download empty: {form_id} from {url}")
+            return None
     except Exception as e:
         logger.error(f"PDF download error: {url} -> {e}")
+        if os.path.exists(cache_path) and os.path.getsize(cache_path) == 0:
+            os.remove(cache_path)
         return None
 
 
