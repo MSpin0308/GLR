@@ -411,6 +411,20 @@ async def generate_enforcement_package(request: Request):
                 "recoverable": True,
                 "created_at": datetime.now(timezone.utc).isoformat(),
             })
+            # Audit log entry for document generation
+            await db.audit_log.insert_one({
+                "entity_type": "enforcement",
+                "entity_id": req.case_id,
+                "action": "documents_generated",
+                "details": {
+                    "method": req.method_id,
+                    "method_name": method["name"],
+                    "state": req.state,
+                    "documents_count": len(package["documents"]),
+                    "cost": 2.00 + (1.00 * len(method.get("supplementary_docs", []))),
+                },
+                "created_at": datetime.now(timezone.utc).isoformat(),
+            })
     except Exception as e:
         logger.warning(f"Failed to save docs/costs to MongoDB: {e}")
 

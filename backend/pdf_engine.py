@@ -51,52 +51,85 @@ WI_COURT_FORMS = {
 
 MI_COURT_FORMS = {
     "wage_garnishment": [
-        {"form_id": "MC-12", "name": "Request and Writ of Garnishment (Periodic)",
-         "url": "https://www.courts.michigan.gov/siteassets/forms/scao/mc12.pdf", "type": "writ"},
-        {"form_id": "MC-13", "name": "Garnishee Disclosure",
-         "url": "https://www.courts.michigan.gov/siteassets/forms/scao/mc13.pdf", "type": "disclosure"},
-        {"form_id": "MC-14", "name": "Objection to Garnishment / Claim of Exemption",
-         "url": "https://www.courts.michigan.gov/siteassets/forms/scao/mc14.pdf", "type": "exemption"},
+        {"form_id": "MC-12", "name": "Request and Writ for Garnishment (Periodic/Wages)",
+         "url": "https://www.courts.michigan.gov/siteassets/forms/scao-approved/mc12.pdf", "type": "writ"},
+        {"form_id": "MC-14", "name": "Garnishee Disclosure",
+         "url": "https://www.courts.michigan.gov/4a7dbe/siteassets/forms/scao-approved/mc14.pdf", "type": "disclosure"},
     ],
     "bank_levy": [
-        {"form_id": "MC-12", "name": "Request and Writ of Garnishment (Non-Periodic)",
-         "url": "https://www.courts.michigan.gov/siteassets/forms/scao/mc12.pdf", "type": "writ"},
+        {"form_id": "MC-13", "name": "Request and Writ for Garnishment (Nonperiodic/Bank)",
+         "url": "https://www.courts.michigan.gov/siteassets/forms/scao-approved/mc13.pdf", "type": "writ"},
+        {"form_id": "MC-14", "name": "Garnishee Disclosure",
+         "url": "https://www.courts.michigan.gov/4a7dbe/siteassets/forms/scao-approved/mc14.pdf", "type": "disclosure"},
     ],
     "writ_of_execution": [
         {"form_id": "MC-09", "name": "Writ of Execution",
-         "url": "https://www.courts.michigan.gov/siteassets/forms/scao/mc09.pdf", "type": "writ"},
+         "url": "https://www.courts.michigan.gov/siteassets/forms/scao-approved/mc09.pdf", "type": "writ"},
     ],
     "debtor_examination": [
-        {"form_id": "MC-30", "name": "Order for Discovery Subpoena",
-         "url": "https://www.courts.michigan.gov/siteassets/forms/scao/mc30.pdf", "type": "order"},
+        {"form_id": "MC-30", "name": "Order for Discovery / Subpoena for Discovery",
+         "url": "https://www.courts.michigan.gov/siteassets/forms/scao-approved/mc30.pdf", "type": "order"},
     ],
 }
 
 IN_COURT_FORMS = {
     "wage_garnishment": [
-        {"form_id": "IN-GARN", "name": "Proceedings Supplemental and Garnishment Order",
-         "url": "https://www.in.gov/courts/files/form-garnishment-order.pdf", "type": "order"},
+        {"form_id": "IN-PROC-SUPP", "name": "Verified Motion for Proceedings Supplemental with Garnishee Defendant",
+         "url": "", "type": "motion", "note": "County-specific form — check your county clerk's website. No statewide standard form."},
     ],
     "writ_of_execution": [
         {"form_id": "IN-EXEC", "name": "Praecipe for Writ of Execution",
-         "url": "https://www.in.gov/courts/files/form-writ-execution.pdf", "type": "writ"},
+         "url": "", "type": "writ", "note": "County-specific form — check your county clerk's website."},
+    ],
+    "debtor_examination": [
+        {"form_id": "IN-PROC-SUPP-DEF", "name": "Motion for Proceedings Supplemental to Defendant",
+         "url": "", "type": "motion", "note": "County-specific form — check your county clerk's website. Common in Allen, St. Joseph, Lake counties."},
     ],
 }
 
 MN_COURT_FORMS = {
     "wage_garnishment": [
-        {"form_id": "GAR101", "name": "Garnishment Summons — Earnings",
-         "url": "https://www.mncourts.gov/GetForms.aspx?c=15&f=304", "type": "summons"},
-        {"form_id": "GAR102", "name": "Garnishment Disclosure — Earnings",
-         "url": "https://www.mncourts.gov/GetForms.aspx?c=15&f=305", "type": "disclosure"},
+        {"form_id": "JGM800", "name": "Garnishment Summons — Earnings",
+         "url": "https://mncourts.gov/getforms/judgment-enforcement", "type": "summons",
+         "note": "Download from mncourts.gov Judgment Enforcement forms. Updated 2025 per Debt Fairness Act."},
+        {"form_id": "JGM805", "name": "Garnishment Disclosure — Earnings",
+         "url": "https://mncourts.gov/getforms/judgment-enforcement", "type": "disclosure"},
+        {"form_id": "JGM301", "name": "Earnings Disclosure with Worksheet",
+         "url": "https://mncourts.gov/getforms/judgment-enforcement", "type": "worksheet"},
+    ],
+    "bank_levy": [
+        {"form_id": "JGM800", "name": "Garnishment Summons — Non-Earnings",
+         "url": "https://mncourts.gov/getforms/judgment-enforcement", "type": "summons"},
+        {"form_id": "JGM401", "name": "Exemption Claim Form",
+         "url": "https://mncourts.gov/getforms/judgment-enforcement", "type": "exemption"},
+    ],
+    "debtor_examination": [
+        {"form_id": "CUSTOM-MOTION", "name": "Motion for Order for Disclosure (custom)",
+         "url": "", "type": "motion", "note": "File motion under Minn. Stat. § 550.011"},
     ],
 }
 
 IL_COURT_FORMS = {
     "wage_garnishment": [
-        {"form_id": "IL-GARN", "name": "Wage Deduction Summons",
-         "url": "https://www.illinoiscourts.gov/documents-and-forms/approved-forms/", "type": "summons",
-         "note": "IL forms vary by county — check county clerk website"},
+        {"form_id": "IL-WAGE-AFF", "name": "Affidavit for Wage Deduction Order",
+         "url": "", "type": "affidavit",
+         "note": "County-specific form. Check your circuit clerk's website. Cook County uses CCM0050. 735 ILCS 5/12-801 et seq."},
+        {"form_id": "IL-WAGE-SUMMONS", "name": "Wage Deduction Summons",
+         "url": "", "type": "summons",
+         "note": "Issued by clerk after filing affidavit. Return date 21-40 days after issuance."},
+        {"form_id": "IL-WAGE-NOTICE", "name": "Wage Deduction Notice to Debtor",
+         "url": "", "type": "notice",
+         "note": "Must mail to debtor BEFORE filing. Required under 735 ILCS 5/12-805."},
+    ],
+    "bank_levy": [
+        {"form_id": "IL-CITATION", "name": "Citation to Discover Assets",
+         "url": "", "type": "citation",
+         "note": "Filed under 735 ILCS 5/2-1402. Most powerful IL discovery tool. County-specific form."},
+    ],
+    "debtor_examination": [
+        {"form_id": "IL-CITATION-DISCOVER", "name": "Citation to Discover Assets (Third Party or Debtor)",
+         "url": "", "type": "citation",
+         "note": "IL's primary post-judgment discovery tool. File under 735 ILCS 5/2-1402. County-specific form."},
     ],
 }
 

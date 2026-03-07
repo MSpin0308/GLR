@@ -365,6 +365,21 @@ async def start_workflow(req: WorkflowStartRequest):
 
     _save_workflow(req.case_id, req.method_id, workflow)
 
+    # Audit log
+    try:
+        from mongodb_core import get_db as get_main_db
+        adb = get_main_db()
+        if adb is not None:
+            await adb.audit_log.insert_one({
+                "entity_type": "enforcement", "entity_id": req.case_id,
+                "action": "workflow_started",
+                "details": {"method": req.method_id, "name": template["name"],
+                            "state": req.state, "total_steps": len(template["steps"])},
+                "created_at": datetime.now(timezone.utc).isoformat(),
+            })
+    except Exception:
+        pass
+
     return {
         "ok": True,
         "workflow_id": f"{req.case_id}_{req.method_id}",
@@ -738,6 +753,22 @@ async def capture_discovery_results(req: DiscoveryResultsRequest):
         flag_def = CASE_STATUS_FLAG_DEFINITIONS.get(flag, {})
         unlocks = flag_def.get("unlocks", [])
         newly_unlocked.extend(unlocks)
+
+    # Audit log
+    try:
+        from mongodb_core import get_db as get_main_db
+        adb = get_main_db()
+        if adb is not None:
+            await adb.audit_log.insert_one({
+                "entity_type": "enforcement", "entity_id": req.case_id,
+                "action": "discovery_results_captured",
+                "details": {"method": req.method_id, "fields_found": len(results_captured),
+                            "flags_set": flags_set, "methods_unlocked": list(set(newly_unlocked)),
+                            "debtor_appeared": req.debtor_appeared},
+                "created_at": now,
+            })
+    except Exception:
+        pass
 
     return {
         "ok": True,

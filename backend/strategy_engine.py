@@ -1384,6 +1384,23 @@ async def _log_compliance_check_async(entry: dict):
             entry["prev_hash"] = prev_hash
             entry["entry_hash"] = hashlib.sha256(f"{prev_hash}:{entry_str}".encode()).hexdigest()
             await db.compliance_audit_log.insert_one({**entry})
+
+            # Also write to main audit_log for CaseActivityTimeline
+            if entry.get("case_id") and entry["case_id"] != "unknown":
+                await db.audit_log.insert_one({
+                    "entity_type": "enforcement",
+                    "entity_id": entry.get("case_id"),
+                    "action": f"compliance_gate_{entry.get('gate_result', 'check')}",
+                    "user_id": entry.get("user_id", "system"),
+                    "details": {
+                        "method": entry.get("method"),
+                        "state": entry.get("state"),
+                        "gate_result": entry.get("gate_result"),
+                        "reason": entry.get("reason", ""),
+                        "variation_tier": entry.get("variation_tier", ""),
+                    },
+                    "created_at": entry.get("timestamp", datetime.now(timezone.utc).isoformat()),
+                })
         except Exception as e:
             logger.warning(f"MongoDB audit write failed: {e}")
 
