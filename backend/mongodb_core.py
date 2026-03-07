@@ -574,3 +574,111 @@ async def seed_admin_user():
                 "created_at": datetime.now(timezone.utc).isoformat(),
             })
             logger.info("Admin user_roles entry created")
+
+
+# ============================================================
+# FILE STORAGE API
+# ============================================================
+
+import shutil
+from fastapi import UploadFile, File, Form
+from fastapi.responses import FileResponse as FastAPIFileResponse
+
+FILE_STORAGE_ROOT = "/root/clawd/vault-data/file-storage"
+
+@data_api.post("/storage/upload/{bucket}")
+async def upload_file_to_storage(bucket: str, path: str = Form(""), file: UploadFile = File(...)):
+    """Upload a file to local storage"""
+    if not path:
+        path = file.filename or "unnamed"
+    
+    storage_path = os.path.join(FILE_STORAGE_ROOT, bucket, path)
+    os.makedirs(os.path.dirname(storage_path), exist_ok=True)
+    
+    content = await file.read()
+    with open(storage_path, 'wb') as f:
+        f.write(content)
+    
+    return {"path": path, "bucket": bucket, "size": len(content)}
+
+
+@data_api.get("/storage/download/{bucket}/{path:path}")
+async def download_file_from_storage(bucket: str, path: str):
+    """Download a file from local storage"""
+    storage_path = os.path.join(FILE_STORAGE_ROOT, bucket, path)
+    if not os.path.exists(storage_path):
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    import mimetypes
+    mime_type = mimetypes.guess_type(storage_path)[0] or "application/octet-stream"
+    return FastAPIFileResponse(storage_path, media_type=mime_type,
+                               filename=os.path.basename(path))
+
+
+@data_api.get("/storage/url/{bucket}/{path:path}")
+async def get_file_url(bucket: str, path: str):
+    """Get a download URL for a file"""
+    storage_path = os.path.join(FILE_STORAGE_ROOT, bucket, path)
+    if not os.path.exists(storage_path):
+        return {"signedUrl": "", "error": "File not found"}
+    
+    bridge_url = os.environ.get('REACT_APP_BACKEND_URL', '')
+    url = f"{bridge_url}/api/data/storage/download/{bucket}/{path}" if bridge_url else f"/api/data/storage/download/{bucket}/{path}"
+    return {"signedUrl": url}
+
+
+# ============================================================
+# EMAIL QUEUE — Stores outbound emails for sending
+# ============================================================
+
+@data_api.post("/email/queue")
+async def queue_email(email_data: dict):
+    """Queue an email for sending. Currently stores in MongoDB.
+    Connect to SendGrid/Resend/SMTP to actually send."""
+    db = get_db()
+    now = datetime.now(timezone.utc).isoformat()
+    
+    entry = {
+        "id": hashlib.md5(f"email{now}{email_data.get('to','')}".encode()).hexdigest(),
+        "to": email_data.get("to", ""),
+        "subject": email_data.get("subject", ""),
+        "body": email_data.get("body", ""),
+        "html": email_data.get("html", ""),
+        "template": email_data.get("template", ""),
+        "metadata": email_data.get("metadata", {}),
+        "status": "queued",  # queued | sent | failed
+        "created_at": now,
+        "sent_at": None,
+        "error": None,
+    }
+    await db.email_queue.insert_one(entry)
+    
+    return {"ok": True, "id": entry["id"], "status": "queued",
+            "note": "Email queued. Connect email service to enable sending."}
+
+
+@data_api.get("/email/queue")
+async def get_email_queue(status: Optional[str] = None, limit: int = 50):
+    """View queued emails"""
+    db = get_db()
+    query = {}
+    if status:
+        query["status"] = status
+    cursor = db.email_queue.find(query, {"_id": 0}).sort("created_at", -1).limit(limit)
+    emails = await cursor.to_list(length=limit)
+    return {"emails": emails, "total": len(emails)}
+
+
+# ============================================================
+# ENHANCED AUDIT TRAIL — Log every significant action
+# ============================================================
+
+@data_api.post("/audit")
+async def log_audit_action(entry: dict):
+    """Log any action to the audit trail"""
+    db = get_db()
+    now = datetime.now(timezone.utc).isoformat()
+    entry["id"] = entry.get("id") or hashlib.md5(f"audit{now}{json.dumps(entry, default=str)[:50]}".encode()).hexdigest()
+    entry["created_at"] = entry.get("created_at", now)
+    await db.audit_log.insert_one(entry)
+    return {"ok": True, "id": entry["id"]}
