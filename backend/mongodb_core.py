@@ -397,8 +397,9 @@ ALLOWED_COLLECTIONS = [
 
 
 @data_api.get("/collection/{collection_name}")
-async def list_collection(collection_name: str, limit: int = 100, case_id: Optional[str] = None,
-                          organization_id: Optional[str] = None, status: Optional[str] = None,
+async def list_collection(collection_name: str, request: Request, limit: int = 100,
+                          case_id: Optional[str] = None, organization_id: Optional[str] = None,
+                          status: Optional[str] = None, user_id: Optional[str] = None,
                           sort_by: str = "created_at", sort_dir: int = -1):
     if collection_name not in ALLOWED_COLLECTIONS:
         raise HTTPException(status_code=400, detail=f"Collection '{collection_name}' not allowed")
@@ -408,8 +409,23 @@ async def list_collection(collection_name: str, limit: int = 100, case_id: Optio
         query["case_id"] = case_id
     if organization_id:
         query["organization_id"] = organization_id
+    if user_id:
+        query["user_id"] = user_id
     if status:
-        query["status"] = status
+        if "," in status:
+            query["status"] = {"$in": status.split(",")}
+        else:
+            query["status"] = status
+
+    # Handle __in filters from query params
+    for key, value in request.query_params.items():
+        if key.endswith("__in") and value:
+            field = key[:-4]
+            query[field] = {"$in": value.split(",")}
+        elif key not in ("limit", "case_id", "organization_id", "status", "user_id", "sort_by", "sort_dir"):
+            if value and key not in query:
+                query[key] = value
+
     cursor = db[collection_name].find(query, {"_id": 0}).sort(sort_by, sort_dir).limit(limit)
     docs = await cursor.to_list(length=limit)
     total = await db[collection_name].count_documents(query)
