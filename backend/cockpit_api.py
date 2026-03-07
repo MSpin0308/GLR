@@ -90,9 +90,14 @@ async def serve_glrs(path: str = ""):
         content_types = {'.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css',
                          '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
                          '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json'}
-        return FileResponse(filepath, media_type=content_types.get(ext, 'application/octet-stream'))
+        headers = {}
+        # No-cache for HTML to always get latest bundle references
+        if ext == '.html':
+            headers = {"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache"}
+        return FileResponse(filepath, media_type=content_types.get(ext, 'application/octet-stream'), headers=headers)
     # SPA fallback
-    return FileResponse(os.path.join(GLRS_STATIC, "index.html"), media_type="text/html")
+    return FileResponse(os.path.join(GLRS_STATIC, "index.html"), media_type="text/html",
+                       headers={"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache"})
 
 
 @cockpit_router.get("/glrs")
