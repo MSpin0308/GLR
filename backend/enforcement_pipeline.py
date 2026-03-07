@@ -26,8 +26,8 @@ class EnforcementPackageRequest(BaseModel):
     case_id: str
     method_id: str  # e.g., "wage_garnishment"
     state: str
-    county: str
-    case_data: dict  # debtor info, employer info, judgment details, etc.
+    county: str = ""
+    case_data: dict = {}  # debtor info, employer info, judgment details, etc.
 
 
 async def _call_agent(message: str, agent: str, timeout: int = 45):
