@@ -683,3 +683,46 @@ async def log_audit_action(entry: dict):
     entry["created_at"] = entry.get("created_at", now)
     await db.audit_log.insert_one(entry)
     return {"ok": True, "id": entry["id"]}
+
+
+# ============================================================
+# PUBLIC CALCULATOR — Interest calculation
+# ============================================================
+
+@data_api.post("/calculator/interest")
+async def calculate_interest(body: dict):
+    """Calculate judgment interest for public calculator widget"""
+    principal = float(body.get("principal", 0))
+    judgment_date = body.get("judgment_date", "")
+    state = body.get("state", "MI").upper()
+
+    if not principal or not judgment_date:
+        return {"error": "Principal and judgment date required"}
+
+    # State interest rates
+    RATES = {"WI": 12.0, "MI": 5.25, "IN": 6.0, "IL": 9.0, "MN": 10.0}
+    rate = RATES.get(state, 5.0)
+
+    from datetime import datetime, timezone
+    try:
+        jd = datetime.fromisoformat(judgment_date.replace("Z", "+00:00"))
+        if jd.tzinfo is None:
+            jd = jd.replace(tzinfo=timezone.utc)
+        now = datetime.now(timezone.utc)
+        days = (now - jd).days
+        years = days / 365.25
+        accrued_interest = round(principal * (rate / 100) * years, 2)
+        total = round(principal + accrued_interest, 2)
+        daily_rate = round(principal * (rate / 100) / 365.25, 2)
+    except Exception:
+        return {"error": "Invalid date format"}
+
+    return {
+        "principal": principal,
+        "accrued_interest": accrued_interest,
+        "total_balance": total,
+        "interest_rate": rate,
+        "days_since_judgment": days,
+        "daily_interest": daily_rate,
+        "state": state,
+    }
