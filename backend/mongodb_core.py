@@ -408,6 +408,7 @@ ALLOWED_COLLECTIONS = [
     "organization_members", "case_documents", "comment_attachments",
     "debtor_research_log", "rolodex_sweep_logs", "mfa_secrets",
     "quiz_results", "contact_submissions", "page_views", "cta_events",
+    "tracking_events", "recent_recoveries", "testimonials",
 ]
 
 
