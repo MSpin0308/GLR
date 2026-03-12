@@ -694,7 +694,7 @@ async def calculate_interest(body: dict):
     """Calculate judgment interest for public calculator widget"""
     principal = float(body.get("principal", 0))
     judgment_date = body.get("judgment_date", "")
-    state = body.get("state", "MI").upper()
+    state = (body.get("state") or body.get("jurisdiction") or "MI").upper()
 
     if not principal or not judgment_date:
         return {"error": "Principal and judgment date required"}
