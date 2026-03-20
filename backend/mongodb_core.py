@@ -727,3 +727,42 @@ async def calculate_interest(body: dict):
         "daily_interest": daily_rate,
         "state": state,
     }
+
+
+# ============================================================
+# COMMISSION CALCULATOR
+# ============================================================
+
+@data_api.post("/calculate-commission")
+async def calculate_commission(body: dict):
+    """Calculate commission for a case based on pricing tiers"""
+    db = get_db()
+    org_id = body.get("organization_id", "")
+    judgment_amount = float(body.get("judgment_amount", 0))
+    assignment_type = body.get("assignment_type", "contingency")
+    
+    # Get org's case count for volume tier
+    case_count = await db.cases.count_documents({"organization_id": org_id, "status": {"$in": ["active", "enforcement"]}})
+    
+    # Find applicable pricing plan
+    plans = await db.pricing_plans.find({"industry": {"$exists": False}}).sort("tier_min_cases", 1).to_list(length=10)
+    
+    rate = 50.0  # Default Base50
+    plan_name = "Base50"
+    for plan in plans:
+        if plan.get("tier_min_cases", 0) <= case_count + 1:
+            rate = plan.get("share_percent", 50.0)
+            plan_name = plan.get("name", "Base50")
+    
+    commission_amount = round(judgment_amount * (rate / 100), 2)
+    client_amount = round(judgment_amount - commission_amount, 2)
+    
+    return {
+        "success": True,
+        "commission_rate": rate,
+        "commission_amount": commission_amount,
+        "client_amount": client_amount,
+        "plan_name": plan_name,
+        "case_count": case_count,
+        "assignment_type": assignment_type,
+    }
