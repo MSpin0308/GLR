@@ -1,0 +1,22 @@
+{
+  "status": "found",
+  "lookup_url": "https://wcca.wicourts.gov/caseDetail.html?caseNo=2024SC001234&countyNo=40",
+  "court_system": "Wisconsin CCAP/WCCA - wcca.wicourts.gov",
+  "judgment_data": {
+    "case_number": "2024SC001234",
+    "caption": "Cavalry SPV I, LLC vs. Mark A Hinds",
+    "case_status": "Closed",
+    "county": "Milwaukee",
+    "filing_date": "2024-01-18",
+    "parties": "Cavalry SPV I, LLC"
+  },
+  "message": "Case FOUND: Cavalry SPV I, LLC vs. Mark A Hinds \u2014 Status: Closed",
+  "state": "WI",
+  "county": "Milwaukee",
+  "case_number": "2024SC001234",
+  "requested_by": "research",
+  "looked_up_at": "2026-02-10T02:24:56.498184+00:00",
+  "legal_note": "Public court record \u2014 no FCRA data used",
+  "cached": false,
+  "cached_at": "2026-02-10T02:24:56.498205+00:00"
+}

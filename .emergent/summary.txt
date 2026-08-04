@@ -1,0 +1,155 @@
+<analysis>**original_problem_statement:**
+The user's initial goal was to build a Mission Control UI for their Clawdbot instance, Wednesday. This evolved into a massive project to create a 27-agent system (Weekly AI) to run a judgment recovery business, Great Lakes Recovery Services (GLRS). The primary task became integrating the user's pre-existing, complex judgment recovery website (built on Lovable.dev, named Owed Onward) as the primary frontend, replacing Mission Control. The goal is to automate 80-95% of the business operations by wiring the 27 agents into the website's workflows for lead intake, case management, legal document generation, and enforcement. The user has provided detailed business logic, process manuals, and state-by-state legal guides to be encoded into the system.
+
+**User's preferred language**: English
+
+**what currently exists?**
+A highly complex, integrated full-stack application. The frontend is the user's Owed Onward (GLRS) React/Vite/TypeScript site, which uses Supabase as its database. The backend consists of a FastAPI server providing numerous APIs for agent automation and a Clawdbot instance running the 27-agent Weekly AI system. The GLRS site has been successfully imported and is being served as the primary interface. Key automation pipelines for lead intake, case pre-qualification, and enforcement are partially built. A Command Center dashboard has replaced the old Mission Control overview. All 27 agents have been configured with roles specific to the judgment recovery business.
+
+**Last working item**:
+-   **Last item agent was working**: Implementing the State Compliance Gate architecture, as requested by the user after a ChatGPT consultation. This involves adding a final compliance check before any enforcement action is executed. The agent created the backend API for this () and was in the process of wiring it into the enforcement workflow.
+-   **Status**: IN PROGRESS
+-   **Agent Testing Done**: N
+-   **Which testing method agent to use?**: Backend testing agent to verify that the compliance gate correctly blocks or allows enforcement actions based on state-specific rules.
+-   **User Testing Done**: N
+
+**All Pending/In progress Issue list**:
+-   **Issue 1**:  (P0) **PACER Bankruptcy Check is Inactive.**
+    -   **Description**: The agent successfully integrated the user's PACER credentials to build an automated bankruptcy check for the pre-qualification pipeline. However, the API returns an error indicating the user's PACER account has search privileges inactivated due to inactivity. This is a blocker for fully automated bankruptcy verification.
+    -   **Attempted fixes**: The agent built the full integration and confirmed authentication works. The issue is with the user's account permissions, not the code.
+    -   **Next debug checklist**:
+        1.  **User Action Required**: The user must call the PACER Service Center at (800) 676-6856 or email pacer@psc.uscourts.gov to have their search privileges reactivated.
+        2.  Once reactivated, the agent must test the  endpoint with a test case to confirm the bankruptcy check returns a successful result instead of a timeout/error.
+    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical component of the automated case qualification workflow. Fixing it will allow the system to definitively accept or reject cases based on bankruptcy status without manual intervention, saving significant time and preventing work on uncollectible judgments.
+    -   **Status**: BLOCKED (on user action)
+    -   **Is recurring issue?**: N
+    -   **Should Test frontend/backend/both after fix?**: Backend
+    -   **Blocked on other issue**: None
+
+**In progress Task List**:
+-   **Task 1**:  (P0) Complete the State Compliance Gate Implementation.
+    -   **Where to resume**: The  is created. The next step is to integrate it into the  page's enforcement workflow, ensuring that every enforcement action passes through this gate before execution. Update the enforcement registry with the High Variation Risk Matrix and Strongest Tools Per State logic from the user's ChatGPT prompt.
+    -   **What will be achieved with this?**: A robust, legally compliant enforcement system that prevents users from accidentally violating state-specific rules, timelines, or exemption laws, significantly reducing business risk.
+    -   **Status**: IN PROGRESS
+    -   **Should Test frontend/backend/both after fix?**: Both
+    -   **Blocked on something**: None
+
+**Upcoming and Future Tasks**
+- **Upcoming Tasks (P1):**
+    - **Full End-to-End User Walkthrough**: The user wants to go through the entire integrated GLRS site, page-by-page, from lead submission to case enforcement, to validate the workflow and identify UI/UX improvements. This will be a large, interactive task.
+    - **Replace Public Chatbot**: Replace the public-facing Alex chatbot on the GLRS site with the Success agent for better, context-aware support.
+    - **Integrate Training Materials**: Ingest the user-provided  and  into the Academy agent's knowledge base to power its SOPs and provide accurate procedural information.
+    - **Wire Partner Commission Tracking**: The backend API for partner commissions exists, but it needs to be integrated into the admin UI (likely a new tab in the Payment Center) to track and manage payouts to referral partners.
+
+- **Future Tasks (Backlog):**
+    - **OpenClaw Framework Upgrade**: Upgrade the bot framework from Clawdbot to the latest OpenClaw version to gain access to improved memory management, session controls, and a token usage dashboard. This is a high-risk migration and is on hold until the current build-out is complete.
+    - **Outbound Voice Agent**: Integrate a voice agent (e.g., using ElevenLabs) to make automated outbound calls for lead follow-up or client communication.
+
+**Completed work in this session**
+- **Full GLRS Website Integration**: Successfully cloned the user's Owed Onward GitHub repository, installed dependencies, and configured it to be the primary frontend, served via the backend.
+- **Agent System Refactoring**: Reconfigured all 27 agents with roles, responsibilities, and model assignments tailored to the GLRS judgment recovery business.
+- **Lead & Client Automation**: Built and wired automated pipelines for lead qualification, new client onboarding, and inactive account follow-up.
+- **Enforcement Engine Architecture**:
+    - Created a 79-method enforcement registry with state-specific availability.
+    - Built a step-by-step guided workflow engine with over 155 templates for various enforcement actions across 5 states.
+    - Implemented a dynamic enforcement readiness engine that recommends actions based on available debtor intelligence.
+    - Developed an Unlocks system where discovering new information (e.g., a bank account) makes new enforcement methods available in real-time.
+- **UI/UX Consolidation**: Cleaned up and merged over 20 redundant admin pages into streamlined dashboards (Command Center, Payment Center) and workflows.
+- **Critical Bug Fixes & Stability**:
+    - Resolved persistent Clawdbot stale session issues by implementing a workspace watchdog and session TTL enforcement.
+    - Fixed multiple frontend crashes and 404 routing errors.
+    - Debugged and resolved API budget over-runs by removing fallback providers.
+- **Key Feature Implementations**:
+    - Built a centralized Command Center dashboard with a Daily Brief system.
+    - Integrated PACER API for bankruptcy checks (pending user account reactivation).
+    - Created Manual Add functionality for clients and partners who call in.
+    - Made creditor/debtor portals more dynamic and user-friendly.
+
+**Known issue recurrence from previous fork**
+-   **Issue**:  agent (Wednesday) would not see workspace updates due to stale, cached sessions (especially on Telegram).
+-   **Recurrence count**: 4+
+-   **Status**: RESOLVED
+-   **Fix**: The agent implemented a two-part permanent solution: a  that monitors the workspace for bloat and archives old files, and a  that enforces a Time-To-Live (TTL) on sessions, forcing them to expire and re-read the workspace.
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+-   **Frontend**: React (Vite), TypeScript, Shadcn UI, TailwindCSS
+-   **Backend**: Python, FastAPI
+-   **Database**: Supabase (for GLRS business data)
+-   **Agent Framework**: Clawdbot (Node.js)
+-   **Architecture**: Monorepo-like structure with the GLRS frontend and the agent backend in the same workspace. A Bridge API connects the two systems.
+
+**key DB schema**
+-   **Primary DB**: Supabase. Key tables include , , , , , , , .
+-   **Secondary Storage**: Clawdbot continues to use JSON files for agent configurations () and session state.
+
+**changes in tech stack**
+-   The entire frontend was replaced with the user's pre-existing Lovable.dev (React/Vite/Supabase) application, Owed Onward.
+-   All agents were migrated from using the Emergent Universal LLM Key to the user's private OpenRouter API key.
+
+**All files of reference**
+-   : The entire GLRS frontend codebase.
+-   : The critical API connecting the frontend to the agent backend.
+-   : The engine for the automated lead/client/case workflows.
+-   : The engine for the State Compliance Gate.
+-   User-provided PDFs in  (, ) containing business logic.
+-   Agent system documents in  (, ).
+
+**key api endpoints**
+-   : Primary endpoint for the Wednesday chat widget.
+-   : Runs the automated pre-qualification checks on new cases.
+-   : Moves a case through the onboarding pipeline stages.
+-   : Manages the automated email sequences for new/inactive clients.
+-   : The State Compliance Gate endpoint.
+
+**Critical Info for New Agent**
+-   The project's entire focus is now the Owed Onward (GLRS) application. Mission Control is deprecated and will be removed.
+-   The user's **PACER account search privileges are inactive**. The PACER integration is built but will fail until the user calls the PACER Service Center to reactivate their account. This is the main blocker for fully automated bankruptcy checks.
+-   The next major phase is a full, interactive, end-to-end walkthrough of the GLRS site with the user to validate the automated workflows and refine the UI/UX. Be prepared for a highly collaborative session.
+-   Do not attempt to upgrade the OpenClaw framework. This is a high-risk task that is on the backlog for after the primary GLRS integration is complete and stable.
+
+**documents and test reports created in this job**
+-   : Maps all 27 agents to their roles in the GLRS business.
+-   : The canonical rules document for the agent system.
+-   : A full export of every agent's configuration.
+-   Numerous test reports from  onwards in .
+
+**Last 10 User Messages and any pending HUMAN messages**
+1.  **User**: Confirms the plan to fix the State Compliance Gate while they get more info from ChatGPT.
+2.  **User**: Pastes ChatGPT's detailed breakdown of state-by-state compliance rules and the architecture for a State Compliance Gate.
+3.  **Agent**: Acknowledges ChatGPT's input, confirms it aligns with the existing architecture, and identifies the missing pieces (completeness of state flags, a formal compliance gate check). Asks user to get specific conditional tool lists from ChatGPT.
+4.  **User**: Agrees and asks agent to build the compliance gate while they get the info.
+5.  **Agent**: Builds and tests the State Compliance Gate.
+6.  **User**: Pastes the final ChatGPT response with the full list of conditional tools and the compliance gate architecture.
+7.  **Agent**: Acknowledges the final info and outlines the plan to build the Unlocks system and enforcement sequencing logic.
+8.  **User**: Yes, proceed.
+9.  **Agent**: Builds the full enforcement strategy engine, including sequencing and the Unlocks system.
+10. **User**: Confirms the new logic is correct and asks about state-by-state differences.
+
+**Project Health Check:**
+-   **Functional but with a critical external blocker**: The application is largely functional, with most automation pipelines in place. However, the core bankruptcy verification feature is blocked pending user action to reactivate their PACER account.
+
+**3rd Party Integrations**
+-   **Supabase**: Primary database for the GLRS application (users, cases, leads, etc.). Requires user-provided credentials (already in ).
+-   **OpenRouter**: Used for all 27 LLM agents. Requires the user's OpenRouter API key.
+-   **PACER (U.S. Bankruptcy Courts)**: Integrated for bankruptcy checks, but **currently blocked** as the user's account search privileges are inactive. Requires user-provided credentials.
+-   **Proof.com**: Slated for remote online notarization. The UI/settings exist, but API integration is not yet built (pending user API key).
+
+**Testing status**
+-   **Testing agent used after significant changes**: YES, extensively.
+-   **Troubleshoot agent used after agent stuck in loop**: NO
+-   **Test files created**: [None]
+-   **Known regressions**: None.
+
+**Credentials to test flow:**
+-   **GLRS Admin Login**:
+    -   Username: 
+    -   Password: 
+-   **PACER API Login (search currently disabled)**:
+    -   Username: 
+    -   Password: 
+
+**What agent forgot to execute**
+-   The agent has been thorough in following the user's requests and the logical progression of the project. No significant tasks were overlooked in this session. The main outstanding items are explicitly noted as upcoming or blocked.</analysis>

@@ -1,0 +1,573 @@
+{
+  "meta": {
+    "lastTouchedVersion": "2026.3.7",
+    "lastTouchedAt": "2026-03-07T21:42:43.986Z"
+  },
+  "wizard": {
+    "lastRunAt": "2026-03-07T21:42:43.976Z",
+    "lastRunVersion": "2026.3.7",
+    "lastRunCommand": "doctor",
+    "lastRunMode": "local"
+  },
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "openrouter": {
+        "baseUrl": "https://openrouter.ai/api/v1",
+        "apiKey": "REPLACE_WITH_YOUR_KEY",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "anthropic/claude-3.5-sonnet",
+            "name": "Claude 3.5 Sonnet (via OpenRouter)",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0.003,
+              "output": 0.015,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 200000,
+            "maxTokens": "REPLACE_WITH_YOUR_KEY"
+          },
+          {
+            "id": "deepseek/deepseek-chat",
+            "name": "DeepSeek Chat",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0.00014,
+              "output": 0.00028,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 64000,
+            "maxTokens": "REPLACE_WITH_YOUR_KEY"
+          },
+          {
+            "id": "google/gemini-2.5-flash",
+            "name": "Gemini 2.5 Flash",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 3e-07,
+              "output": 2.5e-06
+            },
+            "contextWindow": 1048576,
+            "maxTokens": "REPLACE_WITH_YOUR_KEY"
+          },
+          {
+            "id": "openai/gpt-4o-mini",
+            "name": "GPT-4o Mini",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0.00015,
+              "output": 0.0006,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 128000,
+            "maxTokens": "REPLACE_WITH_YOUR_KEY"
+          },
+          {
+            "id": "deepseek/deepseek-r1",
+            "name": "DeepSeek R1 (Reasoning)",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0.00055,
+              "output": 0.00219,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 64000,
+            "maxTokens": "REPLACE_WITH_YOUR_KEY"
+          },
+          {
+            "id": "anthropic/claude-haiku-4-5",
+            "name": "Claude Haiku 4.5",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0.0008,
+              "output": 0.004,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 200000,
+            "maxTokens": "REPLACE_WITH_YOUR_KEY"
+          },
+          {
+            "id": "glm/glm-4.7",
+            "name": "GLM 4.7",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0.0001,
+              "output": 0.0002,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 128000,
+            "maxTokens": "REPLACE_WITH_YOUR_KEY"
+          },
+          {
+            "id": "anthropic/claude-sonnet-4-5",
+            "name": "Claude Sonnet 4.5 (via OpenRouter)",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 3e-06,
+              "output": 1.5e-05,
+              "cacheRead": 3e-07,
+              "cacheWrite": 3.75e-06
+            },
+            "contextWindow": 200000,
+            "maxTokens": "REPLACE_WITH_YOUR_KEY"
+          }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "openrouter/anthropic/claude-sonnet-4-5",
+        "fallbacks": [
+          "openrouter/anthropic/claude-haiku-4-5",
+          "openrouter/deepseek/deepseek-chat",
+          "openrouter/google/gemini-2.5-flash"
+        ]
+      },
+      "models": {
+        "emergent-gpt/gpt-5.2": {
+          "alias": "gpt-5.2"
+        },
+        "emergent-claude/claude-sonnet-4-5": {
+          "alias": "sonnet"
+        },
+        "openrouter/anthropic/claude-3.5-sonnet": {},
+        "openrouter/deepseek/deepseek-chat": {},
+        "openrouter/google/gemini-2.5-flash": {}
+      },
+      "workspace": "/root/clawd",
+      "memorySearch": {
+        "enabled": true,
+        "provider": "local",
+        "remote": {
+          "baseUrl": "https://integrations.emergentagent.com/llm/",
+          "apiKey": "REPLACE_WITH_YOUR_KEY"
+        },
+        "model": "text-embedding-3-small",
+        "local": {
+          "modelPath": "hf:nomic-ai/nomic-embed-text-v1.5-GGUF/nomic-embed-text-v1.5.Q8_0.gguf"
+        }
+      },
+      "compaction": {
+        "mode": "safeguard"
+      },
+      "heartbeat": {
+        "every": "30m",
+        "model": "openrouter/google/gemini-2.5-flash",
+        "prompt": "Read HEARTBEAT.md if it exists (workspace context). Follow it strictly. Do not infer or repeat old tasks from prior chats. If nothing needs attention, reply HEARTBEAT_OK."
+      },
+      "maxConcurrent": 4,
+      "subagents": {
+        "maxConcurrent": 4
+      }
+    },
+    "list": [
+      {
+        "id": "main",
+        "default": true,
+        "workspace": "/root/clawd",
+        "model": "openrouter/anthropic/claude-sonnet-4-5",
+        "subagents": {
+          "allowAgents": [
+            "*"
+          ]
+        }
+      },
+      {
+        "id": "research",
+        "workspace": "/root/clawd-research",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "main",
+            "quick-tasks"
+          ]
+        }
+      },
+      {
+        "id": "quick-tasks",
+        "workspace": "/root/clawd-tasks",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "main",
+            "research"
+          ]
+        }
+      },
+      {
+        "id": "saturday",
+        "workspace": "/root/weekly-ai/saturday",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "main",
+            "watchtower",
+            "bi",
+            "sunday",
+            "research"
+          ]
+        }
+      },
+      {
+        "id": "sunday",
+        "workspace": "/root/weekly-ai/sunday",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "main",
+            "saturday",
+            "thursday",
+            "research",
+            "quick-tasks"
+          ]
+        }
+      },
+      {
+        "id": "pmo",
+        "workspace": "/root/weekly-ai/pmo",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "main",
+            "academy",
+            "saturday",
+            "monday",
+            "tuesday",
+            "thursday",
+            "friday"
+          ]
+        }
+      },
+      {
+        "id": "control",
+        "workspace": "/root/weekly-ai/control",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "main",
+            "keeper",
+            "sentinel",
+            "thursday",
+            "pmo"
+          ]
+        }
+      },
+      {
+        "id": "sentinel",
+        "workspace": "/root/weekly-ai/sentinel",
+        "model": "openrouter/anthropic/claude-sonnet-4-5",
+        "subagents": {
+          "allowAgents": [
+            "*"
+          ]
+        }
+      },
+      {
+        "id": "reliability",
+        "workspace": "/root/weekly-ai/reliability",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "thursday",
+            "sentinel",
+            "keeper",
+            "pmo"
+          ]
+        }
+      },
+      {
+        "id": "keeper",
+        "workspace": "/root/weekly-ai/keeper",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "thursday",
+            "control",
+            "reliability"
+          ]
+        }
+      },
+      {
+        "id": "watchtower",
+        "workspace": "/root/weekly-ai/watchtower",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "saturday",
+            "thursday",
+            "keeper",
+            "research"
+          ]
+        }
+      },
+      {
+        "id": "academy",
+        "workspace": "/root/weekly-ai/academy",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "pmo",
+            "research",
+            "quick-tasks"
+          ]
+        }
+      },
+      {
+        "id": "bi",
+        "workspace": "/root/weekly-ai/bi",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "friday",
+            "saturday",
+            "pmo",
+            "research"
+          ]
+        }
+      },
+      {
+        "id": "monday",
+        "workspace": "/root/weekly-ai/monday",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "main",
+            "success",
+            "tuesday",
+            "pmo"
+          ]
+        }
+      },
+      {
+        "id": "tuesday",
+        "workspace": "/root/weekly-ai/tuesday",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "main",
+            "monday",
+            "pmo",
+            "research",
+            "quick-tasks"
+          ]
+        }
+      },
+      {
+        "id": "thursday",
+        "workspace": "/root/weekly-ai/thursday",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "main",
+            "reliability",
+            "keeper",
+            "watchtower",
+            "sunday",
+            "pmo"
+          ]
+        }
+      },
+      {
+        "id": "friday",
+        "workspace": "/root/weekly-ai/friday",
+        "model": "openrouter/anthropic/claude-sonnet-4-5",
+        "subagents": {
+          "allowAgents": [
+            "main",
+            "taxops",
+            "bi",
+            "pmo"
+          ]
+        }
+      },
+      {
+        "id": "taxops",
+        "workspace": "/root/weekly-ai/taxops",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "friday",
+            "bi",
+            "legal"
+          ]
+        }
+      },
+      {
+        "id": "success",
+        "workspace": "/root/weekly-ai/success",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "monday",
+            "tuesday",
+            "quick-tasks"
+          ]
+        }
+      },
+      {
+        "id": "people",
+        "workspace": "/root/weekly-ai/people",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "main",
+            "pmo",
+            "academy"
+          ]
+        }
+      },
+      {
+        "id": "legal",
+        "workspace": "/root/weekly-ai/legal",
+        "model": "openrouter/anthropic/claude-sonnet-4-5",
+        "subagents": {
+          "allowAgents": [
+            "sentinel",
+            "main",
+            "friday",
+            "taxops"
+          ]
+        }
+      },
+      {
+        "id": "router",
+        "workspace": "/root/weekly-ai/router",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "*"
+          ]
+        }
+      },
+      {
+        "id": "vault",
+        "workspace": "/root/weekly-ai/vault",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": []
+        }
+      },
+      {
+        "id": "courtops",
+        "workspace": "/root/weekly-ai/courtops",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": [
+            "research",
+            "quick-tasks"
+          ]
+        }
+      },
+      {
+        "id": "enforcementplanner",
+        "workspace": "/root/weekly-ai/enforcementplanner",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": []
+        }
+      },
+      {
+        "id": "docforge",
+        "workspace": "/root/weekly-ai/docforge",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": []
+        }
+      },
+      {
+        "id": "collectionsops",
+        "workspace": "/root/weekly-ai/collectionsops",
+        "model": "openrouter/deepseek/deepseek-chat",
+        "subagents": {
+          "allowAgents": []
+        }
+      }
+    ]
+  },
+  "tools": {
+    "web": {
+      "search": {
+        "apiKey": "REPLACE_WITH_YOUR_KEY"
+      }
+    }
+  },
+  "messages": {
+    "ackReactionScope": "group-mentions"
+  },
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto",
+    "restart": true,
+    "ownerDisplay": "raw"
+  },
+  "cron": {
+    "enabled": false
+  },
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "dmPolicy": "pairing",
+      "botToken": "REPLACE_WITH_YOUR_KEY",
+      "groupPolicy": "allowlist",
+      "streaming": "partial"
+    }
+  },
+  "gateway": {
+    "port": 3030,
+    "mode": "local",
+    "bind": "lan",
+    "controlUi": {
+      "enabled": true,
+      "allowedOrigins": [
+        "http://localhost:3030",
+        "http://127.0.0.1:3030"
+      ],
+      "allowInsecureAuth": true
+    },
+    "auth": {
+      "mode": "token",
+      "token": "REPLACE_WITH_YOUR_KEY"
+    }
+  },
+  "plugins": {
+    "entries": {
+      "telegram": {
+        "enabled": true
+      }
+    }
+  }
+}

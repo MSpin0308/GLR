@@ -1,0 +1,14 @@
+{
+  "status": "not_found",
+  "lookup_url": "https://wcca.wicourts.gov/advanced.html",
+  "court_system": "Wisconsin CCAP/WCCA - wcca.wicourts.gov",
+  "message": "No case found for '2024-SC-78901' in  County. Verify case number format.",
+  "state": "WI",
+  "county": "",
+  "case_number": "2024-SC-78901",
+  "requested_by": "research",
+  "looked_up_at": "2026-03-12T19:57:12.816052+00:00",
+  "legal_note": "Public court record \u2014 no FCRA data used",
+  "cached": false,
+  "cached_at": "2026-03-12T19:57:12.816071+00:00"
+}

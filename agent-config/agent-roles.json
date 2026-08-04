@@ -1,0 +1,54 @@
+{
+  "router": {
+    "path": "router"
+  },
+  "pmo": {
+    "path": "pmo"
+  },
+  "bi": {
+    "path": "bi"
+  },
+  "sentinel": {
+    "path": "sentinel"
+  },
+  "research": {
+    "path": "research"
+  },
+  "vault": {
+    "path": "vault"
+  },
+  "control": {
+    "path": "control"
+  },
+  "collectionsops": {
+    "path": "collectionsops"
+  },
+  "saturday": {
+    "path": "saturday"
+  },
+  "courtops": {
+    "path": "courtops"
+  },
+  "friday": {
+    "path": "friday"
+  },
+  "tuesday": {
+    "path": "tuesday"
+  },
+  "quick-tasks": {
+    "path": "quick-tasks"
+  },
+  "enforcementplanner": {
+    "path": "enforcementplanner"
+  },
+  "watchtower": {
+    "path": "watchtower"
+  },
+  "main": {
+    "path": "main",
+    "has_soul": true
+  },
+  "docforge": {
+    "path": "docforge"
+  }
+}

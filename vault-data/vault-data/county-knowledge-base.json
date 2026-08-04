@@ -1,0 +1,34 @@
+{
+  "WI_Milwaukee": {
+    "state": "WI",
+    "county": "Milwaukee",
+    "data": "",
+    "source": "research_agent",
+    "fetched_at": "2026-02-11T03:22:43.738902+00:00",
+    "verified": false
+  },
+  "WI_Wood": {
+    "state": "WI",
+    "county": "Wood",
+    "data": "",
+    "source": "research_agent",
+    "fetched_at": "2026-02-13T14:23:45.252076+00:00",
+    "verified": false
+  },
+  "MI_Wayne": {
+    "state": "MI",
+    "county": "Wayne",
+    "data": "",
+    "source": "research_agent",
+    "fetched_at": "2026-03-07T17:37:28.809050+00:00",
+    "verified": false
+  },
+  "WI_Dane": {
+    "state": "WI",
+    "county": "Dane",
+    "data": "",
+    "source": "research_agent",
+    "fetched_at": "2026-03-12T18:46:25.690729+00:00",
+    "verified": false
+  }
+}

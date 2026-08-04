@@ -1,0 +1,128 @@
+{
+  "case_id": "b9011e43-7b6b-4872-a1b5-a4665a138141",
+  "method_id": "debtor_examination",
+  "state": "WI",
+  "county": "",
+  "name": "Wisconsin Supplementary Examination",
+  "statute": "WI Stat. \u00a7 816.03",
+  "case_data": {
+    "debtor_name": "",
+    "case_number": "",
+    "court_name": "",
+    "judgment_amount": "$6,582.25",
+    "judgment_date": "2020-10-21",
+    "accrued_interest": "$2,582.25",
+    "total_amount_due": "$6,582.25",
+    "employer_name": "",
+    "employer_address": "",
+    "debtor_address": "",
+    "county": "",
+    "creditor_name": "Great Lakes Recovery Services",
+    "clerk_phone": "",
+    "sheriff_phone": ""
+  },
+  "started_at": "2026-03-07T14:03:10.690102+00:00",
+  "current_step": 1,
+  "total_steps": 5,
+  "status": "active",
+  "steps": [
+    {
+      "step": 1,
+      "action": "File Motion for Supplementary Examination",
+      "forms_needed": [],
+      "docs_to_generate": [
+        "motion_for_examination",
+        "proposed_order_to_appear",
+        "cover_sheet"
+      ],
+      "wait_days": 0,
+      "guardrail": null,
+      "cost_type": "filing_fee",
+      "estimated_cost": 20.0,
+      "status": "ready",
+      "completed_at": null,
+      "wait_expires_at": null,
+      "notes": null,
+      "decision": null,
+      "description": "Draft and file a Motion for Order to Appear for Supplementary Examination under WI Stat. \u00a7 816.03. Wisconsin does not have a standard form \u2014 file a custom motion with the circuit court clerk."
+    },
+    {
+      "step": 2,
+      "action": "Serve Debtor with Order to Appear",
+      "forms_needed": [],
+      "docs_to_generate": [
+        "debtor_notice_letter",
+        "proof_of_service"
+      ],
+      "wait_days": 0,
+      "guardrail": "step_1_complete",
+      "cost_type": "service_fee",
+      "estimated_cost": 50.0,
+      "status": "pending",
+      "completed_at": null,
+      "wait_expires_at": null,
+      "notes": null,
+      "decision": null
+    },
+    {
+      "step": 3,
+      "action": "Wait \u2014 Notice Period Before Hearing",
+      "description": "Debtor must have reasonable notice before the hearing date (minimum 10 days).",
+      "forms_needed": [],
+      "docs_to_generate": [],
+      "wait_days": 10,
+      "guardrail": "step_2_complete",
+      "status": "pending",
+      "completed_at": null,
+      "wait_expires_at": null,
+      "notes": null,
+      "decision": null
+    },
+    {
+      "step": 4,
+      "action": "Prepare Examination Questions",
+      "description": "Prepare written questions to ask the debtor about assets, income, employment, bank accounts, property, and other resources.",
+      "forms_needed": [],
+      "docs_to_generate": [
+        "examination_questions"
+      ],
+      "wait_days": 0,
+      "guardrail": "step_3_wait_expired",
+      "status": "pending",
+      "completed_at": null,
+      "wait_expires_at": null,
+      "notes": null,
+      "decision": null
+    },
+    {
+      "step": 5,
+      "action": "Attend Hearing / Process Results",
+      "description": "Attend the supplementary examination hearing. Record debtor's answers. If debtor fails to appear, file motion for bench warrant.",
+      "forms_needed": [],
+      "docs_to_generate": [],
+      "wait_days": 0,
+      "guardrail": "step_4_complete",
+      "decision_point": true,
+      "options": [
+        {
+          "id": "assets_found",
+          "label": "Assets identified \u2014 proceed with enforcement"
+        },
+        {
+          "id": "debtor_no_show",
+          "label": "Debtor failed to appear \u2014 request bench warrant"
+        },
+        {
+          "id": "no_assets",
+          "label": "Debtor judgment-proof \u2014 place on hold/monitoring"
+        }
+      ],
+      "status": "pending",
+      "completed_at": null,
+      "wait_expires_at": null,
+      "notes": null,
+      "decision": null
+    }
+  ],
+  "total_estimated_cost": 70.0
+}

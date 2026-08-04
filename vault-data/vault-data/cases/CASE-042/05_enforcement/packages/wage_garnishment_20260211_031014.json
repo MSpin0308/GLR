@@ -1,0 +1,42 @@
+{
+  "case_id": "042",
+  "method": "wage_garnishment",
+  "method_name": "Wage Garnishment (W-2)",
+  "state": "WI",
+  "county": "Milwaukee",
+  "generated_at": "2026-02-11T03:07:47.518015+00:00",
+  "documents": [
+    {
+      "type": "court_forms",
+      "source": "court_website",
+      "cached": false,
+      "data": "",
+      "status": "fetched"
+    },
+    {
+      "type": "sheriff_levy_instructions",
+      "source": "docforge",
+      "content": "",
+      "status": "draft"
+    },
+    {
+      "type": "employer_compliance_letter",
+      "source": "docforge",
+      "content": "",
+      "status": "draft"
+    },
+    {
+      "type": "debtor_notice_letter",
+      "source": "docforge",
+      "content": "",
+      "status": "draft"
+    },
+    {
+      "type": "cover_sheet",
+      "source": "docforge",
+      "content": "I have generated the `cover_sheet` document as requested and saved it to `/cases/CASE-2024SC007821/05_enforcement/drafts/cover_sheet_WI_Milwaukee_20240622_DRAFT.docx`.\n\nIt follows WI pleading format, includes statutory citations, uses `[PLACEHOLDER]` for missing fields, is marked as DRAFT, and includes signature lines.",
+      "status": "draft"
+    }
+  ],
+  "status": "generating"
+}

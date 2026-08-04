@@ -1,0 +1,205 @@
+project_id = "kerfusnospodehqeswla"
+
+[functions.check-login]
+verify_jwt = false
+
+[functions.check-password]
+verify_jwt = false
+
+[functions.delete-test-users]
+verify_jwt = false
+
+[functions.auto-archive-clients]
+verify_jwt = false
+
+[functions.calculate-commission]
+verify_jwt = false
+
+[functions.calculate-interest]
+verify_jwt = false
+
+[functions.calculate-verification-score]
+verify_jwt = false
+
+[functions.chatbot]
+verify_jwt = false
+
+[functions.check-conversion-alerts]
+verify_jwt = false
+
+[functions.check-renewals]
+verify_jwt = false
+
+[functions.debtor-recheck-scheduler]
+verify_jwt = false
+
+[functions.finalize-payout]
+verify_jwt = false
+
+[functions.generate-1099]
+verify_jwt = false
+
+[functions.generate-blog-content]
+verify_jwt = false
+
+[functions.generate-debtor-aliases]
+verify_jwt = false
+
+[functions.generate-debtor-predictions]
+verify_jwt = false
+
+[functions.generate-document]
+verify_jwt = false
+
+[functions.generate-levy-packet]
+verify_jwt = false
+
+[functions.generate-otp]
+verify_jwt = false
+
+[functions.generate-statements]
+verify_jwt = false
+
+[functions.get-api-secrets-status]
+verify_jwt = false
+
+[functions.intelligence-analyzer]
+verify_jwt = false
+
+[functions.lookup-court-sheriff]
+verify_jwt = false
+
+[functions.mfa-setup]
+verify_jwt = true
+
+[functions.mfa-verify]
+verify_jwt = false
+
+[functions.osint-address-search]
+verify_jwt = false
+
+[functions.osint-bank-search]
+verify_jwt = false
+
+[functions.osint-county-assessor]
+verify_jwt = false
+
+[functions.osint-employment-search]
+verify_jwt = false
+
+[functions.osint-legal-search]
+verify_jwt = false
+
+[functions.osint-nonprofit-search]
+verify_jwt = false
+
+[functions.osint-photo-analysis]
+verify_jwt = false
+
+[functions.osint-property-search]
+verify_jwt = false
+
+[functions.osint-relationships-search]
+verify_jwt = false
+
+[functions.osint-sec-edgar-search]
+verify_jwt = false
+
+[functions.osint-social-search]
+verify_jwt = false
+
+[functions.osint-state-sos-search]
+verify_jwt = false
+
+[functions.osint-vehicle-search]
+verify_jwt = false
+
+[functions.process-letter-campaigns]
+verify_jwt = false
+
+[functions.process-payment]
+verify_jwt = false
+
+[functions.public-calculator]
+verify_jwt = false
+
+[functions.recommend-enforcement]
+verify_jwt = false
+
+[functions.release-held-payments]
+verify_jwt = false
+
+[functions.request-notarization]
+verify_jwt = false
+
+[functions.run-full-investigation]
+verify_jwt = false
+
+[functions.run-tracers-search]
+verify_jwt = false
+
+[functions.score-candidate]
+verify_jwt = false
+
+[functions.seed-test-users]
+verify_jwt = false
+
+[functions.send-archive-notification]
+verify_jwt = false
+
+[functions.send-case-notification]
+verify_jwt = false
+
+[functions.send-client-reminder]
+verify_jwt = false
+
+[functions.send-lead-invitation]
+verify_jwt = false
+
+[functions.send-monthly-updates]
+verify_jwt = false
+
+[functions.send-notification]
+verify_jwt = false
+
+[functions.send-partner-invitation]
+verify_jwt = false
+
+[functions.send-partner-reminder]
+verify_jwt = false
+
+[functions.send-team-invitation]
+verify_jwt = false
+
+[functions.submit-lead]
+verify_jwt = false
+
+[functions.test-google-pse]
+verify_jwt = false
+
+[functions.track-referral]
+verify_jwt = false
+
+[functions.trigger-notifications]
+verify_jwt = false
+
+[functions.update-api-secret]
+verify_jwt = false
+
+[functions.validate-address]
+verify_jwt = false
+
+[functions.validate-admin-ip]
+verify_jwt = false
+
+[functions.verify-business-location]
+verify_jwt = false
+
+[functions.verify-otp]
+verify_jwt = false
+
+[functions.verify-partner-application]
+verify_jwt = false
+
+[functions.weekly-reverification-sweep]
+verify_jwt = false

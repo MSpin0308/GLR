@@ -1,0 +1,15 @@
+{
+  "status": "manual_check_needed",
+  "lookup_url": "https://micourt.courts.michigan.gov/case-search/court-cases?caseNumber=2024-SC-44821",
+  "message": "Michigan court search is accessible. Search manually at: https://micourt.courts.michigan.gov/case-search/court-cases",
+  "court_system": "Michigan Courts - micourt.courts.michigan.gov",
+  "instructions": "Search for case number '2024-SC-44821' in  County",
+  "state": "MI",
+  "county": "",
+  "case_number": "2024-SC-44821",
+  "requested_by": "research",
+  "looked_up_at": "2026-02-13T01:42:05.006106+00:00",
+  "legal_note": "Public court record \u2014 no FCRA data used",
+  "cached": false,
+  "cached_at": "2026-02-13T01:42:05.006128+00:00"
+}

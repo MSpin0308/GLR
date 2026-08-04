@@ -1,0 +1,919 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <link href="https://mncourts.gov/__data/assets/git_bridge/0012/11640/dist/main.css?h=ac75f8e" rel="stylesheet">  
+    
+        <title>Judgment Enforcement - Forms</title>
+    
+
+
+<meta charset="utf-8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<link rel="shortcut icon" href="https://mncourts.gov/__data/assets/file/0033/49767/favicon.ico">
+
+<!-- CSS -->
+<link href="https://components-cdn.dx.squiz.cloud/squiz-edge-bundlers/latest/bundle.css" rel="stylesheet">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8EDG9ZEPFE"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-8EDG9ZEPFE');
+</script>
+  
+<!-- Global //-->
+
+<!-- Page Layout //-->
+<meta name="pageLayout" content="generic" />
+<meta name="lhsMenuRootNode" content="" />
+<meta name="hideBreadcrumbs" content="no" />
+<meta name="hideTopUnderline" content="no" />
+<meta name="hideNeedHelp" content="no" />
+<meta name="customPageTitle" content="Judgment Enforcement - Forms" />
+<meta name="customBreadcrumb" content="" />
+<meta name="customHeading" content="" />
+<meta name="customLHSNavText" content="" />
+<meta name="topDescription" content="&lt;p&gt;If you need help accessing the forms due to a disability, please visit the Minnesota Judicial Branch &lt;a href=&quot;https://mncourts.gov/adaaccommodation&quot; style=&quot;font-size: 0.875rem; background-color: rgb(255, 255, 255); letter-spacing: -0.02rem;&quot;&gt;Americans with Disabilities Act Accommodation page&lt;/a&gt;&lt;span style=&quot;font-size: 0.875rem; letter-spacing: -0.02rem;&quot;&gt;.&lt;/span&gt;&lt;/p&gt;&lt;div data-mjbsquiz=&quot;top-left&quot; style=&quot;text-align: left;&quot;&gt;Please go to the &lt;a href=&quot;https://mncourts.gov/help-topics&quot;&gt;Help Topics Homepage&lt;/a&gt; to learn more about what forms you may need and find other resources related to many of the topics listed below.&lt;br /&gt;&lt;br /&gt;You can use &lt;a href=&quot;https://minnesota.tylertech.cloud/SRL/SRL&quot; target=&quot;_blank&quot;&gt;Minnesota Guide &amp;amp; File&lt;/a&gt; to create forms in certain case types. For more information, visit our &lt;a href=&quot;https://mncourts.gov/help-topics/guide-and-file&quot;&gt;Guide &amp;amp; File Help Topic&lt;/a&gt;.&lt;/div&gt;" />
+<meta name="topLinks" content="[&quot;38606&quot;,&quot;23540&quot;,&quot;38724&quot;]" />
+<meta name="hidefrombreadcrumbs" content="no" />
+<meta name="breadcrumbLinkOverride" content="" />
+
+<!-- SEO //-->
+<meta name="description" content="Statewide court forms published by the Minnesota Judicial Branch." />
+<meta name="keywords" content="Court Forms, Divorce Forms, Fee Waiver, Civil Forms, Guardianship Forms, GAC, Lawsuit" />
+<meta name="robots" content="all" />
+
+<!-- Taxonomy //-->
+<meta name="TypeofCase" content="civil lawsuits, child custody, divorce, family law, guardianship and conservatorship, probate document, conciliation, civil action, civil lawsuits, non criminal disputes, legal grievances, private disputes, adoption, custody disputes, child support, guardianship, child custody arrangements, dissolution with child, dissolution of marriage, ending a marriage, separation agreements, fene, summary dissolution, legal separation, dissolution without child, ene, domestic relations, family matters, divorce , sene, fene, family disputes, ene, marital issues, financial decisions, supported decision making, authority to make decisions, mga, disability, vulunerable adult, lack capacity, elederly protection, less restrictive alternatives, estate records, legal estate forms, will, probate paperwork, death, last testament, statement of claim, small claims, forfeiture, conciliation hearings, conciliation appeal, 20000 or less, statement of counterclaim" />
+<meta name="TypeofPerson" content="attorney, court clerk, defendant, plaintiff, self represented litigant advocate, counsel, legal counsel, barrister, public defender, counselor, prosecutor, lawyer, docket manager, filing officer, legal recorder, court administrator, judicial assistant, party, party being sued, judgement debtor, accused, alleged offender, respondent, litigant, opposing party, complainant, applicant, petitioner, party  , judgement creditor, initiator, litigant, claimant, pro se litigant, self representative, unassisted litigant, unrepresented party" />
+<meta name="govDelivery" content="MNCOURTS_81" />
+
+<!-- Help Topics //-->
+
+<!-- Settings //-->
+<meta name="topicDescription" content="" />
+<meta name="topicLinks" content="[]" />
+
+
+<!--
+  Running Squiz Matrix
+  Developed by Squiz - http://www.squiz.net
+  Squiz, Squiz Matrix, MySource, MySource Matrix and Squiz.net are registered Trademarks of Squiz Pty Ltd
+  Page generated: 07 March 2026 13:27:26
+-->
+
+
+</head>
+
+<body class="body ">
+    <!--noindex-->
+  <!-- Body Top -->
+  <!-- SSJS Global Scripts -->
+   <a href="#main-content" class="header__skip-link">Skip to main content</a>
+  <header class="header">
+    <div class="header__content container">
+      <div class="header__top">
+    <div class="header__logo">
+        <a aria-label="Link to Minnesota Judicial Branch homepage" href="/">
+            
+            <img src="/__data/assets/git_bridge/0012/11640/dist/images/mjb_logo.svg" alt="Minnesota Judicial Branch Logo" />
+        </a>
+    </div>
+    <div class="header__menu"><div class="header__menu-items hide--mobile">
+   <a aria-label="Link to ADA Accommodation" href="/adaaccommodation">ADA Accommodation</a>
+
+</div>
+<div class="language-switcher language-switcher__desktop hide--mobile">
+    <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+            d="M12.3958 22.9167L17.1354 10.4167H19.3229L24.0625 22.9167H21.875L20.7552 19.7396H15.7031L14.5833 22.9167H12.3958ZM4.16667 19.7917L2.70833 18.3333L7.96875 13.0729C7.36111 12.4653 6.80972 11.7708 6.31458 10.9896C5.81945 10.2083 5.36389 9.32293 4.94792 8.33334H7.13542C7.48264 9.01043 7.82986 9.6007 8.17708 10.1042C8.52431 10.6076 8.94097 11.1111 9.42708 11.6146C10 11.0417 10.5948 10.2386 11.2115 9.20522C11.8281 8.17189 12.2924 7.18682 12.6042 6.25001H1.04167V4.16668H8.33333V2.08334H10.4167V4.16668H17.7083V6.25001H14.6875C14.3229 7.50001 13.776 8.78473 13.0469 10.1042C12.3177 11.4236 11.5972 12.4306 10.8854 13.125L13.3854 15.6771L12.6042 17.8125L9.42708 14.5573L4.16667 19.7917ZM16.3542 17.9167H20.1042L18.2292 12.6042L16.3542 17.9167Z"
+            fill="#FAF9F6"
+        />
+    </svg>
+    <button type="button" class="language-switcher__button">
+        Other Languages
+        <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12.5 13.125L17.2917 8.33334L18.75 9.79168L12.5 16.0417L6.25 9.79168L7.70833 8.33334L12.5 13.125Z" fill="#FAF9F6" />
+        </svg>
+    </button>
+    <div class="language-switcher__content" id="dropdownContent">
+        <a aria-label="Link to Español" class="language-switcher__link" href="/help-topics/resources-in-spanish">Español</a><a aria-label="Link to Hmoob" class="language-switcher__link" href="/help-topics/resources-in-hmong">Hmoob</a><a aria-label="Link to Soomaali" class="language-switcher__link" href="/help-topics/resources-in-somali">Soomaali</a><a aria-label="Link to Other" class="language-switcher__link" href="/help-topics/resources-in-other-languages">Other</a>
+    </div>
+</div>        <form class="search banner__form" action="/search" method="get">
+            <label for="search" class="visually-hidden">Search</label>
+            <input aria-label="Search" class="search__input" type="search" id="mjb-search-input" name="query" placeholder="Search" />
+            <div id="mjb-search-fbac" class="header-fbac"></div>
+            <button aria-label="Expand and collapse search input field" class="search__toggle" type="submit">
+                <svg class="search__toggle--icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M14.3333 15.5L9.08333 10.25C8.66667 10.5833 8.1875 10.8472 7.64583 11.0417C7.10417 11.2361 6.52778 11.3333 5.91667 11.3333C4.40278 11.3333 3.12167 10.8089 2.07333 9.76C1.025 8.71111 0.500556 7.43 0.5 5.91667C0.499445 4.40333 1.02389 3.12222 2.07333 2.07333C3.12278 1.02444 4.40389 0.5 5.91667 0.5C7.42944 0.5 8.71083 1.02444 9.76083 2.07333C10.8108 3.12222 11.335 4.40333 11.3333 5.91667C11.3333 6.52778 11.2361 7.10417 11.0417 7.64583C10.8472 8.1875 10.5833 8.66667 10.25 9.08333L15.5 14.3333L14.3333 15.5ZM5.91667 9.66667C6.95833 9.66667 7.84389 9.30222 8.57333 8.57333C9.30278 7.84444 9.66722 6.95889 9.66667 5.91667C9.66611 4.87444 9.30167 3.98917 8.57333 3.26083C7.845 2.5325 6.95944 2.16778 5.91667 2.16667C4.87389 2.16556 3.98861 2.53028 3.26083 3.26083C2.53306 3.99139 2.16833 4.87667 2.16667 5.91667C2.165 6.95667 2.52972 7.84222 3.26083 8.57333C3.99195 9.30444 4.87722 9.66889 5.91667 9.66667Z"
+                        fill="#FAF9F6"
+                    />
+                </svg>
+                <span>Search</span>
+            </button>
+        </form>
+        <div class="hamburger-button hide--desktop">
+            <svg class="hamburger-button__icon hamburger" width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M4.16667 18.75C3.87153 18.75 3.62431 18.65 3.425 18.45C3.2257 18.25 3.1257 18.0028 3.125 17.7083C3.12431 17.4139 3.22431 17.1667 3.425 16.9667C3.6257 16.7667 3.87292 16.6667 4.16667 16.6667H20.8333C21.1285 16.6667 21.376 16.7667 21.576 16.9667C21.776 17.1667 21.8757 17.4139 21.875 17.7083C21.8743 18.0028 21.7743 18.2503 21.575 18.451C21.3757 18.6517 21.1285 18.7514 20.8333 18.75H4.16667ZM4.16667 13.5417C3.87153 13.5417 3.62431 13.4417 3.425 13.2417C3.2257 13.0417 3.1257 12.7944 3.125 12.5C3.12431 12.2056 3.22431 11.9583 3.425 11.7583C3.6257 11.5583 3.87292 11.4583 4.16667 11.4583H20.8333C21.1285 11.4583 21.376 11.5583 21.576 11.7583C21.776 11.9583 21.8757 12.2056 21.875 12.5C21.8743 12.7944 21.7743 13.042 21.575 13.2427C21.3757 13.4434 21.1285 13.5431 20.8333 13.5417H4.16667ZM4.16667 8.33333C3.87153 8.33333 3.62431 8.23333 3.425 8.03333C3.2257 7.83333 3.1257 7.58611 3.125 7.29167C3.12431 6.99722 3.22431 6.75 3.425 6.55C3.6257 6.35 3.87292 6.25 4.16667 6.25H20.8333C21.1285 6.25 21.376 6.35 21.576 6.55C21.776 6.75 21.8757 6.99722 21.875 7.29167C21.8743 7.58611 21.7743 7.83368 21.575 8.03437C21.3757 8.23507 21.1285 8.33472 20.8333 8.33333H4.16667Z"
+                    fill="#FAF9F6"
+                />
+            </svg>
+            <svg class="hamburger-button__icon close" width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M5.20832 7.18749L6.66666 5.72916L12.5 11.5625L18.3333 5.72916L19.7917 7.18749L13.9583 13.0208L19.7917 18.8542L18.3333 20.3125L12.5 14.4792L6.66666 20.3125L5.20832 18.8542L11.0417 13.0208L5.20832 7.18749Z"
+                    fill="#FAF9F6"
+                />
+            </svg>
+
+            <button class="hamburger-button--toggle" type="button">
+                <span class="hamburger">Menu</span>
+                <span class="close">Close</span>
+            </button>
+        </div>
+    </div>
+</div>      
+      <!-- Main navigation -->
+      <div class="main-nav main-nav--hidden">
+        <nav class="main-nav__inner" id="main_navigation">
+<ul class="main-nav__list">
+<li class="main-nav__item">
+    <a  aria-label="Link to Help Topics" href="/help-topic-sections" class="main-nav__link" data-path="help-topic-sections">Help Topics</a>
+</li><li class="main-nav__item">
+    <a  aria-label="Link to Find Courts" href="/find-courts" class="main-nav__link" data-path="find-courts">Find Courts</a>
+</li><li class="main-nav__item">
+    <a  aria-label="Link to Pay Fines" href="/pay-a-fine" class="main-nav__link" data-path="pay-a-fine">Pay Fines</a>
+</li><li class="main-nav__item">
+    <a  aria-label="Link to Forms &amp; Instructions" href="/getforms" class="main-nav__link" data-path="getforms">Forms &amp; Instructions</a>
+</li><li class="main-nav__item">
+    <a  aria-label="Link to Access Case Records" href="/access-case-records" class="main-nav__link" data-path="access-case-records">Access Case Records</a>
+</li><li class="main-nav__item">
+    <a  aria-label="Link to File a Case" href="/file-a-case" class="main-nav__link" data-path="file-a-case">File a Case</a>
+</li>
+</ul>
+
+<ul class="resources__list hide--desktop">
+   <li class="resources__item">
+    <a aria-label="Link to ADA Accommodation" class="resources__link" href="/adaaccommodation">ADA Accommodation</a>
+</li>
+
+</ul>
+        </nav>
+    </div>
+    <!-- /Main navigation -->
+
+    <script>
+        [...document.querySelectorAll('#main_navigation .main-nav__list a')].forEach((item)=>{
+            if (item.dataset.path === window.location.pathname.split('/')[1]) {
+                item.classList.add('active');
+            }
+        });
+        window.searchUrl = '/s/search.json';
+    </script>
+    </div>
+</header>
+  
+  <!--endnoindex-->
+
+  
+  <!-- No global warnings -->
+
+
+  <!-- Body start -->
+      <!-- generic layout --> 
+    <div id="main-content" class="container page-body design-14000 mtx__judgment_enforcement_forms ">
+        <!--PAGEWATCH-->
+        
+    <nav class="breadcrumb-container" aria-label="Breadcrumb">
+			<ul>
+				<li><a href="https://mncourts.gov">Home </a></li><li><a href="https://mncourts.gov/getforms">Forms & Instructions</a></li><li class="current-page" aria-current="page">Judgment Enforcement Forms</li>
+			</ul>
+		</nav>
+<!-- Heading section -->
+
+    <div class="help-topic__top">
+        <div >
+            
+            <h1 class="help-topic__heading">Judgment Enforcement Forms</h1>
+            <div class="help-topic__wrapper">
+                                <div class="help-topic__description"><p>If you need help accessing the forms due to a disability, please visit the Minnesota Judicial Branch <a href="https://mncourts.gov/adaaccommodation" style="font-size: 0.875rem; background-color: rgb(255, 255, 255); letter-spacing: -0.02rem;">Americans with Disabilities Act Accommodation page</a><span style="font-size: 0.875rem; letter-spacing: -0.02rem;">.</span></p><div data-mjbsquiz="top-left" style="text-align: left;">Please go to the <a href="https://mncourts.gov/help-topics">Help Topics Homepage</a> to learn more about what forms you may need and find other resources related to many of the topics listed below.<br /><br />You can use <a href="https://minnesota.tylertech.cloud/SRL/SRL" target="_blank">Minnesota Guide &amp; File</a> to create forms in certain case types. For more information, visit our <a href="https://mncourts.gov/help-topics/guide-and-file">Guide &amp; File Help Topic</a>.</div></div>
+                                
+                                    <ul class="help-topic__linklist"><li class="help-topic__linklistitem"><a href="https://mncourts.gov/help-topics/self-help-centers" class="help-topic__link btn btn--primary">Self-Help Centers</a></li><li class="help-topic__linklistitem"><a href="https://mncourts.gov/help-topics" class="help-topic__link btn btn--primary">Help Topics - A to Z</a></li><li class="help-topic__linklistitem"><a href="https://mncourts.gov/help-topics/court-forms" class="help-topic__link btn btn--primary">Court Forms Information</a></li></ul>
+                            </div>
+        </div>
+            </div>
+<!-- /Heading section -->
+<div class="court__wrapper page-content">
+
+    
+        
+    <main class="page-content__main">
+                    
+                
+        <div><hr /><a href="https://mncourts.gov/getforms" target="_blank">Court Forms Category List</a><h2 id="catTop">Judgment Enforcement</h2><div style="margin-bottom:15px">Please go to the <a href="https://mncourts.gov/help-topics/judgments" target="_blank">Judgment Enforcement Help Topics</a> page to learn more about what forms you may need and find other resources related to this topic.</div><div style="margin-bottom:15px">Forms in this category are now available as <span style="font-style: italic">Fillable Smart Forms</span>. For help with how to open the forms, visit the <a href="http://j00000scmsstg.courts.state.mn.us/Help-Topics/Court-Forms.aspx" target="_blank">Court Forms Information Help Topic</a> to read <a href="https://mncourts.gov/help-topics/court-forms" target="_blank">Frequently Asked Questions </a>(FAQs), and a helpful Quick Reference Guide (QRG) on <a href="https://mncourts.gov/_media/migration/courtforms/fillable-smart-forms/qrg-working-with-fillable-smart-forms_fsf_qrg102.pdf" target="_blank">Working with Fillable Smart Forms</a>.<br /><br /> </div></div>
+            <div 
+                class="get-forms-packets-anchor-links " 
+                data-selectors=".get-forms-packet"
+                data-default-header="Component"
+            >
+            </div>
+        
+            <div id="general-judgment-enforcement-forms" class="get-forms-packet">
+                <!--@@ Top Area Information @@-->
+                <h2 class="get-forms-packet_header">General Judgment Enforcement Forms</h2>
+                
+                <!--@@ List of Forms @@-->
+                <div class="get-forms-packet__wrapper">
+                    <!--@@ Header Row @@-->
+                    <div class="get-forms-packet__table-row get-forms-packet__table-row--header">
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">Form Number</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name">Form Name</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+                    </div>
+
+                    <!--@@ Add Forms Packet List @@-->
+                    
+            <div class="get-forms-packet__table-row" data-id="40681">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">[PACKET]</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="[PACKET]">
+                    <a href="/getforms/judgment-enforcement/forms-packet-docketing-a-foreign-judgment">Docketing a Foreign Judgment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="40679">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">[PACKET]</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="[PACKET]">
+                    <a href="/getforms/judgment-enforcement/forms-packet-docketing-a-minnesota-state-court-judgment">Docketing a Minnesota State Court Judgment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41391">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM101</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM101">
+                    <a href="/getforms/judgment-enforcement/form-jgm101-instructions-docketing-a-foreign-judgment">Instructions - Docketing a Foreign Judgment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41395">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM102</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM102">
+                    <a href="/getforms/judgment-enforcement/form-jgm102-instructions-docketing-a-judgment-from-a-minnesota-state-court">Instructions - Docketing a Judgment from a Minnesota State Court</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41397">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM103</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM103">
+                    <a href="/getforms/judgment-enforcement/form-jgm103-affidavit-of-identification-of-judgment-creditor">Affidavit of Identification of Judgment Creditor</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41393">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM104</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM104">
+                    <a href="/getforms/judgment-enforcement/form-jgm104-affidavit-of-identification-of-judgment-debtor">Affidavit of Identification of Judgment Debtor</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="40637">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM106</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM106">
+                    <a href="/getforms/judgment-enforcement/form-jgm106-affidavit-of-increased-costs">Affidavit of Increased Costs</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+                </div>
+            </div>
+        
+            <div id="satisfaction-of-judgment-forms" class="get-forms-packet">
+                <!--@@ Top Area Information @@-->
+                <h2 class="get-forms-packet_header">Satisfaction of Judgment Forms</h2>
+                
+                <!--@@ List of Forms @@-->
+                <div class="get-forms-packet__wrapper">
+                    <!--@@ Header Row @@-->
+                    <div class="get-forms-packet__table-row get-forms-packet__table-row--header">
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">Form Number</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name">Form Name</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+                    </div>
+
+                    <!--@@ Add Forms Packet List @@-->
+                    
+            <div class="get-forms-packet__table-row" data-id="41394">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM201</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM201">
+                    <a href="/getforms/judgment-enforcement/form-jgm201-satisfaction-of-judgment">Satisfaction of Judgment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41396">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM202</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM202">
+                    <a href="/getforms/judgment-enforcement/form-jgm202-motion-and-affidavit-requesting-satisfaction-of-judgment">Motion and Affidavit Requesting Satisfaction of Judgment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+                </div>
+            </div>
+        
+            <div id="exemption-forms" class="get-forms-packet">
+                <!--@@ Top Area Information @@-->
+                <h2 class="get-forms-packet_header">Exemption Forms</h2>
+                
+                <!--@@ List of Forms @@-->
+                <div class="get-forms-packet__wrapper">
+                    <!--@@ Header Row @@-->
+                    <div class="get-forms-packet__table-row get-forms-packet__table-row--header">
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">Form Number</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name">Form Name</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+                    </div>
+
+                    <!--@@ Add Forms Packet List @@-->
+                    
+            <div class="get-forms-packet__table-row" data-id="41402">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM401</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM401">
+                    <a href="/getforms/judgment-enforcement/form-jgm401-exemption-notice">Exemption Notice</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="55210">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM402</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM402">
+                    <a href="/getforms/judgment-enforcement/form-jgm402-summary-of-exempt-property">Summary of Exempt Property</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41399">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM403</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM403">
+                    <a href="/getforms/judgment-enforcement/form-jgm403-creditors-objection-to-exemption-claim">Creditor's Objection to Exemption Claim</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41398">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM406</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM406">
+                    <a href="/getforms/judgment-enforcement/form-jgm406-exemption-form-instructions">Exemption Form Instructions</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+                </div>
+            </div>
+        
+            <div id="disclosure-forms" class="get-forms-packet">
+                <!--@@ Top Area Information @@-->
+                <h2 class="get-forms-packet_header">Disclosure Forms</h2>
+                
+                <!--@@ List of Forms @@-->
+                <div class="get-forms-packet__wrapper">
+                    <!--@@ Header Row @@-->
+                    <div class="get-forms-packet__table-row get-forms-packet__table-row--header">
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">Form Number</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name">Form Name</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+                    </div>
+
+                    <!--@@ Add Forms Packet List @@-->
+                    
+            <div class="get-forms-packet__table-row" data-id="41401">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">[PACKET]</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="[PACKET]">
+                    <a href="/getforms/judgment-enforcement/forms-packet-requesting-an-order-to-show-cause-minn-stat-58804">Requesting an Order to Show Cause (Minn. Stat. § 588.04)</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41407">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM300</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM300">
+                    <a href="/getforms/judgment-enforcement/form-jgm300-instructions-requesting-an-order-to-show-cause">Instructions - Requesting an Order to Show Cause</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41405">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM301</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM301">
+                    <a href="/getforms/judgment-enforcement/form-jgm301-financial-disclosure">Financial Disclosure</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="40650">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM302</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM302">
+                    <a href="/getforms/judgment-enforcement/form-jgm302-request-for-order-for-disclosure">Request for Order for Disclosure</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41404">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM303</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM303">
+                    <a href="/getforms/judgment-enforcement/form-jgm303-affidavit-in-support-of-order-to-show-cause">Affidavit in Support of Order to Show Cause</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41406">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM306</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM306">
+                    <a href="/getforms/judgment-enforcement/form-jgm306-demand-for-disclosure">Demand for Disclosure</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+                </div>
+            </div>
+        
+            <div id="execution-levy-forms" class="get-forms-packet">
+                <!--@@ Top Area Information @@-->
+                <h2 class="get-forms-packet_header">Execution Levy Forms</h2>
+                
+                <!--@@ List of Forms @@-->
+                <div class="get-forms-packet__wrapper">
+                    <!--@@ Header Row @@-->
+                    <div class="get-forms-packet__table-row get-forms-packet__table-row--header">
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">Form Number</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name">Form Name</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+                    </div>
+
+                    <!--@@ Add Forms Packet List @@-->
+                    
+            <div class="get-forms-packet__table-row" data-id="41403">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">[PACKET]</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="[PACKET]">
+                    <a href="/getforms/judgment-enforcement/forms-packet-execution-levy-earnings">Execution Levy (Earnings)</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41408">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">[PACKET]</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="[PACKET]">
+                    <a href="/getforms/judgment-enforcement/forms-packet-execution-levy-financial-institution">Execution Levy (Financial Institution)</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41402">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM401</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM401">
+                    <a href="/getforms/judgment-enforcement/form-jgm401-exemption-notice">Exemption Notice</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41398">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM406</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM406">
+                    <a href="/getforms/judgment-enforcement/form-jgm406-exemption-form-instructions">Exemption Form Instructions</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41412">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM601</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM601">
+                    <a href="/getforms/judgment-enforcement/form-jgm601-instructions-execution-levy-on-funds-at-a-financial-institution">Instructions - Execution Levy on Funds at a Financial Institution</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41410">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM602</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM602">
+                    <a href="/getforms/judgment-enforcement/form-jgm602-notice-of-levied-funds">Notice of Levied Funds</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41411">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM701</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM701">
+                    <a href="/getforms/judgment-enforcement/form-jgm701-instructions-execution-levy-on-earnings">Instructions - Execution Levy on Earnings</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41409">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM702</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM702">
+                    <a href="/getforms/judgment-enforcement/form-jgm702-execution-exemption-notice-and-notice-of-intent-to-levy-on-earnings">Execution Exemption Notice and Notice of Intent to Levy on Earnings</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41417">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM703</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM703">
+                    <a href="/getforms/judgment-enforcement/form-jgm703-earnings-execution-disclosure-for-non-child-support-judgments">Earnings Execution Disclosure for Non-Child Support Judgments</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="41414">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM704</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM704">
+                    <a href="/getforms/judgment-enforcement/form-jgm704-earnings-execution-disclosure-for-child-support-judgments">Earnings Execution Disclosure for Child Support Judgments</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="51959">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM705</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM705">
+                    <a href="/getforms/judgment-enforcement/form-jgm705-notice-of-levy-on-earnings-for-non-child-support-judgments">Notice of Levy on Earnings for Non-Child Support Judgments</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="51960">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM706</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM706">
+                    <a href="/getforms/judgment-enforcement/form-jgm706-non-earnings-execution-disclosure">Non-Earnings Execution Disclosure</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+                </div>
+            </div>
+        
+            <div id="garnishment-forms-for-chapter-571" class="get-forms-packet">
+                <!--@@ Top Area Information @@-->
+                <h2 class="get-forms-packet_header">Garnishment Forms for Chapter 571</h2>
+                
+                <!--@@ List of Forms @@-->
+                <div class="get-forms-packet__wrapper">
+                    <!--@@ Header Row @@-->
+                    <div class="get-forms-packet__table-row get-forms-packet__table-row--header">
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">Form Number</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name">Form Name</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+                    </div>
+
+                    <!--@@ Add Forms Packet List @@-->
+                    
+            <div class="get-forms-packet__table-row" data-id="51941">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM800</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM800">
+                    <a href="/getforms/judgment-enforcement/form-jgm800-garnishment-exemption-notice">Garnishment Exemption Notice</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="51942">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM801</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM801">
+                    <a href="/getforms/judgment-enforcement/form-jgm801-garnishment-summons-and-notice-to-debtor">Garnishment Summons and Notice to Debtor</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="51943">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM802</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM802">
+                    <a href="/getforms/judgment-enforcement/form-jgm802-garnishment-exemption-notice-and-notice-of-intent-to-garnish-earnings">Garnishment Exemption Notice and Notice of Intent to Garnish Earnings</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="51944">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM803</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM803">
+                    <a href="/getforms/judgment-enforcement/form-jgm803-garnishment-earnings-disclosure-for-non-child-support-judgments">Garnishment Earnings Disclosure for Non-Child Support Judgments</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="51945">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM804</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM804">
+                    <a href="/getforms/judgment-enforcement/form-jgm804-garnishment-earnings-disclosure-for-child-support-judgments">Garnishment Earnings Disclosure for Child Support Judgments</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="51946">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM805</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM805">
+                    <a href="/getforms/judgment-enforcement/form-jgm805-notice-of-garnishment">Notice of Garnishment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="51947">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM806</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM806">
+                    <a href="/getforms/judgment-enforcement/form-jgm806-garnishment-non-earnings-disclosure-for-non-child-support-judgments">Garnishment Non-Earnings Disclosure for Non-Child Support Judgments</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="51950">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM807</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM807">
+                    <a href="/getforms/judgment-enforcement/form-jgm807-exemption-notice-for-prejudgment-garnishment">Exemption Notice for Prejudgment Garnishment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="51951">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM808</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM808">
+                    <a href="/getforms/judgment-enforcement/form-jgm808-hearing-notice-of-prejudgment-garnishment">Hearing Notice of Prejudgment Garnishment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="51952">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM809</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM809">
+                    <a href="/getforms/judgment-enforcement/form-jgm809-hearing-notice-for-request-of-prejudgment-garnishment">Hearing Notice for Request of Prejudgment Garnishment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+                </div>
+            </div>
+        
+            <div id="canadian-judgment-forms" class="get-forms-packet">
+                <!--@@ Top Area Information @@-->
+                <h2 class="get-forms-packet_header">Canadian Judgment Forms</h2>
+                
+                <!--@@ List of Forms @@-->
+                <div class="get-forms-packet__wrapper">
+                    <!--@@ Header Row @@-->
+                    <div class="get-forms-packet__table-row get-forms-packet__table-row--header">
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">Form Number</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name">Form Name</div>
+                        <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+                    </div>
+
+                    <!--@@ Add Forms Packet List @@-->
+                    
+            <div class="get-forms-packet__table-row" data-id="89488">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM901</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM901">
+                    <a href="/getforms/judgment-enforcement/form-jgm901-instructions-registering-a-canadian-money-judgment2">Instructions - Registering a Canadian Money Judgment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="89490">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM902</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM902">
+                    <a href="/getforms/judgment-enforcement/jgm902">Registration of Canadian Money Judgment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="89495">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM903</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM903">
+                    <a href="/getforms/judgment-enforcement/form-jgm903-notice-of-registration-of-canadian-money-judgment">Notice of Registration of Canadian Money Judgment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="89497">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM904</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM904">
+                    <a href="/getforms/judgment-enforcement/form-jgm904-petition-to-vacate-registration-of-canadian-money-judgment">Petition to Vacate Registration of Canadian Money Judgment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+
+            <div class="get-forms-packet__table-row" data-id="89502">
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_number">JGM905</div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-form_name" data-colname="JGM905">
+                    <a href="/getforms/judgment-enforcement/form-jgm905-instructions-vacating-the-registration-of-a-canadian-money-judgment">Instructions - Vacating the Registration of a Canadian Money Judgment</a>
+                </div>
+                <div class="get-forms-packet__table-col get-forms-packet__table-col-row_end">&nbsp;</div>
+            </div>
+        
+                </div>
+            </div>
+        
+    </main>
+
+</div>
+
+        <!--/PAGEWATCH-->
+    </div>
+  <!-- Body end -->
+
+  <!--noindex-->
+  <footer class="footer">
+    <div class="footer__content container">
+            <div class="footer__columns">
+    <div class="footer__column"><div class="footer__column-header">About the Courts</div><ul><li><a class="footer__column-link" target="_self" href="/about-the-courts">About the Courts</a></li><li><a class="footer__column-link" target="_self" href="/state-court-administrators-office/careers">Careers</a></li><li><a class="footer__column-link" target="_self" href="/about-the-courts/holidays">Court Holidays</a></li><li><a class="footer__column-link" target="_self" href="/about-the-courts/publicationsandreports">Publications and Reports</a></li></ul></div><div class="footer__column"><ul><li><a class="footer__column-link" target="_self" href="/minnesotajudicialcouncil">Minnesota Judicial Council</a></li><li><a class="footer__column-link" target="_self" href="/about-the-courts/judicialdirectory">Judicial Officer Directory</a></li><li><a class="footer__column-link" target="_self" href="/state-court-administrators-office">State Court Administrator's Office</a></li></ul></div><div class="footer__column"><div class="footer__column-header">Helpful Links</div><ul><li><a class="footer__column-link" target="_self" href="/help-topics/court-fees/district-court-fees">Court Fees</a></li><li><a class="footer__column-link" target="_self" href="/supremecourt/court-rules">Court Rules</a></li><li><a class="footer__column-link" target="_self" href="/help-topics/self-help-centers">Self-Help Centers</a></li><li><a class="footer__column-link" target="_self" href="/help-topics/law-libraries">Law Libraries</a></li></ul></div><div class="footer__column"><ul><li><a class="footer__column-link" target="_self" href="/help-topics/language-access-plans">Language Access Plan</a></li><li><a class="footer__column-link" target="_self" href="/teachers-and-students">Brochures</a></li><li><a class="footer__column-link" target="_self" href="/adaaccommodation/accessibility">Digital Accessibility</a></li></ul></div><div class="footer__column"><div class="footer__column-header">Get Connected</div><ul><li><a class="footer__column-link" target="_self" href="/about-the-courts/contact-us">Contact Us</a></li><li><a class="footer__column-link" target="_blank" href="https://service.govdelivery.com/accounts/MNCOURTS/subscriber/new">Email Updates</a></li><li><a class="footer__column-link" target="_self" href="/about-the-courts/newsandannouncements">News &amp; Public Notices</a></li><li><a class="footer__column-link" target="_self" href="/request-a-speaker">Request a Speaker</a></li></ul></div>
+    
+    
+    
+</div>
+        <div class="footer__bottom"><div class="footer__links"><ul><li><a aria-label="Social link to Disclaimer" target="_self" href="/specialpages/disclaimer">Disclaimer</a></li>
+<li><a aria-label="Social link to Privacy Policy" target="_self" href="/specialpages/privacy-policy">Privacy Policy</a></li>
+<li><a aria-label="Social link to Terms of Use" target="_self" href="/specialpages/terms-of-use">Terms of Use</a></li>
+<li><a aria-label="Social link to Sitemap" target="_self" href="/sitemap">Sitemap</a></li>
+</ul></div>
+<div class="footer__social">
+    <ul><li>
+    <a aria-label="Social link to https://www.instagram.com/mncourts/" target="_blank" href="https://www.instagram.com/mncourts/"><svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8.125 2.08334H16.875C20.2083 2.08334 22.9167 4.79168 22.9167 8.12501V16.875C22.9167 18.4774 22.2801 20.0141 21.1471 21.1471C20.0141 22.2801 18.4774 22.9167 16.875 22.9167H8.125C4.79167 22.9167 2.08333 20.2083 2.08333 16.875V8.12501C2.08333 6.52266 2.71986 4.98594 3.8529 3.85291C4.98593 2.71987 6.52265 2.08334 8.125 2.08334ZM7.91667 4.16668C6.9221 4.16668 5.96828 4.56177 5.26502 5.26503C4.56175 5.96829 4.16667 6.92212 4.16667 7.91668V17.0833C4.16667 19.1563 5.84375 20.8333 7.91667 20.8333H17.0833C18.0779 20.8333 19.0317 20.4383 19.735 19.735C20.4382 19.0317 20.8333 18.0779 20.8333 17.0833V7.91668C20.8333 5.84376 19.1562 4.16668 17.0833 4.16668H7.91667ZM17.9688 5.72918C18.3141 5.72918 18.6453 5.86636 18.8895 6.11055C19.1337 6.35474 19.2708 6.68593 19.2708 7.03126C19.2708 7.37659 19.1337 7.70778 18.8895 7.95197C18.6453 8.19616 18.3141 8.33334 17.9688 8.33334C17.6234 8.33334 17.2922 8.19616 17.048 7.95197C16.8038 7.70778 16.6667 7.37659 16.6667 7.03126C16.6667 6.68593 16.8038 6.35474 17.048 6.11055C17.2922 5.86636 17.6234 5.72918 17.9688 5.72918ZM12.5 7.29168C13.8813 7.29168 15.2061 7.84041 16.1828 8.81716C17.1596 9.79391 17.7083 11.1187 17.7083 12.5C17.7083 13.8813 17.1596 15.2061 16.1828 16.1829C15.2061 17.1596 13.8813 17.7083 12.5 17.7083C11.1187 17.7083 9.7939 17.1596 8.81715 16.1829C7.8404 15.2061 7.29167 13.8813 7.29167 12.5C7.29167 11.1187 7.8404 9.79391 8.81715 8.81716C9.7939 7.84041 11.1187 7.29168 12.5 7.29168ZM12.5 9.37501C11.6712 9.37501 10.8763 9.70425 10.2903 10.2903C9.70424 10.8764 9.375 11.6712 9.375 12.5C9.375 13.3288 9.70424 14.1237 10.2903 14.7097C10.8763 15.2958 11.6712 15.625 12.5 15.625C13.3288 15.625 14.1237 15.2958 14.7097 14.7097C15.2958 14.1237 15.625 13.3288 15.625 12.5C15.625 11.6712 15.2958 10.8764 14.7097 10.2903C14.1237 9.70425 13.3288 9.37501 12.5 9.37501Z" fill="#FAF9F6"></path>
+</svg></a>
+</li><li>
+    <a aria-label="Social link to https://www.twitter.com/mncourts" target="_blank" href="https://www.twitter.com/mncourts"><svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M18.424 3.19061L13.2198 9.13957L8.71979 3.19061H2.2L9.98854 13.3739L2.60729 21.8104H5.7677L11.4646 15.3L16.4437 21.8104H22.8L14.6812 11.0771L21.5823 3.19061H18.424ZM17.3156 19.9198L5.88958 4.98124H7.7677L19.0656 19.9187L17.3156 19.9198Z" fill="#FAF9F6"></path>
+</svg></a>
+</li><li>
+    <a aria-label="Social link to https://www.youtube.com/user/MNJudicialBranch" target="_blank" href="https://www.youtube.com/user/MNJudicialBranch"><svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M10.4167 15.625L15.8229 12.5L10.4167 9.37501V15.625ZM22.4583 7.46876C22.5937 7.95834 22.6875 8.61459 22.75 9.44793C22.8229 10.2813 22.8542 11 22.8542 11.625L22.9167 12.5C22.9167 14.7813 22.75 16.4583 22.4583 17.5313C22.1979 18.4688 21.5937 19.0729 20.6562 19.3333C20.1667 19.4688 19.2708 19.5625 17.8958 19.625C16.5417 19.6979 15.3021 19.7292 14.1562 19.7292L12.5 19.7917C8.13541 19.7917 5.41666 19.625 4.34375 19.3333C3.40625 19.0729 2.80208 18.4688 2.54166 17.5313C2.40624 17.0417 2.3125 16.3854 2.25 15.5521C2.17708 14.7188 2.14583 14 2.14583 13.375L2.08333 12.5C2.08333 10.2188 2.24999 8.54168 2.54166 7.46876C2.80208 6.53126 3.40625 5.92709 4.34375 5.66668C4.83333 5.53126 5.72916 5.43751 7.10416 5.37501C8.45833 5.30209 9.69791 5.27084 10.8437 5.27084L12.5 5.20834C16.8646 5.20834 19.5833 5.37501 20.6562 5.66668C21.5937 5.92709 22.1979 6.53126 22.4583 7.46876Z" fill="#FAF9F6"></path>
+</svg></a>
+</li><li>
+    <a aria-label="Social link to https://service.govdelivery.com/accounts/MNCOURTS/subscriber/new" target="_blank" href="https://service.govdelivery.com/accounts/MNCOURTS/subscriber/new"><svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M22.9167 6.24999C22.9167 5.10416 21.9792 4.16666 20.8333 4.16666H4.16666C3.02083 4.16666 2.08333 5.10416 2.08333 6.24999V18.75C2.08333 19.8958 3.02083 20.8333 4.16666 20.8333H20.8333C21.9792 20.8333 22.9167 19.8958 22.9167 18.75V6.24999ZM20.8333 6.24999L12.5 11.4583L4.16666 6.24999H20.8333ZM20.8333 18.75H4.16666V8.33332L12.5 13.5417L20.8333 8.33332V18.75Z" fill="#FAF9F6"></path>
+</svg></a>
+</li><li>
+    <a aria-label="Social link to https://www.linkedin.com/company/minnesota-judicial-branch" target="_blank" href="https://www.linkedin.com/company/minnesota-judicial-branch"><svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M19.7917 3.125C20.3442 3.125 20.8741 3.34449 21.2648 3.73519C21.6555 4.12589 21.875 4.6558 21.875 5.20833V19.7917C21.875 20.3442 21.6555 20.8741 21.2648 21.2648C20.8741 21.6555 20.3442 21.875 19.7917 21.875H5.20833C4.6558 21.875 4.12589 21.6555 3.73519 21.2648C3.34449 20.8741 3.125 20.3442 3.125 19.7917V5.20833C3.125 4.6558 3.34449 4.12589 3.73519 3.73519C4.12589 3.34449 4.6558 3.125 5.20833 3.125H19.7917ZM19.2708 19.2708V13.75C19.2708 12.8494 18.9131 11.9856 18.2762 11.3488C17.6394 10.7119 16.7756 10.3542 15.875 10.3542C14.9896 10.3542 13.9583 10.8958 13.4583 11.7083V10.5521H10.5521V19.2708H13.4583V14.1354C13.4583 13.3333 14.1042 12.6771 14.9062 12.6771C15.293 12.6771 15.664 12.8307 15.9374 13.1042C16.2109 13.3777 16.3646 13.7486 16.3646 14.1354V19.2708H19.2708ZM7.16667 8.91667C7.6308 8.91667 8.07591 8.73229 8.4041 8.4041C8.73229 8.07591 8.91667 7.6308 8.91667 7.16667C8.91667 6.19792 8.13542 5.40625 7.16667 5.40625C6.69978 5.40625 6.25201 5.59172 5.92186 5.92186C5.59172 6.25201 5.40625 6.69978 5.40625 7.16667C5.40625 8.13542 6.19792 8.91667 7.16667 8.91667ZM8.61458 19.2708V10.5521H5.72917V19.2708H8.61458Z" fill="#FAF9F6"></path>
+</svg></a>
+</li></ul>
+</div>
+        </div>
+    </div>
+</footer>
+
+
+
+
+    <div class="page-controls">
+
+
+    
+    <button type="button" class="page-controls__btn back-to-top">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="22px" height="22px" viewBox="0 0 22 22" version="1.1">
+            <g>
+                <path
+                    style="fill:none;stroke-width:1.5625;stroke-linecap:butt;stroke-linejoin:miter;stroke:rgb(98.039216%,97.647059%,96.470588%);stroke-opacity:1;stroke-miterlimit:4;"
+                    d="M 3.125 3.90625 L 21.875 3.90625 M 12.468928 21.728516 L 12.468928 7.745916 M 18.918679 13.822798 L 12.468928 7.368608 L 6.014737 13.818359 "
+                    transform="matrix(0.88,0,0,0.88,0,0)"
+                />
+            </g>
+        </svg>
+        To Top
+    </button>
+            
+    
+    
+    <button type="button" class="page-controls__btn need-help" aria-label="Need help?">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="22px" height="22px" viewBox="0 0 22 22" version="1.1">
+            <defs>
+                <filter id="alpha" filterUnits="objectBoundingBox" x="0%" y="0%" width="100%" height="100%">
+                    <feColorMatrix type="matrix" in="SourceGraphic" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0" />
+                </filter>
+                <image
+                    id="image7"
+                    width="22"
+                    height="22"
+                    xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAWCAYAAADEtGw7AAAABmJLR0QA/wD/AP+gvaeTAAABxElEQVQ4jb2Vv0tbURTHvzdXHuQfCBgdurl0ytBCJFOWVkvTJZnEIVuGDiJuHZJupfA6tyod7FIHoa1/gyi4iArJFijqFgctwd4f3w73JanNu++phB443Mu7537eOfdwvxf438ZtKalLFeryJtWnU+pij7rYc/PyJnWpwm0p7wfVyy+o3nWoJakD68a/PfqmwjZ1YzEdCCmoLt+6jVkzDvzXs4Y6sFT9FiGFH6z6LX+WPh9k3295ym8suqA4aO6GqjpPVZ2nzt3EwwNLvbYw4GUGjQIfhYAkYGJKmrtGd/YQ3dlDYO56fN0IQBKcDm811HU/pWS1dUy1dZx+NKUKAEw5tHrlzzYy8eYomj32xkASCF4C+JZxKdefJEIBwNoQ1oaJMTACXHo6ylh8nEneAAB5uvE8OUys54Goea6ESZljRUfROJsYl/WLEVh8OZhM1pIQX/dHYPz+ntq8O5kRwK8fI/DO3i74oQ0E9uHQwILvO9jZ2x2CRc0YiJ+rwxsUZ6KQhShk46HRHRBXK6JmzNhysgi97jr3iRCb3mKcbLJ5f9lkM1E2hz/QawtOxO8i9K3nqcBbcO/T9PmE+tnGg56mSdgfmnj3bIOBGgQAAAAASUVORK5CYII="
+                />
+                <mask id="mask0">
+                    <g filter="url(#alpha)">
+                        <use xlink:href="#image7" />
+                    </g>
+                </mask>
+                <clipPath id="clip1">
+                    <rect x="0" y="0" width="22" height="22" />
+                </clipPath>
+                <g id="surface6" clip-path="url(#clip1)">
+                    <rect x="0" y="0" width="22" height="22" style="fill:rgb(100%,100%,100%);fill-opacity:1;stroke:none;" />
+                </g>
+            </defs>
+            <g id="surface1">
+                <use xlink:href="#surface6" mask="url(#mask0)" />
+            </g>
+        </svg>
+        Need help?
+    </button>
+    
+        
+        
+    
+    
+    <a href="javascript:window.open('http://service.govdelivery.com/service/subscribe.html?code=MNCOURTS_81','Popup','width=780,height=440,toolbar=no,scrollbars=yes,resizable=yes'); void('');" type="button" class="page-controls__btn gov-delivery">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" focusable="false" aria-hidden="true" viewBox="0 0 24 24" tabindex="-1" title="Email"><path fill="white" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"></path></svg>
+        <span>Sign up for updates</span>
+    </a>
+    
+        
+    
+    
+    <div class="need-help-text">
+        <button class="need-help need-help__btn--close" type="button" aria-label="Close">
+            <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 25 25" fill="none">
+                <path
+                    d="M5.20832 7.18749L6.66666 5.72916L12.5 11.5625L18.3333 5.72916L19.7917 7.18749L13.9583 13.0208L19.7917 18.8542L18.3333 20.3125L12.5 14.4792L6.66666 20.3125L5.20832 18.8542L11.0417 13.0208L5.20832 7.18749Z"
+                    fill="#000000"
+                />
+            </svg>
+        </button>
+        <h2 class="h3">Need Help?</h2><p><strong>Self-Help Centers</strong></p><p>Self-Help Centers can help you find helpful information, services, and resources about your legal problem if you are not represented by a lawyer.</p><p style="display: flex"><svg style="margin-right: 8px" width="25" height="25" viewbox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12.5 11.9792C11.8093 11.9792 11.1469 11.7048 10.6586 11.2164C10.1702 10.728 9.89581 10.0657 9.89581 9.375C9.89581 8.68433 10.1702 8.02195 10.6586 7.53357C11.1469 7.0452 11.8093 6.77083 12.5 6.77083C13.1906 6.77083 13.853 7.0452 14.3414 7.53357C14.8298 8.02195 15.1041 8.68433 15.1041 9.375C15.1041 9.71698 15.0368 10.0556 14.9059 10.3716C14.775 10.6875 14.5832 10.9746 14.3414 11.2164C14.0996 11.4582 13.8125 11.6501 13.4966 11.7809C13.1806 11.9118 12.842 11.9792 12.5 11.9792ZM12.5 2.08333C10.5661 2.08333 8.71145 2.85156 7.34399 4.21901C5.97654 5.58646 5.20831 7.44113 5.20831 9.375C5.20831 14.8437 12.5 22.9167 12.5 22.9167C12.5 22.9167 19.7916 14.8437 19.7916 9.37499C19.7916 7.44112 19.0234 5.58646 17.656 4.21901C16.2885 2.85155 14.4339 2.08333 12.5 2.08333Z" fill="#D36427"></path></svg><a href="https://mncourts.gov/help-topics/self-help-centers/locations">Self-Help Centers</a></p><h2 class="h3">Get Legal Help</h2><p style="display: flex"><svg style="margin-right: 8px" width="25" height="25" viewbox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18.6458 18.1146C18.375 17.2812 17.5937 16.6667 16.6666 16.6667L15.625 16.6667L15.625 13.5417C15.625 13.2654 15.5152 13.0004 15.3199 12.8051C15.1245 12.6097 14.8596 12.5 14.5833 12.5L8.33331 12.5L8.33331 10.4167L10.4166 10.4167C10.6929 10.4167 10.9579 10.3069 11.1532 10.1116C11.3486 9.91621 11.4583 9.65126 11.4583 9.375L11.4583 7.29166L13.5416 7.29166C14.0942 7.29166 14.6241 7.07217 15.0148 6.68147C15.4055 6.29077 15.625 5.76086 15.625 5.20833L15.625 4.78124C16.8713 5.28371 17.9773 6.0807 18.8483 7.10399C19.7194 8.12728 20.3295 9.3464 20.6264 10.657C20.9233 11.9676 20.8982 13.3306 20.5533 14.6294C20.2084 15.9282 19.5539 17.124 18.6458 18.1146ZM11.4583 20.7604C7.34373 20.25 4.16665 16.75 4.16665 12.5C4.16665 11.8542 4.24998 11.2292 4.3854 10.6354L9.37498 15.625L9.37498 16.6667C9.37498 17.2192 9.59447 17.7491 9.98518 18.1398C10.3759 18.5305 10.9058 18.75 11.4583 18.75M12.5 2.08333C11.132 2.08333 9.7775 2.35276 8.51369 2.87625C7.24989 3.39974 6.10156 4.16702 5.13428 5.1343C3.18078 7.0878 2.08331 9.73732 2.08331 12.5C2.08331 15.2627 3.18078 17.9122 5.13429 19.8657C6.10156 20.833 7.24989 21.6003 8.51369 22.1237C9.7775 22.6472 11.132 22.9167 12.5 22.9167C15.2627 22.9167 17.9122 21.8192 19.8657 19.8657C21.8192 17.9122 22.9166 15.2627 22.9166 12.5C22.9166 11.1321 22.6472 9.77752 22.1237 8.51371C21.6002 7.2499 20.833 6.10158 19.8657 5.1343C18.8984 4.16702 17.7501 3.39974 16.4863 2.87625C15.2225 2.35276 13.8679 2.08333 12.5 2.08333Z" fill="#D36427"></path></svg><a href="https://mncourts.gov/help-topics/find-a-lawyer">Find a Lawyer</a></p><h2 class="h3">State Law Library</h2><p>Room G25<br />Minnesota Judicial Center<br />25 Rev. Dr. Martin Luther King Jr. Blvd.<br />St. Paul, MN 55155</p><p style="display: flex"><!--------<svg style="margin-right: 8px" width="25" height="25" viewbox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M6.89583 11.2396C8.39583 14.1875 10.8125 16.6042 13.7604 18.1042L16.0521 15.8125C16.3438 15.5208 16.75 15.4375 17.1146 15.5521C18.2813 15.9375 19.5313 16.1458 20.8333 16.1458C21.1096 16.1458 21.3746 16.2556 21.5699 16.4509C21.7653 16.6463 21.875 16.9112 21.875 17.1875L21.875 20.8333C21.875 21.1096 21.7653 21.3746 21.5699 21.5699C21.3746 21.7653 21.1096 21.875 20.8333 21.875C16.1368 21.875 11.6326 20.0093 8.31165 16.6883C4.99069 13.3674 3.125 8.86321 3.125 4.16667C3.125 3.8904 3.23475 3.62545 3.4301 3.4301C3.62545 3.23475 3.8904 3.125 4.16667 3.125L7.8125 3.125C8.08877 3.125 8.35372 3.23475 8.54907 3.4301C8.74442 3.62545 8.85417 3.8904 8.85417 4.16667C8.85417 5.46875 9.0625 6.71875 9.44792 7.88542C9.5625 8.25 9.47917 8.65625 9.1875 8.94792L6.89583 11.2396Z" fill="#D36427">
+    </path></svg><strong>(651) 297-7651</strong>--------></p><p style="display: flex"><svg style="margin-right: 8px" width="25" height="25" viewbox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18.6458 18.1146C18.375 17.2812 17.5937 16.6667 16.6666 16.6667L15.625 16.6667L15.625 13.5417C15.625 13.2654 15.5152 13.0004 15.3199 12.8051C15.1245 12.6097 14.8596 12.5 14.5833 12.5L8.33331 12.5L8.33331 10.4167L10.4166 10.4167C10.6929 10.4167 10.9579 10.3069 11.1532 10.1116C11.3486 9.91621 11.4583 9.65126 11.4583 9.375L11.4583 7.29166L13.5416 7.29166C14.0942 7.29166 14.6241 7.07217 15.0148 6.68147C15.4055 6.29077 15.625 5.76086 15.625 5.20833L15.625 4.78124C16.8713 5.28371 17.9773 6.0807 18.8483 7.10399C19.7194 8.12728 20.3295 9.3464 20.6264 10.657C20.9233 11.9676 20.8982 13.3306 20.5533 14.6294C20.2084 15.9282 19.5539 17.124 18.6458 18.1146ZM11.4583 20.7604C7.34373 20.25 4.16665 16.75 4.16665 12.5C4.16665 11.8542 4.24998 11.2292 4.3854 10.6354L9.37498 15.625L9.37498 16.6667C9.37498 17.2192 9.59447 17.7491 9.98518 18.1398C10.3759 18.5305 10.9058 18.75 11.4583 18.75M12.5 2.08333C11.132 2.08333 9.7775 2.35276 8.51369 2.87625C7.24989 3.39974 6.10156 4.16702 5.13428 5.1343C3.18078 7.0878 2.08331 9.73732 2.08331 12.5C2.08331 15.2627 3.18078 17.9122 5.13429 19.8657C6.10156 20.833 7.24989 21.6003 8.51369 22.1237C9.7775 22.6472 11.132 22.9167 12.5 22.9167C15.2627 22.9167 17.9122 21.8192 19.8657 19.8657C21.8192 17.9122 22.9166 15.2627 22.9166 12.5C22.9166 11.1321 22.6472 9.77752 22.1237 8.51371C21.6002 7.2499 20.833 6.10158 19.8657 5.1343C18.8984 4.16702 17.7501 3.39974 16.4863 2.87625C15.2225 2.35276 13.8679 2.08333 12.5 2.08333Z" fill="#D36427"></path></svg><a href="https://mn.gov/law-library/">mn.gov/law-library</a></p>
+    </div>
+    
+        
+</div> 
+  <script src="https://mncourts.gov/__data/assets/git_bridge/0012/11640/dist/main.js?h=ac75f8e"></script>  <!-- Footer scripts -->
+<script src="https://mncourts.gov/__data/assets/js_file/0020/14195/bundle.js" type="module"></script>
+<script src="https://mncourts.gov/__data/assets/js_file/0023/42395/fbac.min.js" type="text/javascript"></script>
+<script src="https://mncourts.gov/__data/assets/js_file/0013/42403/fbac-config-header.js" type="text/javascript"></script>
+
+    <script>
+        window.searchUrl = 'https://dxp-us-search.funnelback.squiz.cloud/s/search.json';
+        window.courtId = '38708';
+    </script>
+    <!-- FBJS -->
+    <script src="https://mncourts.gov/__data/assets/js_file/0028/37666/fbjs.js?v=0.1.24" type="text/javascript"></script>
+    <!-- FBJS Config-->
+    
+        <script src="https://mncourts.gov/__data/assets/js_file/0024/42738/fjs-config-court-judges.js?v=0.1.32" type="text/javascript"></script>
+    
+
+
+
+
+
+
+  <!--endnoindex-->
+  
+  
+
+</body>
+
+</html>

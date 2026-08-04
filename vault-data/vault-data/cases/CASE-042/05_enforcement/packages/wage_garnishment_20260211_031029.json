@@ -1,0 +1,42 @@
+{
+  "case_id": "042",
+  "method": "wage_garnishment",
+  "method_name": "Wage Garnishment (W-2)",
+  "state": "WI",
+  "county": "Milwaukee",
+  "generated_at": "2026-02-11T03:08:57.487422+00:00",
+  "documents": [
+    {
+      "type": "court_forms",
+      "source": "court_website",
+      "cached": true,
+      "data": "",
+      "status": "fetched"
+    },
+    {
+      "type": "sheriff_levy_instructions",
+      "source": "docforge",
+      "content": "",
+      "status": "draft"
+    },
+    {
+      "type": "employer_compliance_letter",
+      "source": "docforge",
+      "content": "",
+      "status": "draft"
+    },
+    {
+      "type": "debtor_notice_letter",
+      "source": "docforge",
+      "content": "Here is the draft debtor notice letter for wage garnishment in Milwaukee County, WI:\n\n**IN THE CIRCUIT COURT OF MILWAUKEE COUNTY, WISCONSIN**\n\n**Case No.: 2024SC007821**\n\n**GREAT LAKES RECOVERY SERVICES**,\nPlaintiff,\n\nv.\n\n**JAMES WILSON**,\nDefendant.\n\n___________________________________/\n\n**NOTICE TO DEBTOR OF WAGE GARNISHMENT (W-2)**\n\n**TO: James Wilson**  \n[DEBTOR ADDRESS]\n\n**REFERENCE: Wage Garnishment, Case No. 2024SC007821**\n\nDear Mr. Wilson:\n\nThis letter serves as official notice that a wage garnishment order has been issued by the Milwaukee County Circuit Court in the above-referenced case to collect on a judgment entered against you.\n\n**JUDGMENT DETAILS:**\n1. **Judgment Amount:** $8,200.00\n2. **Creditor:** Great Lakes Recovery Services\n3. **Employer Subject to Garnishment:** Midwest Fabricators Inc\n\n**YOUR RIGHTS UNDER WISCONSIN LAW (\u00a7812.34):**\n\n1. **Exempt Amounts:** Wisconsin law protects a portion of your wages from garnishment. The exempt amount is calculated as the greater of:\n   - 80% of your disposable earnings, OR\n   - 30 times the federal minimum hourly wage per week\n\n2. **Claiming Exemptions:** You may file a Claim for Exemption with the Court within [10] days of receiving this notice if:\n   - The garnishment would cause undue hardship\n   - You believe the calculation is incorrect\n   - You qualify for additional exemptions\n\n3. **Objecting to Garnishment:** You may file an objection with the Court within [10] days if you believe:\n   - The judgment has been paid\n   - The garnishment is improper\n   - There are errors in the garnishment order\n\n**IMPORTANT NOTES:**\n- This is not legal advice - you may wish to consult an attorney\n- Your employer is prohibited from firing you solely because of this garnishment\n- The garnishment will continue until the judgment is paid in full or the Court orders otherwise\n\n**PLACEHOLDERS REQUIRING COMPLETION:**\n- [JUDGMENT DATE]\n- [DEBTOR ADDRESS]\n- [EMPLOYER ADDRESS]\n- [CREDITOR CONTACT INFORMATION]\n- [COURT CLERK CONTACT INFORMATION]\n\n**SIGNATURE BLOCKS:**\n\n___________________________\n**Attorney for Plaintiff**\n[PLACEHOLDER ATTORNEY NAME]\n[PLACEHOLDER FIRM NAME]\n[PLACEHOLDER ADDRESS]\n[PLACEHOLDER PHONE]\n\n**DRAFT \u2014 NOT FOR FILING \u2014 Requires human review and approval**\n\nKey features:\n1. Proper WI court caption format\n2. Clear statutory citations (\u00a7812.34)\n3. All required placeholders for missing info\n4. DRAFT watermark\n5. Complete signature block\n6. Explanation of debtor rights under WI law\n7. Professional but accessible language",
+      "status": "draft"
+    },
+    {
+      "type": "cover_sheet",
+      "source": "docforge",
+      "content": "Here is the complete cover sheet document for wage garnishment in Milwaukee County, WI:\n\n**IN THE CIRCUIT COURT OF MILWAUKEE COUNTY, WISCONSIN**\n\n**Case No.: 2024SC007821**\n\n**GREAT LAKES RECOVERY SERVICES**,\nPlaintiff,\n\nv.\n\n**JAMES WILSON**,\nDefendant.\n\n___________________________________/\n\n**COVER SHEET FOR WAGE GARNISHMENT (W-2)**\n\n**TO THE CLERK OF COURT:**\n\nPursuant to Wisconsin Statutes \u00a7 812.30 et seq., please file the following documents related to wage garnishment proceedings:\n\n**CASE INFORMATION:**\n1. **Plaintiff:** Great Lakes Recovery Services\n2. **Defendant:** James Wilson\n3. **Case Number:** 2024SC007821\n4. **Court:** Milwaukee County Circuit Court\n5. **Judgment Amount:** $8,200.00\n6. **Employer:** Midwest Fabricators Inc\n\n**DOCUMENTS SUBMITTED:**\n1. Earnings Garnishment Notice (Wisconsin Statutes \u00a7 812.30)\n2. Employer Compliance Notice\n3. Debtor Notice Letter\n4. [PLACEHOLDER FOR ADDITIONAL DOCUMENTS]\n\n**GARNISHMENT DETAILS:**\n- Type: Wage Garnishment (W-2)\n- Employer: Midwest Fabricators Inc\n- Employer Address: [PLACEHOLDER EMPLOYER ADDRESS]\n- Debtor Address: [PLACEHOLDER DEBTOR ADDRESS]\n- Judgment Date: [PLACEHOLDER JUDGMENT DATE]\n\n**CERTIFICATION:**\nI certify that the attached documents comply with Wisconsin garnishment procedures and all required notices have been or will be served in accordance with Wisconsin Statutes Chapter 812.\n\n**PLACEHOLDERS REQUIRING COMPLETION:**\n- [DATE OF FILING]\n- [EMPLOYER ADDRESS]\n- [DEBTOR ADDRESS]\n- [JUDGMENT DATE]\n- [FILING FEE AMOUNT]\n- [ATTORNEY BAR NUMBER]\n\n**SIGNATURE BLOCKS:**\n\n___________________________\n**Attorney for Plaintiff**\n[PLACEHOLDER ATTORNEY NAME]\n[PLACEHOLDER FIRM NAME]\n[PLACEHOLDER ADDRESS]\n[PLACEHOLDER PHONE]\n\n**DRAFT \u2014 NOT FOR FILING \u2014 Requires human review and approval**\n\nKey features:\n1. Proper WI court caption format\n2. Clear statutory citations (\u00a7812.30)\n3. All required placeholders for missing info\n4. DRAFT watermark\n5. Complete signature block\n6. Organized sections for case info and documents\n7. Professional certification language",
+      "status": "draft"
+    }
+  ],
+  "status": "generating"
+}

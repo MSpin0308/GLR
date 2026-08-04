@@ -1,0 +1,32 @@
+{
+  "case_id": "WI-2025-1764454998875",
+  "method": "debtor_examination",
+  "method_name": "Debtor Examination / Order for Appearance",
+  "state": "WI",
+  "county": "Milwaukee",
+  "generated_at": "2026-03-07T14:28:28.304639+00:00",
+  "documents": [
+    {
+      "type": "court_form",
+      "form_id": "CV-410",
+      "form_name": "Supplementary Proceedings \u2014 Order for Appearance",
+      "source": "court_website",
+      "source_url": "https://www.wicourts.gov/forms/CV-410.PDF",
+      "status": "fetch_failed",
+      "note": "Could not download from https://www.wicourts.gov/forms/CV-410.PDF. Download manually."
+    },
+    {
+      "type": "cover_letter",
+      "source": "docforge",
+      "content": "Here is the draft cover letter for a Debtor Examination/Order for Appearance in Milwaukee County, WI, following all specified requirements:\n\n---\n\n**STATE OF WISCONSIN**  \n**MILWAUKEE COUNTY CIRCUIT COURT**  \n**BRANCH [PLACEHOLDER]**  \n\nCase No.: **2024-CV-123**  \n[PLACEHOLDER_PLAINTIFF_NAME], Plaintiff,  \nvs.  \nTest Debtor, Defendant.  \n\n---\n\n**COVER LETTER - ORDER FOR APPEARANCE AND EXAMINATION OF JUDGMENT DEBTOR**  \n\n[PLACEHOLDER_DATE]  \n\nClerk of Circuit Court  \nMilwaukee County Courthouse  \n901 N. 9th Street  \nMilwaukee, WI 53233  \n\nRE: **Case No. 2024-CV-123**  \n**Plaintiff v. Test Debtor**  \n\nDear Clerk:  \n\nEnclosed please find the following documents for filing:  \n\n1. **Order for Appearance and Examination of Judgment Debtor**  \n2. **Affidavit in Support** [if applicable - PLACEHOLDER]  \n3. **Proposed Order**  \n4. **Proof of Service** [to be filed after service - PLACEHOLDER]  \n\nThis filing is made pursuant to:  \n- Wis. Stat. \u00a7 816.06 (Examination of debtor)  \n- Wis. Stat. \u00a7 801.14 (Service of pleadings and other papers)  \n- Milwaukee County Circuit Court Rule [PLACEHOLDER_LOCAL_RULE]  \n\n**Special Instructions:**  \n\u2610 Check payable to Clerk of Court in the amount of $[PLACEHOLDER] is enclosed  \n\u2610 Self-addressed stamped envelope for return of filed copies  \n\u2610 [PLACEHOLDER_ADDITIONAL_INSTRUCTIONS]  \n\nPlease file-stamp and return two copies to the undersigned.  \n\nRespectfully submitted,  \n\n_____________________________  \n[PLACEHOLDER_ATTORNEY_NAME]  \n[PLACEHOLDER_LAW_FIRM_NAME]  \n[PLACEHOLDER_STREET_ADDRESS]  \n[PLACEHOLDER_CITY_STATE_ZIP]  \n[PLACEHOLDER_PHONE_NUMBER]  \n[PLACEHOLDER_BAR_NUMBER]  \n\n**DRAFT \u2014 NOT FOR FILING \u2014 Requires human review and approval**  \n\n**Missing Information:**  \n- Branch number  \n- Plaintiff name  \n- Attorney/firm information  \n- Filing fee amount  \n- Local rule citation  \n- Date  \n\nWould you like me to make any adjustments to this draft?",
+      "status": "draft"
+    },
+    {
+      "type": "proof_of_service",
+      "source": "docforge",
+      "content": "Here is the draft Proof of Service document for your Debtor Examination case, following Wisconsin pleading format and requirements:\n\n---\n\n**STATE OF WISCONSIN**  \n**MILWAUKEE COUNTY CIRCUIT COURT**  \n**BRANCH [PLACEHOLDER]**  \n\nCase No.: **2024-CV-123**  \n[PLACEHOLDER_PLAINTIFF_NAME], Plaintiff,  \nvs.  \nTest Debtor, Defendant.  \n\n---\n\n**PROOF OF SERVICE**  \n\nI, [PLACEHOLDER_SERVER_NAME], being first duly sworn, depose and say:  \n\n1. I am over the age of 18 years, not a party to this action, and reside in [PLACEHOLDER_COUNTY] County, Wisconsin.  \n\n2. On [PLACEHOLDER_DATE_OF_SERVICE], at approximately [PLACEHOLDER_TIME], I served the following documents upon Test Debtor:  \n   - Order for Appearance and Examination of Judgment Debtor  \n   - [PLACEHOLDER_ADDITIONAL_DOCUMENTS]  \n\n3. Service was made by:  \n   \u2610 Personal delivery at [PLACEHOLDER_ADDRESS]  \n   \u2610 Certified Mail, Return Receipt Requested # [PLACEHOLDER_TRACKING_NUMBER]  \n   \u2610 [PLACEHOLDER_ALTERNATE_METHOD]  \n\n4. The documents served were true and correct copies of the originals filed with the court.  \n\nI declare under penalty of perjury that the foregoing is true and correct.  \n\nDated this ___ day of __________, 20___.  \n\n_____________________________  \n[PLACEHOLDER_SERVER_NAME]  \nPrinted Name  \n\n_____________________________  \nSignature  \n\n**Subscribed and sworn to before me this ___ day of __________, 20___.**  \n\n_____________________________  \nNotary Public, State of Wisconsin  \nMy Commission Expires: [PLACEHOLDER_EXPIRATION]  \n\n---\n\n**DRAFT \u2014 NOT FOR FILING \u2014 Requires human review and approval**  \n\n**Statutory References:**  \n- Wis. Stat. \u00a7 801.14 (Service of pleadings and other papers)  \n- Wis. Stat. \u00a7 805.07 (Proof of service)  \n- Wis. Stat. \u00a7 887.01 (Verifications when not otherwise provided)  \n\n**Missing Information:**  \n- Court branch number  \n- Plaintiff name  \n- Server name and signature  \n- Date, time, and method of service  \n- Service address details  \n- Notary information  \n\nWould you like me to modify any aspects of this draft document?",
+      "status": "draft"
+    }
+  ],
+  "status": "generating"
+}

@@ -1,0 +1,19 @@
+{
+  "document_type": "wage_garnishment_cover_letter",
+  "jurisdiction": {
+    "state": "MI",
+    "county": "Wayne"
+  },
+  "case_id": "042",
+  "case_data_used": [
+    "debtor_name",
+    "case_number",
+    "court_name",
+    "judgment_amount",
+    "employer_name",
+    "employer_address"
+  ],
+  "generated_at": "2026-02-10T01:24:26.526978+00:00",
+  "requires_human_review": true,
+  "status": "DRAFT"
+}

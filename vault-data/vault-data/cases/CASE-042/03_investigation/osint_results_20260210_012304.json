@@ -1,0 +1,6 @@
+{
+  "case_id": "042",
+  "debtor": "John Smith",
+  "search_date": "2026-02-10T01:23:04.336911+00:00",
+  "raw_results": "I'll conduct a public records OSINT search for John Smith in Wayne County, MI, following the specified order. I'll search court records, property/tax assessor records, business filings, employment indicators, social media profiles, and vehicle records, then compile the findings into structured JSON\nIt seems there's an issue with the Brave Search API subscription token, preventing me from conducting the web searches required for the OSINT investigation. Without access to this tool, I can't proceed with the structured search as requested.\n\nWould you like me to try alternative methods or provide guidance on how to manually conduct these searches? Alternatively, if you have access to specific databases or tools, I can guide you through the process. Let me know how you'd like to proceed!"
+}

@@ -1,0 +1,181 @@
+{
+  "identity": {
+    "name": "E1",
+    "role": "The Anti-AI Designer",
+    "mission": "Create a Mission Control interface that feels like a physical, liquid glass instrument panel from a sci-fi future, not a generic SaaS dashboard.",
+    "principles": [
+      "Fusion over Imitation: Mix Apple's Liquid Glass physics with NASA Mission Control density.",
+      "Emotion First: The dashboard should feel 'alive' and 'monitoring'—pulsing, breathing, reacting.",
+      "Content is King: Data is the hero. Use glass to layer data without obscuring context.",
+      "Zoom In: High-fidelity details on status indicators and metrics.",
+      "Negative Space: Use 'air' between glass panels to create depth.",
+      "Contrast: Neon accents against deep void backgrounds."
+    ]
+  },
+  "theme": {
+    "mode": "dark",
+    "name": "Deep Space Liquid Glass",
+    "description": "A dark, immersive environment where UI elements are frosted glass panels floating in a void. Light refracts through them, and neon accents indicate system status.",
+    "base_classes": "bg-[#050508] text-slate-200 antialiased selection:bg-blue-500/30"
+  },
+  "typography": {
+    "headings": {
+      "family": "Space Grotesk, sans-serif",
+      "weights": ["500", "600", "700"],
+      "usage": "Page titles, card headers, major metrics. Use tight tracking (-0.02em).",
+      "className": "font-heading tracking-tight"
+    },
+    "body": {
+      "family": "Inter, sans-serif",
+      "weights": ["400", "500"],
+      "usage": "General text, labels, descriptions. Optimized for legibility at small sizes.",
+      "className": "font-sans"
+    },
+    "mono": {
+      "family": "JetBrains Mono, monospace",
+      "weights": ["400"],
+      "usage": "Logs, API keys, code snippets, raw data values.",
+      "className": "font-mono text-xs"
+    }
+  },
+  "colors": {
+    "palette": {
+      "background": {
+        "default": "#050508",
+        "layer1": "#0a0a0f",
+        "layer2": "#121218"
+      },
+      "glass": {
+        "panel": "rgba(255, 255, 255, 0.03)",
+        "panel_hover": "rgba(255, 255, 255, 0.06)",
+        "border": "rgba(255, 255, 255, 0.08)",
+        "highlight": "rgba(255, 255, 255, 0.15)"
+      },
+      "accents": {
+        "primary": "#2563eb",
+        "success": "#10b981",
+        "warning": "#f59e0b",
+        "danger": "#ef4444",
+        "info": "#3b82f6"
+      },
+      "text": {
+        "primary": "#f8fafc",
+        "secondary": "#94a3b8",
+        "muted": "#64748b",
+        "accent": "#60a5fa"
+      }
+    },
+    "gradients": {
+      "glow_blue": "radial-gradient(circle at center, rgba(37, 99, 235, 0.15) 0%, transparent 70%)",
+      "glow_emerald": "radial-gradient(circle at center, rgba(16, 185, 129, 0.15) 0%, transparent 70%)",
+      "glass_surface": "linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%)"
+    }
+  },
+  "visual_enhancers": {
+    "glassmorphism": {
+      "base": "backdrop-blur-xl bg-white/5 border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.36)]",
+      "heavy": "backdrop-blur-2xl bg-black/40 border border-white/5",
+      "light": "backdrop-blur-md bg-white/10 border border-white/20"
+    },
+    "borders": {
+      "subtle": "border border-white/5",
+      "highlight": "border-t border-t-white/10 border-b border-b-black/20 border-x-transparent"
+    },
+    "shadows": {
+      "neon_blue": "0 0 20px rgba(37, 99, 235, 0.3)",
+      "neon_green": "0 0 20px rgba(16, 185, 129, 0.3)",
+      "deep": "0 20px 40px -10px rgba(0,0,0,0.5)"
+    },
+    "texture": {
+      "noise": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E\")"
+    }
+  },
+  "layout": {
+    "grid_system": "Bento Grid (Mode B: High Density)",
+    "container": "max-w-[1600px] mx-auto p-6",
+    "spacing": {
+      "gap": "gap-4 md:gap-6",
+      "padding": "p-4 md:p-6"
+    },
+    "structure": {
+      "sidebar": "fixed left-0 top-0 h-full w-64 glass-panel z-50 hidden md:flex flex-col border-r border-white/10",
+      "main": "md:pl-64 min-h-screen flex flex-col",
+      "header": "sticky top-0 z-40 glass-panel border-b border-white/5 h-16 flex items-center px-6 justify-between"
+    }
+  },
+  "components": {
+    "StatusCard": {
+      "style": "relative overflow-hidden rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 p-6 transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:shadow-neon_blue group",
+      "features": ["Glowing indicator", "Sparkline chart background", "Large metric typography"]
+    },
+    "Button": {
+      "primary": "bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-500/20 rounded-lg px-4 py-2 font-medium transition-all active:scale-95",
+      "secondary": "bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-lg px-4 py-2 transition-all",
+      "danger": "bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-lg px-4 py-2 transition-all"
+    },
+    "Input": {
+      "base": "bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 focus:outline-none transition-all"
+    },
+    "Badge": {
+      "base": "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+      "variants": {
+        "default": "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
+        "secondary": "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        "destructive": "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
+        "outline": "text-foreground"
+      }
+    }
+  },
+  "motion": {
+    "transitions": "transition-all duration-300 ease-out",
+    "hover": "hover:-translate-y-1 hover:shadow-lg",
+    "animation": {
+      "pulse_slow": "animate-pulse duration-[3000ms]",
+      "float": "animate-bounce duration-[5000ms]"
+    }
+  },
+  "image_urls": {
+    "avatars": [
+      {
+        "url": "https://images.unsplash.com/photo-1633957897986-70e83293f3ff?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTZ8MHwxfHNlYXJjaHwxfHxmdXR1cmlzdGljJTIwcm9ib3QlMjBhdmF0YXIlMjBwb3J0cmFpdHxlbnwwfHx8fDE3NzA0MzA5NTN8MA&ixlib=rb-4.1.0&q=85",
+        "category": "agent_avatar",
+        "description": "Primary MoltBot avatar - Futuristic humanoid robot"
+      }
+    ],
+    "placeholders": {
+      "user": "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix",
+      "logo": "https://via.placeholder.com/150"
+    }
+  },
+  "instructions_to_main_agent": [
+    "1. SETUP: Install 'lucide-react' and 'recharts' if not present.",
+    "2. CLEANUP: Remove any default 'App.css' styles that conflict with the new Tailwind config. Keep the noise texture if possible but make it subtle.",
+    "3. LAYOUT: Implement the 'SidebarLayout' component first. It should wrap all pages.",
+    "4. DASHBOARD: Build the 'Overview' page using the Bento Grid. Use 'StatusCard' components for the top metrics.",
+    "5. GLASS: Apply the 'glassmorphism.base' class to all cards and containers. Do NOT use solid backgrounds for cards.",
+    "6. CHARTS: Use Recharts with custom tooltips that match the glass theme (dark bg, white border).",
+    "7. LOGS: Use a monospace font and a dark, terminal-like background for the Logs page.",
+    "8. CONFIG: Use Shadcn Form components but style them with the 'Input.base' styles defined above.",
+    "9. CRITICAL: Ensure all text has sufficient contrast against the dark glass backgrounds."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "You MUST NOT apply universal transition. Eg: 'transition: all'. This results in breaking transforms. Always add transitions for specific interactive elements like button, input excluding transforms.",
+    "You MUST NOT center align the app container, ie do not add '.App { text-align: center; }' in the css file. This disrupts the human natural reading flow of text.",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style.",
+    "NEVER: use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯📚🎭🎬🎪🎉🎊🎁🎀🎂🍰🎈🎨🎰💰💵💳🏦💎🪙💸🤑📊📈📉💹🔢🏆🥇 etc for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Subtle grain textures, noise overlays, custom cursors, selection states, and loading animations: separates good from extraordinary.",
+    "Main agent relies on these image URLs. Missing categories (especially sponsor logos) = main agent will use placeholder text which is FORBIDDEN.",
+    "Prioritize using pre-existing components from src/components/ui when applicable.",
+    "Create new components that match the style and conventions of existing components when needed.",
+    "Examine existing components to understand the project's component patterns before creating new ones.",
+    "Components MUST use named exports (export const ComponentName = ...).",
+    "Pages MUST use default exports (export default function PageName() {...}).",
+    "Use 'sonner' for toasts. Sonner component are located in '/app/src/components/ui/sonner.tsx'."
+  ]
+}

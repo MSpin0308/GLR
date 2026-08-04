@@ -1,0 +1,79 @@
+{
+  "case_id": "FORM-TEST2",
+  "method": "wage_garnishment",
+  "method_name": "Wage Garnishment (W-2)",
+  "state": "WI",
+  "county": "Milwaukee",
+  "generated_at": "2026-03-07T14:39:23.649811+00:00",
+  "documents": [
+    {
+      "type": "court_form",
+      "form_id": "CV-421",
+      "form_name": "Earnings Garnishment Notice",
+      "source": "court_website",
+      "source_url": "https://www.wicourts.gov/forms/CV-421.PDF",
+      "status": "downloaded_no_fields",
+      "pdf_cached": true,
+      "pdf_path": "/root/clawd/vault-data/forms-library/_pdf_cache/WI/CV-421.pdf",
+      "note": "PDF is not a fillable form. May need to print and hand-fill."
+    },
+    {
+      "type": "court_form",
+      "form_id": "CV-422",
+      "form_name": "Earnings Garnishment",
+      "source": "court_website",
+      "source_url": "https://www.wicourts.gov/forms/CV-422.PDF",
+      "status": "downloaded_no_fields",
+      "pdf_cached": true,
+      "pdf_path": "/root/clawd/vault-data/forms-library/_pdf_cache/WI/CV-422.pdf",
+      "note": "PDF is not a fillable form. May need to print and hand-fill."
+    },
+    {
+      "type": "court_form",
+      "form_id": "CV-424",
+      "form_name": "Earnings Garnishment \u2014 Debtor's Answer",
+      "source": "court_website",
+      "source_url": "https://www.wicourts.gov/forms/CV-424.PDF",
+      "status": "downloaded_no_fields",
+      "pdf_cached": true,
+      "pdf_path": "/root/clawd/vault-data/forms-library/_pdf_cache/WI/CV-424.pdf",
+      "note": "PDF is not a fillable form. May need to print and hand-fill."
+    },
+    {
+      "type": "court_form",
+      "form_id": "GF-106",
+      "form_name": "Earnings Garnishment Order to Garnishee / Release",
+      "source": "court_website",
+      "source_url": "https://www.wicourts.gov/forms/GF-106.PDF",
+      "status": "downloaded_no_fields",
+      "pdf_cached": true,
+      "pdf_path": "/root/clawd/vault-data/forms-library/_pdf_cache/WI/GF-106.pdf",
+      "note": "PDF is not a fillable form. May need to print and hand-fill."
+    },
+    {
+      "type": "sheriff_levy_instructions",
+      "source": "docforge",
+      "content": "Here is the properly formatted **Sheriff Levy Instructions for Wage Garnishment (W-2)** for Milwaukee County, WI:\n\n---\n\n**STATE OF WISCONSIN**  \n**MILWAUKEE COUNTY CIRCUIT COURT**  \n**BRANCH [PLACEHOLDER]**  \n\nCase No.: **2024-CV-123**  \n[PLACEHOLDER_PLAINTIFF_NAME], Plaintiff,  \nvs.  \nJohn Smith, Defendant.  \n\n---\n\n**SHERIFF LEVY INSTRUCTIONS**  \n**WAGE GARNISHMENT (W-2)**  \n\nTo: **Milwaukee County Sheriff's Office**  \nCivil Process Unit  \n821 W. State Street  \nMilwaukee, WI 53233  \n\n**Judgment Amount:** $25,000.00  \n\n**GARNISHEE INFORMATION:**  \nName: [PLACEHOLDER_EMPLOYER_NAME]  \nAddress: [PLACEHOLDER_EMPLOYER_ADDRESS]  \nPhone: [PLACEHOLDER_EMPLOYER_PHONE]  \n\n**INSTRUCTIONS:**  \n1. Please serve an Earnings Garnishment Notice (Form EA-100) and Earnings Garnishment Worksheet (Form EA-101) upon the above-named employer.  \n\n2. Pursuant to Wis. Stat. \u00a7 812.34, garnish the lesser of:  \n   - 20% of disposable earnings, OR  \n   - The amount by which disposable earnings exceed 30 times the federal minimum wage  \n\n3. Continue garnishment until:  \n   - The judgment is satisfied, OR  \n   - Further court order  \n\n4. Return all documents to:  \n   [PLACEHOLDER_RETURN_ADDRESS]  \n\n**STATUTORY REFERENCES:**  \n- Wis. Stat. \u00a7 812.30 et seq. (Earnings Garnishment)  \n- Wis. Stat. \u00a7 815.18 (Exemptions)  \n- Milwaukee County Local Rule [PLACEHOLDER]  \n\n**DRAFT \u2014 NOT FOR FILING \u2014 Requires human review and approval**  \n\n**Missing Information:**  \n- Court branch number  \n- Plaintiff name  \n- Employer details  \n- Return address  \n- Local rule citation  \n\n**Signature Block:**  \n\n_____________________________  \n[PLACEHOLDER_ATTORNEY_NAME]  \n[PLACEHOLDER_FIRM_NAME]  \n[PLACEHOLDER_STREET_ADDRESS]  \n[PLACEHOLDER_CITY_STATE_ZIP]  \nPhone: [PLACEHOLDER_PHONE]  \nWisconsin Bar No.: [PLACEHOLDER_BAR_NUMBER]  \n\n**Dated this ___ day of __________, 20___.**  \n\nWould you like me to make any adjustments to this draft document?",
+      "status": "draft"
+    },
+    {
+      "type": "employer_compliance_letter",
+      "source": "docforge",
+      "content": "Here is the draft Employer Compliance Letter for Wage Garnishment in Milwaukee County, WI:\n\n---\n\n**STATE OF WISCONSIN**  \n**MILWAUKEE COUNTY CIRCUIT COURT**  \n**BRANCH [PLACEHOLDER]**  \n\nCase No.: **2024-CV-123**  \n[PLACEHOLDER_PLAINTIFF_NAME], Plaintiff,  \nvs.  \nJohn Smith, Defendant.  \n\n---\n\n**EMPLOYER COMPLIANCE LETTER**  \n**WAGE GARNISHMENT (W-2)**  \n\n[PLACEHOLDER_DATE]  \n\n[PLACEHOLDER_EMPLOYER_NAME]  \n[PLACEHOLDER_EMPLOYER_ADDRESS]  \n[PLACEHOLDER_EMPLOYER_CITY_STATE_ZIP]  \n\n**RE:** Earnings Garnishment for Employee John Smith  \n**Case No. 2024-CV-123**  \n**Total Judgment Amount: $25,000.00**  \n\nDear [PLACEHOLDER_EMPLOYER_CONTACT]:  \n\nThis letter serves as formal notice that the Milwaukee County Sheriff's Office has served you with Earnings Garnishment documents regarding your employee, John Smith. Pursuant to Wisconsin Statutes Chapter 812, you are required to:  \n\n1. **Withhold Earnings:** Beginning with the next pay period, withhold the lesser of:  \n   - 20% of disposable earnings, OR  \n   - The amount by which disposable earnings exceed 30 times the federal minimum wage ($7.25/hour)  \n\n2. **Complete Forms:**  \n   - Return the completed Earnings Garnishment Worksheet (EA-101) within 10 days  \n   - Include the employee's pay period dates and calculation of exempt vs. non-exempt amounts  \n\n3. **Make Payments:**  \n   - Pay garnished amounts to the Milwaukee County Clerk of Court within 10 days after each payday  \n   - Include the case number on all payments  \n\n4. **Continue Garnishment:** Until:  \n   - The judgment is satisfied, OR  \n   - You receive notice from the court to stop  \n\n**Statutory References:**  \n- Wis. Stat. \u00a7 812.34 (Amount subject to garnishment)  \n- Wis. Stat. \u00a7 812.38 (Employer's liability)  \n- Wis. Stat. \u00a7 812.43 (Termination of employment)  \n\n**Enclosures:**  \n- Copy of Earnings Garnishment Notice  \n- Earnings Garnishment Worksheet (EA-101)  \n- Return envelope for payments  \n\n**Questions?** Contact:  \n[PLACEHOLDER_CONTACT_NAME]  \n[PLACEHOLDER_CONTACT_PHONE]  \n[PLACEHOLDER_CONTACT_EMAIL]  \n\n**DRAFT \u2014 NOT FOR FILING \u2014 Requires human review and approval**  \n\n**Signature Block:**  \n\n_____________________________  \n[PLACEHOLDER_ATTORNEY_NAME]  \n[PLACEHOLDER_FIRM_NAME]  \n[PLACEHOLDER_STREET_ADDRESS]  \n[PLACEHOLDER_CITY_STATE_ZIP]  \nPhone: [PLACEHOLDER_PHONE]  \nWisconsin Bar No.: [PLACEHOLDER_BAR_NUMBER]  \n\n**Missing Information:**  \n- Court branch number  \n- Plaintiff name  \n- Employer details  \n- Contact information  \n- Date  \n\nWould you like me to modify any aspects of this draft letter?",
+      "status": "draft"
+    },
+    {
+      "type": "debtor_notice_letter",
+      "source": "docforge",
+      "content": "Here's the properly formatted **Debtor Notice Letter for Wage Garnishment** in Milwaukee County, WI, following all specified requirements:\n\n---\n\n**STATE OF WISCONSIN**  \n**MILWAUKEE COUNTY CIRCUIT COURT**  \n**BRANCH [PLACEHOLDER]**  \n\nCase No.: **2024-CV-123**  \n[PLACEHOLDER_PLAINTIFF_NAME], Plaintiff,  \nvs.  \nJohn Smith, Defendant.  \n\n---\n\n**DEBTOR NOTICE LETTER**  \n**WAGE GARNISHMENT (W-2)**  \n\n[PLACEHOLDER_DATE]  \n\nJohn Smith  \n[PLACEHOLDER_DEBTOR_ADDRESS]  \n[PLACEHOLDER_DEBTOR_CITY_STATE_ZIP]  \n\n**RE:** Earnings Garnishment Notice  \n**Case No. 2024-CV-123**  \n**Total Judgment Amount: $25,000.00**  \n\nDear Mr. Smith:  \n\nThis letter serves as formal notice that an Earnings Garnishment has been issued against your wages pursuant to a judgment entered in Milwaukee County Circuit Court.  \n\n**Key Information:**  \n1. **Employer Affected:** [PLACEHOLDER_EMPLOYER_NAME]  \n2. **Garnishment Amount:** The lesser of:  \n   - 20% of your disposable earnings, OR  \n   - The amount by which disposable earnings exceed 30 times federal minimum wage ($7.25/hour)  \n3. **Effective Date:** [PLACEHOLDER_EFFECTIVE_DATE]  \n\n**Your Rights Under Wisconsin Law:**  \n- You may claim exemptions under Wis. Stat. \u00a7 815.18  \n- You may request a hearing within 10 days to contest the garnishment (Wis. Stat. \u00a7 812.34)  \n- Certain income types are protected (Social Security, SSI, etc.)  \n\n**Required Actions:**  \n1. Complete and return any claim of exemption forms within 10 days  \n2. Notify the court immediately if:  \n   - You change employers  \n   - Your income becomes exempt  \n   - The judgment is satisfied  \n\n**Statutory References:**  \n- Wis. Stat. \u00a7 812.30 et seq. (Earnings Garnishment)  \n- Wis. Stat. \u00a7 815.18 (Exemptions)  \n- Milwaukee County Local Rule [PLACEHOLDER]  \n\n**Contact Information:**  \n[PLACEHOLDER_COURT_CLERK_NAME]  \nMilwaukee County Clerk of Court  \n901 N. 9th Street  \nMilwaukee, WI 53233  \nPhone: [PLACEHOLDER_COURT_PHONE]  \n\n**DRAFT \u2014 NOT FOR FILING \u2014 Requires human review and approval**  \n\n**Signature Block:**  \n\n_____________________________  \n[PLACEHOLDER_ATTORNEY_NAME]  \n[PLACEHOLDER_FIRM_NAME]  \n[PLACEHOLDER_STREET_ADDRESS]  \n[PLACEHOLDER_CITY_STATE_ZIP]  \nPhone: [PLACEHOLDER_PHONE]  \nWisconsin Bar No.: [PLACEHOLDER_BAR_NUMBER]  \n\n**Missing Information:**  \n- Court branch number  \n- Plaintiff name  \n- Debtor address  \n- Employer name  \n- Effective date  \n- Local rule citation  \n\nWould you like me to modify any aspect of this notice letter?",
+      "status": "draft"
+    },
+    {
+      "type": "cover_sheet",
+      "source": "docforge",
+      "content": "Here is the properly formatted **Cover Sheet for Wage Garnishment (W-2)** in Milwaukee County, WI:\n\n---\n\n**STATE OF WISCONSIN**  \n**MILWAUKEE COUNTY CIRCUIT COURT**  \n**BRANCH [PLACEHOLDER]**  \n\nCase No.: **2024-CV-123**  \n[PLACEHOLDER_PLAINTIFF_NAME], Plaintiff,  \nvs.  \nJohn Smith, Defendant.  \n\n---\n\n**GARNISHMENT COVER SHEET**  \n**EARNINGS GARNISHMENT (W-2)**  \n\n**I. CASE INFORMATION**  \n- Judgment Amount: $25,000.00  \n- Date of Judgment: [PLACEHOLDER_DATE]  \n- Interest Rate: [PLACEHOLDER_INTEREST_RATE]% per annum  \n- Court: Milwaukee County Circuit Court  \n\n**II. GARNISHEE INFORMATION**  \nName: [PLACEHOLDER_EMPLOYER_NAME]  \nAddress: [PLACEHOLDER_EMPLOYER_ADDRESS]  \nEmployer FEIN: [PLACEHOLDER_FEIN]  \n\n**III. DOCUMENTS INCLUDED**  \n1. Earnings Garnishment Notice (EA-100)  \n2. Earnings Garnishment Worksheet (EA-101)  \n3. [PLACEHOLDER_ADDITIONAL_DOCUMENTS]  \n\n**IV. STATUTORY COMPLIANCE**  \nThis garnishment complies with:  \n- Wis. Stat. \u00a7 812.30 et seq. (Earnings Garnishment)  \n- Wis. Stat. \u00a7 815.18 (Exemptions)  \n- Milwaukee County Local Rule [PLACEHOLDER]  \n\n**V. INSTRUCTIONS TO SHERIFF**  \n1. Serve garnishment documents on employer  \n2. Return proof of service within [PLACEHOLDER_DAYS] days  \n3. Address returns to:  \n   [PLACEHOLDER_RETURN_ADDRESS]  \n\n**VI. SIGNATURE**  \n\n_____________________________  \n[PLACEHOLDER_ATTORNEY_NAME]  \n[PLACEHOLDER_FIRM_NAME]  \n[PLACEHOLDER_STREET_ADDRESS]  \n[PLACEHOLDER_CITY_STATE_ZIP]  \nPhone: [PLACEHOLDER_PHONE]  \nWisconsin Bar No.: [PLACEHOLDER_BAR_NUMBER]  \n\n**Dated this ___ day of __________, 20___.**  \n\n---\n\n**DRAFT \u2014 NOT FOR FILING \u2014 Requires human review and approval**  \n\n**Missing Information:**  \n- Court branch number  \n- Plaintiff name  \n- Judgment date  \n- Interest rate  \n- Employer details  \n- Local rule citation  \n- Return address  \n\n**Notes:**  \n1. All required Wisconsin statutory citations included  \n2. Clear placeholders for missing information  \n3. Proper signature block included  \n4. Formatted per Wisconsin pleading standards  \n\nWould you like me to modify any aspect of this cover sheet?",
+      "status": "draft"
+    }
+  ],
+  "status": "generating"
+}
