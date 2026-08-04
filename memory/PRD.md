@@ -142,3 +142,122 @@ Backup everything before migrating.
 - SEO Metrics (standalone), Email Templates (standalone)
 - Debtor Users (standalone), Audit Log (standalone)
 Decision pending user review.
+
+
+## UPCOMING: PixelRAG Integration (Priority for next fork)
+
+### What it is:
+PixelRAG (github.com/StarTrail-org/PixelRAG) — UC Berkeley open-source visual retrieval system that screenshots web pages/PDFs and uses AI vision models to extract data. Instead of parsing HTML/text, it renders pages as images and "reads" them like a human would.
+
+### Why it matters for GLRS:
+Court websites, law libraries, property records, and business filings are notoriously hard to scrape with traditional HTML parsers. PixelRAG bypasses this entirely by taking screenshots and using vision-language models to answer questions about what's ON the page.
+
+### What it would improve:
+
+**1. Court Form Fetching (CourtOps agent)**
+- Current: agent tries to download PDFs via URL → fails on many court sites due to JavaScript/CAPTCHA/dynamic content
+- With PixelRAG: screenshot the court forms page → ask "find wage garnishment form CV-421" → get the download link visually
+- Eliminates: the court form URL guessing problem we keep hitting
+
+**2. State Law Research (Research Queue agent)**
+- Current: agent does web search, guesses statute numbers, submits draft with uncertain data
+- With PixelRAG: screenshot the state law library page → ask "what is the statute for wage garnishment exemption in Wisconsin?" → extract exact text with citation
+- Eliminates: the research_required blocking problem — agents can now VERIFY statutes directly
+
+**3. Debtor OSINT (Research agent)**
+- Current: limited to API searches and basic web scraping
+- With PixelRAG: screenshot county recorder pages, Secretary of State business search results, social media profiles → extract property ownership, business filings, employment info
+- Improves: intelligence accuracy and coverage dramatically
+
+**4. State Law Library Crawling**
+- State law library URLs already identified:
+  - WI: wsll.wi.gov + wicourts.gov/forms
+  - MI: courts.michigan.gov/SCAO-forms
+  - MN: mncourts.gov/getforms
+  - IL: illinoiscourts.gov/documents-and-forms
+  - IN: in.gov/courts/publications/forms
+- PixelRAG agents can systematically crawl these and extract ALL forms and statutes
+
+### What it does NOT replace:
+- Compliance gate (math/logic, not scraping)
+- Enforcement strategy engine (rule-based)
+- Case workflow pipeline (UI/database)
+- Document generation (DocForge writes, doesn't read)
+- Financial tracking (internal accounting)
+
+### Technical requirements:
+- Python library from GitHub
+- Playwright (already installed)
+- Vision-language model via OpenRouter (Qwen3-VL or similar)
+- FAISS for vector storage (pip install faiss-cpu)
+- Backend endpoint: `/api/tools/pixel-scrape` — takes URL + question, returns extracted data
+
+### Integration plan:
+1. Install PixelRAG as backend tool
+2. Create `/api/tools/pixel-scrape` endpoint
+3. Wire into Research agent and CourtOps agent as new capability
+4. When Research Queue agent picks up "wage garnishment in Minnesota":
+   - Screenshot mncourts.gov forms page
+   - Screenshot MN statute page for § 571.71
+   - Extract exact form numbers, statute text, filing requirements
+   - Submit structured draft with source screenshots as proof
+5. Admin can SEE the screenshot alongside the extracted data when approving
+
+### Priority: HIGH — Do after workflow testing is complete
+### Estimated effort: 1-2 focused sessions
+### Dependencies: OpenRouter vision model access, FAISS installation
+
+## CURRENT SESSION STATUS (2026-03-20)
+
+### Supabase → MongoDB Migration: COMPLETE
+- All 77 tables migrated to MongoDB collections
+- Supabase-compatible client replaces all 1,200+ references
+- JWT auth system with admin/creditor/debtor roles
+- File storage system (upload/download/URL)
+- Email queue (stores but doesn't send yet — needs SendGrid/Resend)
+- Zero Supabase dependency — can shut off Supabase
+
+### OpenClaw v2026.3.7 upgrade: DONE (fell back to Clawdbot for stability)
+- SOUL.md and HEARTBEAT.md configured for GLRS
+- 27 agents running via gateway
+- Cron jobs page built (7 pre-configured jobs)
+- Agent Hub page with model switcher
+- Node 22 installed for future OpenClaw re-upgrade
+
+### Data seeded correctly from Lovable export:
+- 22 pricing plans (4 standard volume + 18 industry-specific)
+- 36 cost catalog entries with state overrides
+- 5 interest rules (WI 12%, MN 10%, IL 9%, IN 6%, MI 5.25%)
+- 80 document templates (contracts, forms, enforcement, discovery, correspondence)
+- 6 letter sequences
+- 8 system settings
+- Wood County WI rolodex
+
+### Page audit: 35/35 pages pass — ZERO crashes
+- 26 admin pages, 6 creditor pages, 3 debtor pages
+- All null-safety fixes applied (joins, toLocaleString, replace, debtor_aliases)
+
+### Case Workflow tested through Contract Sent stage:
+- Case Review → Approve → Contract Sent: WORKING
+- Creditor sees "Contract Pending" status
+- Admin sees case in "Contract Sent" tab
+- Pre-qualification with PACER: WORKING
+- Scoring unified and honest (data completeness based)
+
+### Test data:
+- 6 leads (all industries, all states, comprehensive screening data)
+- 2 bulk submissions
+- 3 partner applications (referral, client, full)
+- 2 creditor accounts (Smith Construction, Johnson Properties)
+- 7 cases (1 in Contract Sent, 5 in Case Review, 1 test)
+- Admin: myport0308@gmail.com / MyRetire0308
+
+### Remaining work:
+1. Continue Case Workflow testing: Contract Review → Ack → Notarization → Activate
+2. Document engine quality (clean output, side-by-side verification)
+3. Connect email service (SendGrid/Resend)
+4. Connect Stripe for payments
+5. PixelRAG integration for agent web scraping
+6. Agent automation cron jobs (enable and test)
+7. Marketing agent setup
+8. Remove Mission Control/Cockpit pages
